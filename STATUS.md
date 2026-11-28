@@ -14,7 +14,7 @@ gets the link by mail; 8 guest tables until «Ξεκλείδωμα (25 €)…»
 months. Price: 25 € with ΦΠΑ for everyone, companies included. Checked on live, including one real sign-up with
 Andreas's own email (since forgotten; details in History). Not seen live: the 9th table stopped, and an unlock.
 
-**Not checked live:** the signed-in screens in a browser (a company's console and its planner were seen on the local copy only, and we do not type live keys into pages); the one real venue's console (needs its own key; its card opens, and it never had a saved room). Also not seen live: a company plan used for real, its PDF, an iPhone tapping the demo's kind picker, a form sent as a company, a new due on «Πληρωμές», a morning mail.
+**Not checked live:** the signed-in screens (a company's console and planner were seen on the local copy only; we do not type live keys into pages); the one real venue's console (needs its own key). Also not seen live: a company plan used for real, its PDF, an iPhone tapping the demo's kind picker, a form sent as a company, a new due on «Πληρωμές», a morning mail.
 
 ## In progress / unfinished
 
