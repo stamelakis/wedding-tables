@@ -29,9 +29,13 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
    to it in person to reach an agreement. Do not contact it. Place A is chosen; the message in
    `docs/decisions/ktima-words.md` must be reworded then (it assumes they already use it). (The hero and page work
    for item 1 is done; see History.)
-2. [you: company, accountant, lawyer] **Phase 7 (online payment).** The page's remaining English sections move to
+2. [auto] Prep for #3: **online-payment providers compared** (Viva Wallet, Stripe, IRIS through a bank, and any other
+   Greek option worth it): fees per 25 € and 349 € sale, payouts, myDATA receipts, Apple/Google Pay, what a company
+   needs to open each, in `docs/decisions/payment-provider.md`, with a recommendation; fees to be rechecked when
+   phase 7 starts. Changes no code. Done when: «Waiting on Andreas» asks «Πάροχος πληρωμών: A, B ή C;».
+3. [you: company, accountant, lawyer] **Phase 7 (online payment).** The page's remaining English sections move to
    Greek as each is touched.
-3. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder, D day-after
+4. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder, D day-after
    questions (same doc).
 
 ## Waiting on Andreas
