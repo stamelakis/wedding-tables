@@ -67,6 +67,30 @@ Most sales will be 25 €, Stripe is the cheapest for that, and its tools make "
 easiest to build. IRIS buyers lose nothing: they pay by hand as today. If many ask for IRIS online, add B for IRIS
 only.
 
+## Built to be copied to Andreas's other projects (Andreas, 2026-11-29)
+
+Other projects (the education site, wedding invitations and others) may take payments later. Build phase 7 so they
+can copy it, not share it:
+
+- **One provider login, one account per business.** Each account gets its own name on the card statement, its
+  own payout account and its own sales list. No project uses another project's account.
+- **No shared payment service** on the shared server. If it broke, every project would stop taking money, and
+  each change would touch all of them. Each app gets its own small connection.
+- **Keep the general part apart from the TakeaSeat part.** In one place, with no TakeaSeat words, put:
+  - starting a payment
+  - checking the provider's signature on its notice
+  - ignoring a repeated notice
+  - turning the notice into "customer X paid Y €"
+  
+  What that payment then does, such as recording it in the ledger and unlocking a plan, goes in a separate
+  TakeaSeat part. The general part must not read the ledger or plans directly.
+- **Write a short how-to beside the code** (`docs/payments-howto.md`): which keys go in `.env`, how to set up the
+  provider's notice address, how to test with the provider's test cards, and what an app must supply.
+- **Copying it into another project** is a task of its own in that project's folder, with Andreas's OK.
+
+Open: if the projects sell under different businesses (TakeaSeat as a company, others under Andreas's own ΑΦΜ),
+each needs its own provider account and its own receipts. This question is now on the accountant's list.
+
 ## Questions that stay open (for the accountant and the lawyer, already on their lists)
 
 - Accountant: what myDATA needs for card and IRIS payments, and whether the IRIS rule applies below the VAT

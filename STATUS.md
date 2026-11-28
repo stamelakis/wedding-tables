@@ -1,6 +1,6 @@
 # TakeaSeat — STATUS
 
-Updated: 2026-11-28
+Updated: 2026-11-29
 
 **Status:** Live runs `9c7adae` (deployed 2026-11-28, pre-deploy backup
 `/opt/backups/takeaseat-20261127-233458.db.gz.age`), healthy. **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
@@ -35,7 +35,7 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## Waiting on Andreas
 
-- **Πάροχος πληρωμών για τη φάση 7: A, B ή C;** (no rush) A Stripe for cards, IRIS
+- **Πάροχος πληρωμών για τη φάση 7: A, B ή C;** (no rush; by hand until ~30 sales a month or foreign buyers) A Stripe for cards, IRIS
   stays by hand (recommended); B Everypay, cards and IRIS together; C Viva after a quote. Details and fees:
   `docs/decisions/payment-provider.md`.
 
@@ -85,7 +85,7 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
   must be kept. Today they have no end date and no delete button. Also: invoices to companies at 25 € per event
   (`COMPANIES-PLAN.md` §4).
 - **Accountant** (€10,000 VAT threshold, and who issues receipts for TakeaSeat sales until the company
-  exists; also how many years payment records must be kept), **company registration** — later. Phase 5 is built
+  exists; how many years payment records must be kept; and whether projects selling under different businesses need separate payment accounts), **company registration** — later. Phase 5 is built
   around the answers: receipt numbers can be added to a payment later, the «Πληρωμές» screen counts the year against
   €10,000 without deciding anything, and VAT is only what you type until the accountant says how it is charged.
 - **Lawyer review** of terms — later. Add to the list: the customer-memory periods (5 years after the last
@@ -118,6 +118,7 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 - 2026-11-28: Prep for phase 7: online-payment providers compared (Stripe, Everypay, Viva; banks and Cardlink
   dropped) in `docs/decisions/payment-provider.md`, recommending Stripe with IRIS by hand. No code changed.
+  2026-11-29: phase 7 is to be built so other projects can copy it (same doc).
 
 - 2026-11-28: the English page for weddings in Greece (item 3, [auto]); deployed the same day on Andreas's «deploy» (health-checked: the new and changed pages answer 200, sitemap and hreflang live). `seating-plan-wedding-greece.html`
   (couples: free plan, demo, unlock by bank transfer, timeline, FAQ with matching structured data; planners: what the
