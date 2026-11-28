@@ -14,7 +14,7 @@ gets the link by mail; 8 guest tables until «Ξεκλείδωμα (25 €)…»
 months. Price: 25 € with ΦΠΑ for everyone, companies included. Checked on live, including one real sign-up with
 Andreas's own email (since forgotten; details in History). Not seen live: the 9th table stopped, and an unlock.
 
-**Not checked live:** the signed-in screens in a browser (a company's console and its planner were seen on the local copy only, and we do not type live keys into pages); the one real venue's console (needs its own key; its card opens, and it never had a saved room). Also not yet seen live: a company plan used for real, its PDF, a real iPhone tapping the kind picker in the demo, a real form sent as a company, a real new due on «Πληρωμές», a real morning mail.
+**Not checked live:** the signed-in screens in a browser (a company's console and its planner were seen on the local copy only, and we do not type live keys into pages); the one real venue's console (needs its own key; its card opens, and it never had a saved room). Also not seen live: a company plan used for real, its PDF, an iPhone tapping the demo's kind picker, a form sent as a company, a new due on «Πληρωμές», a morning mail.
 
 ## In progress / unfinished
 
@@ -27,18 +27,17 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 1. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
    to it in person to reach an agreement. Do not contact it. Place A is chosen; the message in
-   `docs/decisions/ktima-words.md` must be reworded then (it assumes they already use it). (The hero and page work
-   for item 1 is done; see History.)
-2. [auto] Prep for #3: **online-payment providers compared** (Viva Wallet, Stripe, IRIS through a bank, and any other
-   Greek option worth it): fees per 25 € and 349 € sale, payouts, myDATA receipts, Apple/Google Pay, what a company
-   needs to open each, in `docs/decisions/payment-provider.md`, with a recommendation; fees to be rechecked when
-   phase 7 starts. Changes no code. Done when: «Waiting on Andreas» asks «Πάροχος πληρωμών: A, B ή C;».
-3. [you: company, accountant, lawyer] **Phase 7 (online payment).** The page's remaining English sections move to
-   Greek as each is touched.
-4. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder, D day-after
+   `docs/decisions/ktima-words.md` must be reworded then (it assumes they already use it).
+2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider compared in
+   `docs/decisions/payment-provider.md`. The page's remaining English sections move to Greek as each is touched.
+3. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder, D day-after
    questions (same doc).
 
 ## Waiting on Andreas
+
+- **Πάροχος πληρωμών για τη φάση 7: A, B ή C;** (no rush) A Stripe for cards, IRIS
+  stays by hand (recommended); B Everypay, cards and IRIS together; C Viva after a quote. Details and fees:
+  `docs/decisions/payment-provider.md`.
 
 - **Have the English read by a native speaker** (live since 2026-11-28). The page
   (https://takeaseat.gr/seating-plan-wedding-greece.html), the English demo's words (https://takeaseat.gr/lab-en.html; it uses the
@@ -116,6 +115,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 - The 🛟 on the «Υποστήριξη έως …» badge shows as an empty box on Windows 10 browsers (no such emoji there).
 
 ## History
+
+- 2026-11-28: Prep for phase 7: online-payment providers compared (Stripe, Everypay, Viva; banks and Cardlink
+  dropped) in `docs/decisions/payment-provider.md`, recommending Stripe with IRIS by hand. No code changed.
 
 - 2026-11-28: the English page for weddings in Greece (item 3, [auto]); deployed the same day on Andreas's «deploy» (health-checked: the new and changed pages answer 200, sitemap and hreflang live). `seating-plan-wedding-greece.html`
   (couples: free plan, demo, unlock by bank transfer, timeline, FAQ with matching structured data; planners: what the
