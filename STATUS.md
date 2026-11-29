@@ -80,9 +80,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 - **Accountant and lawyer: send the two letters as they are, yes/no?** Every open question for them is now in
   `docs/decisions/accountant-lawyer-questions.md`, written in Greek and ready to copy into a mail: 9 for the accountant
   (receipts until the company exists, company invoices, the €10,000 VAT threshold, buyers abroad, refunds, myDATA for
-  card/IRIS, separate businesses, how long records stay, the free year), 12 for the lawyer (terms §8/8Α/8Β and withdrawal,
+  card/IRIS, separate businesses, how long records stay, the free year), 13 for the lawyer (terms §8/8Α/8Β and withdrawal,
   the withdrawal button of ν. 5317/2026, memory and keep periods, the free plan's erasure, related mails, dpa by a tick,
-  a γραφείο copying guests, names in saved rooms, guest notes and arrivals). Paste the answers into a session here; the
+  a γραφείο copying guests, names in saved rooms, guest notes and arrivals, the day-after questions). Paste the answers into a session here; the
   file's last table says what each answer changes. **Company registration** — later.
 
 ## Known problems

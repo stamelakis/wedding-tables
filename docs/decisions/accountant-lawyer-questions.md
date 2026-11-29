@@ -120,6 +120,11 @@ Before sending, add your phone number under the signature if you want a call bac
     επόμενη μέρα της εκδήλωσης, μαζί με όλες τις παλιές εκδόσεις του πλάνου. Στις εταιρικές εκδηλώσεις, οι
     αφίξεις στην είσοδο σβήνονται στις 12:00 της επόμενης μέρας. Είναι επαρκές αυτό όπως το περιγράφουν το απόρρητο
     και η σύμβαση;
+13. **Δύο ερωτήσεις μετά την εκδήλωση.** Στο email που στέλνουμε την επόμενη μέρα σε όσους αγόρασαν απευθείας
+    (με το τραπεζολόγιο σε PDF), προσθέτουμε δύο ερωτήσεις: πώς τους φάνηκε, από το 1 έως το 5, και αν μπορούμε
+    να γράψουμε τη γνώμη τους στη σελίδα μας. Απαντούν απλώς στο email. Δεν τις στέλνουμε σε όσους έχουν
+    τσεκάρει «δεν θέλω τέτοια μηνύματα». Επιτρέπεται αυτό, και τι χρειάζεται για να δημοσιεύσουμε μια γνώμη
+    (π.χ. μόνο με το μικρό όνομα);
 
 Ευχαριστώ πολύ,
 Ανδρέας
@@ -138,3 +143,4 @@ Before sending, add your phone number under the signature if you want a call bac
 | Lawyer 1–4 | terms.html §8 / 8Α / 8Β, the payment reply's «Άμεση έναρξη» sentence, phase 7's withdrawal button |
 | Lawyer 5–7 | `MEMORY_YEARS`, keep choice, `freeSweep`, and privacy/terms/dpa together (CLAUDE.md Decisions) |
 | Lawyer 8–12 | privacy.html, dpa.html; the tick at first opening (`agreement_required`) if a tick is not enough |
+| Lawyer 13 | The two day-after questions in the keepsake mails (`KEEPSAKE_ASK` in the worker); how a quote is published |
