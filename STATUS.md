@@ -28,16 +28,12 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
    to it in person to reach an agreement. Do not contact it. Place A is chosen; the message in
    `docs/decisions/ktima-words.md` must be reworded then (it assumes they already use it).
-2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider compared in
-   `docs/decisions/payment-provider.md`. The page's remaining English sections move to Greek as each is touched.
+2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+   (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
 3. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder, D day-after
    questions (same doc).
 
 ## Waiting on Andreas
-
-- **Πάροχος πληρωμών για τη φάση 7: A, B ή C;** (no rush; by hand until ~30 sales a month or foreign buyers) A Stripe for cards, IRIS
-  stays by hand (recommended); B Everypay, cards and IRIS together; C Viva after a quote. Details and fees:
-  `docs/decisions/payment-provider.md`.
 
 - **Have the English read by a native speaker** (live since 2026-11-28). The page
   (https://takeaseat.gr/seating-plan-wedding-greece.html), the English demo's words (https://takeaseat.gr/lab-en.html; it uses the
@@ -118,7 +114,7 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 - 2026-11-28: Prep for phase 7: online-payment providers compared (Stripe, Everypay, Viva; banks and Cardlink
   dropped) in `docs/decisions/payment-provider.md`, recommending Stripe with IRIS by hand. No code changed.
-  2026-11-29: phase 7 is to be built so other projects can copy it (same doc).
+  2026-11-29: phase 7 is to be built so other projects can copy it; Andreas chose B, Everypay (same doc).
 
 - 2026-11-28: the English page for weddings in Greece (item 3, [auto]); deployed the same day on Andreas's «deploy» (health-checked: the new and changed pages answer 200, sitemap and hreflang live). `seating-plan-wedding-greece.html`
   (couples: free plan, demo, unlock by bank transfer, timeline, FAQ with matching structured data; planners: what the

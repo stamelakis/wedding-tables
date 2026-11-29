@@ -1,5 +1,18 @@
 # Which payment provider for phase 7? (prep, 2026-11-28)
 
+**Decided 2026-11-29: B, Everypay for cards and IRIS** (Andreas: «go with B»). The reason is that Greek buyers
+pay mostly by IRIS. With A, every IRIS sale stays manual, about 5 minutes each, and the buyer waits. With B, the
+whole sale needs no work from Andreas, for about 4 € more a month at 20 sales. Payments stay by hand until about
+30 sales a month or the first foreign buyers. **At phase 7, ask Everypay:**
+- its rate for ordinary personal cards
+- when payouts reach the bank
+- the refund fee
+- the papers needed to open an account
+- whether one login can hold an account per business (for the other projects)
+
+If foreign card buyers become many, adding Stripe for cards only stays possible. The rest of this page is the
+comparison as it was written.
+
 Phase 7 of `OPERATIONS-PLAN.md` lets buyers pay online: couples, free-plan unlocks and a company's "+1 event" pay
 25 € by card, and κτήματα pay their 349 € + ΦΠΑ season through a payment link. Each payment then lands in «Πληρωμές»
 by itself. Phase 7 is not scheduled. It waits on the company, the accountant and the lawyer. This page settles the

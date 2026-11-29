@@ -126,6 +126,7 @@ One line each, so a session sees the rule. Before changing one, read its full re
 - **Payments live in one `ledger:<customerKey>` row per customer,** so the checks share one atomic write. A payment is never deleted or re-priced, only cancelled with a reason; refunds are their own entries.
 - **A refund closes its due, it never reopens it.** VAT is only what Andreas types until the accountant says otherwise. The only warning is `already_paid`; there is no «more than due» check.
 - **The «Για τον Λογιστή» file leaves refunds out and lists only payments with no receipt;** RID is `TAS-<payment id>`. No negative rows, and do not edit Λογιστής's files from here.
+- **Phase 7 pays through Everypay, cards and IRIS** (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`): Greek buyers pay mostly by IRIS, and Stripe would leave IRIS by hand. Built so other projects copy it: a general part with no TakeaSeat words, no shared payment service.
 - **The prices are written twice, and a test keeps them equal** (`PRICE_PLAN`, `PRICE_SEASON`; the pages and replies). A new price reaches new dues only; never re-price a recorded due or payment.
 - **The site has one contact page, `epikoinonia.html`,** opened with `?kind=…&q=…`. No form on each page.
 - **The form's "no related mails" tick is stored as `noMail` and sticks** (ν. 3471/2006 άρθρο 11 §3), carried by `adoptLead`. Do not drop it or default it silently.
