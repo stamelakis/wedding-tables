@@ -28,12 +28,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
    to it in person to reach an agreement. Do not contact it. Place A is chosen; the message in
    `docs/decisions/ktima-words.md` must be reworded then (it assumes they already use it).
-2. [auto] Prep: **one ready-to-send question sheet for the accountant and one for the lawyer**, in Greek, gathering
-   every open question now scattered in «Waiting on Andreas», `COMPANIES-PLAN.md` §4 and `OPERATIONS-PLAN.md`. Done when:
-   `docs/decisions/accountant-lawyer-questions.md` holds both, and «Waiting on Andreas» asks «Send them as they are: yes/no?»
-3. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
-4. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder, D day-after
+3. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder, D day-after
    questions (same doc).
 
 ## Waiting on Andreas
@@ -80,25 +77,13 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 - **A design question for later, no rush:** while a venue has not set its own key, the owner key can read that
   key in admin.html, and with it the venue's client cards. A venue that sets its own key closes this. If «the
   admin never sees a venue's clients» must hold strictly, say so and the admin box will stop showing the key.
-- **Accountant, add (phase 2):** the company guide says «παραστατικό» until invoices are answered. **Accountant, add:** how long the «Για τα λογιστικά» records (name and purchase dates of a forgotten customer)
-  must be kept. Today they have no end date and no delete button. Also: invoices to companies at 25 € per event
-  (`COMPANIES-PLAN.md` §4).
-- **Accountant** (€10,000 VAT threshold, and who issues receipts for TakeaSeat sales until the company
-  exists; how many years payment records must be kept; and whether projects selling under different businesses need separate payment accounts), **company registration** — later. Phase 5 is built
-  around the answers: receipt numbers can be added to a payment later, the «Πληρωμές» screen counts the year against
-  €10,000 without deciding anything, and VAT is only what you type until the accountant says how it is charged.
-- **Lawyer review** of terms — later. Add to the list: the customer-memory periods (5 years after the last
-  contact for buyers, 2 for non-buyers, venues' client cards 1–5 years, default 5) and the «say no to related
-  mails» line under ν. 3471/2006 άρθρο 11 §3 (`OPERATIONS-PLAN.md` §2.5 and §6). Both are built before the review;
-  the review may change the numbers. Phase 4: a γραφείο as controller, its tick accepting `dpa.html`, and its copying a client's guests to that client's next event (terms, dpa and privacy state these once it is live). Also: the terms' opening calls direct buyers «ιδιώτες», but a company that
-  buys a γιορτή for its own company dinner is a business, and §8 gives every direct buyer the consumer-law 14-day
-  withdrawal (ν. 2251/1994), with the planner opening only after it, a business included. And: terms §8's
-  «άμεση έναρξη» is now offered for any event and any date (2026-11-23, by the buyer's written request, with the
-  sentence in the payment reply); confirm that, and say how «the days of access» are counted when such a buyer
-  withdraws within 14 days (§8 does not give a formula). The terms' opening now says «ιδιώτες και εταιρείες» while §8 still gives every direct buyer the 14-day withdrawal, and phase 2 is live, so this matters more now. And the four points for companies in `COMPANIES-PLAN.md` §4: the
-  1–5 year choice, a company accepting `dpa.html`, no consumer withdrawal for a company, table labels in saved rooms. Terms 8Α, dpa.html and privacy.html state these live since 2026-11-04, so the review reads them as written.
-  And the free online plan (terms 8Β): deleting a plan unopened for 6 months after one warning mail, one free plan per
-  email, and that unlocking starts at once (does the 14-day withdrawal apply to the 25 €, as §8 says today?).
+- **Accountant and lawyer: send the two letters as they are, yes/no?** Every open question for them is now in
+  `docs/decisions/accountant-lawyer-questions.md`, written in Greek and ready to copy into a mail: 9 for the accountant
+  (receipts until the company exists, company invoices, the €10,000 VAT threshold, buyers abroad, refunds, myDATA for
+  card/IRIS, separate businesses, how long records stay, the free year), 12 for the lawyer (terms §8/8Α/8Β and withdrawal,
+  the withdrawal button of ν. 5317/2026, memory and keep periods, the free plan's erasure, related mails, dpa by a tick,
+  a γραφείο copying guests, names in saved rooms, guest notes and arrivals). Paste the answers into a session here; the
+  file's last table says what each answer changes. **Company registration** — later.
 
 ## Known problems
 
@@ -114,6 +99,11 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 - The 🛟 on the «Υποστήριξη έως …» badge shows as an empty box on Windows 10 browsers (no such emoji there).
 
 ## History
+
+- **2026-11-29: Prep: question sheets for the accountant and the lawyer.** `docs/decisions/accountant-lawyer-questions.md`:
+  two Greek letters (9 + 12 questions, each saying what we do today) gathered from STATUS, `COMPANIES-PLAN.md` §4,
+  `OPERATIONS-PLAN.md` §2/§6 and `payment-provider.md`, checked against the live privacy and dpa wording; new: buyers abroad (VAT/OSS),
+  refunds as credit notes, dpa by a tick under GDPR art. 28. The three scattered bullets in «Waiting on Andreas» became one.
 
 - 2026-11-28: Prep for phase 7: online-payment providers compared (Stripe, Everypay, Viva; banks and Cardlink
   dropped) in `docs/decisions/payment-provider.md`, recommending Stripe with IRIS by hand. No code changed.
