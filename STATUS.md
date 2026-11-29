@@ -2,8 +2,8 @@
 
 Updated: 2026-11-29
 
-**Status:** Live runs `9c7adae` (deployed 2026-11-28, pre-deploy backup
-`/opt/backups/takeaseat-20261127-233458.db.gz.age`), healthy. **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
+**Status:** Live runs `fc1753f` (deployed 2026-11-29, pre-deploy backup
+`/opt/backups/takeaseat-20261129-150307.db.gz.age`), healthy. **New on live: the day-after questions** (History). **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
 company events; details in History). Also live since 2026-11-09: «Πρόγραμμα» (the event's timeline, ⋯ menu; not
 yet seen on a real online plan or on paper), «Συνεργάτες» (`743fa73`) and place and table cards in «Εκτύπωση» (fold
 not yet seen on a real printer); details of each in History. **Phase 3 of `COMPANIES-PLAN.md` is live:** a
@@ -35,10 +35,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## Waiting on Andreas
 
-- **The day-after questions: deploy, yes/no?** Built and tested on the local copy (`KEEPSAKE_ASK`), not live. Read the
-  Greek first: «Δύο μικρές ερωτήσεις, αν έχετε ένα λεπτό: πώς σας φάνηκε το TakeaSeat, από το 1 έως το 5; Και μπορούμε να
-  γράψουμε τη γνώμη σας στη σελίδα μας; Αρκεί να απαντήσετε σε αυτό το μήνυμα.» It sits in the keepsake mail before the wish,
-  and privacy.html gains two lines. Lawyer question 13 asks about it; deploying before the answer is your call.
+- **When the first answers to the day-after questions arrive** (replies in info@, the day after a direct buyer's
+  event): say if the Greek reads right in your mail app. Put a quote on the site only after the customer's yes; send it
+  to a session here with the name they agreed to (first name only is safest until the lawyer answers question 13).
 
 - **Have the English read by a native speaker** (live since 2026-11-28). The page
   (https://takeaseat.gr/seating-plan-wedding-greece.html), the English demo's words (https://takeaseat.gr/lab-en.html; it uses the
@@ -105,7 +104,7 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## History
 
-- **2026-11-29: Day-after questions (improvement D), built, not deployed.** Two questions (1 to 5; may we quote you) in the
+- **2026-11-29: Day-after questions (improvement D), live** (`fc1753f`; live privacy.html checked). Two questions (1 to 5; may we quote you) in the
   24 keepsake mails (4 kinds × 2 × 3 languages) via `{ask}`, left out on `noMail`, Reply-To info@; privacy.html (el/en)
   says so with its legal basis. Suite 2018 checks (7 new). Lawyer letter gained question 13 about it.
 
