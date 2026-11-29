@@ -695,6 +695,9 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
   let sw = await mod.sweep(env);
   const ks = sent.filter(m => m.to === 'd9@example.com' && m.attachments);
   ok(sw.locked >= 1 && sw.keepsakes === 1 && ks.length === 1 && ks[0].attachments[0].filename.endsWith('.pdf') && /Συγχαρητήρια/.test(ks[0].text) && raw('plan:' + C9.id).keepsakeSentAt, 'the sweep locks it and mails the keepsake with the PDF attached', sw);
+  ok(/πώς σας φάνηκε το TakeaSeat, από το 1 έως το 5;/.test(ks[0].text) && /τη γνώμη σας στη σελίδα μας;/.test(ks[0].text) && ks[0].replyTo === 'info@takeaseat.gr'
+    && ks[0].text.indexOf('πώς σας φάνηκε') < ks[0].text.indexOf('κάθε ευτυχία') && !/\{ask\}|\n\n\n/.test(ks[0].text),
+    'day-after: the keepsake asks the two questions before the wish, and a reply goes to info@', ks[0].text);
   sw = await mod.sweep(env);
   ok(sw.keepsakes === 0 && sent.filter(m => m.attachments).length === 1, 'the keepsake goes once');
   patchRaw('plan:' + C9.id, o => { o.weddingDate = day(-9); });
@@ -2474,6 +2477,34 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
     const mail = KM.slice(before).find(x => x.attachments);
     ok(mail && /του γάμου σας/.test(mail.text) && /κάθε ευτυχία/.test(mail.text) && !/βάπτισ/.test(mail.text),
       'kind: a wedding keepsake is exactly the mail it always was', mail && mail.subject);
+  }
+  // The two day-after questions: in every keepsake mail, all kinds and languages, and never for a «no» to related mails.
+  {
+    const fs = await import('node:fs');
+    const wsrc = fs.readFileSync(path.join(root, 'wedding-sync-worker.js'), 'utf8');
+    const lines = wsrc.split('\n').filter(l => /^\s+(b_|c_|p_)?keepsake(Keep)?: \[/.test(l));
+    ok(lines.length === 24 && lines.every(l => (l.match(/\{ask\}/g) || []).length === 1), 'day-after: each of the 24 keepsake mails (4 kinds × 2 × 3 languages) has the questions in one place', lines.length);
+    for (const [lang, q, kind] of [['en', 'how did you find TakeaSeat, from 1 to 5?', 'baptism'], ['de', 'Wie hat Ihnen TakeaSeat gefallen, von 1 bis 5?', 'company'], ['el', 'πώς σας φάνηκε το TakeaSeat', 'party']]) {
+      const before = KM.length;
+      const kc = (await call('POST', '/admin/couples', { name: 'Ερωτήσεις ' + lang, email: 'ask-' + lang + '@example.gr', lang, kind, weddingDate: kday(2), startNow: true }, OWN)).d.couple;
+      const pid = raw('couple:' + kc.id).planId;
+      patchRaw('plan:' + pid, o => { o.weddingDate = kday(-2); o.plan = layout({ guests: { g1: { name: 'Α' } } }); o.plan.tables[0].seats[0] = 'g1'; });
+      await mod.sweep(env);
+      const mail = KM.slice(before).find(x => x.attachments);
+      ok(mail && mail.text.includes(q) && mail.replyTo === 'info@takeaseat.gr' && !/\{ask\}|\n\n\n/.test(mail.text), 'day-after: the ' + lang + ' ' + kind + ' mail asks the questions in its own language', mail && mail.text);
+    }
+    const before = KM.length;
+    const kn = (await call('POST', '/admin/couples', { name: 'Χωρίς μηνύματα', email: 'ask-no@example.gr', lang: 'el', weddingDate: kday(2), startNow: true }, OWN)).d.couple;
+    patchRaw('couple:' + kn.id, o => { o.noMail = true; });
+    const pid = raw('couple:' + kn.id).planId;
+    patchRaw('plan:' + pid, o => { o.weddingDate = kday(-2); o.plan = layout({ guests: { g1: { name: 'Α' } } }); o.plan.tables[0].seats[0] = 'g1'; });
+    await mod.sweep(env);
+    const mail = KM.slice(before).find(x => x.attachments);
+    ok(mail && /Συγχαρητήρια/.test(mail.text) && !/φάνηκε|γνώμη/.test(mail.text) && !/\{ask\}|\n\n\n/.test(mail.text) && /αρχείο\.\n\nΣας ευχόμαστε/.test(mail.text),
+      'day-after: a customer who said no to related mails gets the keepsake without the questions, and no gap where they were', mail && mail.text);
+    const pv = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
+    ok(/δύο σύντομες ερωτήσεις/.test(pv) && /two short questions/.test(pv) && /Η γνώμη σας μετά την εκδήλωση/.test(pv) && /Your opinion after the event/.test(pv),
+      'day-after: privacy.html says so, in Greek and English, with its legal basis');
   }
   // the floor-plan PDF of a stored plan carries the kind too
   {

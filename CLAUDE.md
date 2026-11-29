@@ -9,7 +9,7 @@ decisions a future session might undo by mistake. `STATUS.md` says where we are.
 ```bash
 node tools/build-planner.mjs            # regenerate the planner outputs
 node tools/build-planner.mjs --check    # must print "all planner outputs up to date"
-node tools/test-api.mjs                 # the whole suite (2011 checks today)
+node tools/test-api.mjs                 # the whole suite (2018 checks today)
 node tools/dev.mjs                      # local stack on :8080 — never `node server/server.mjs`
 node tools/dev-customers.mjs            # the same, seeded with one customer per «Θέλουν εμένα» flag and stage
 ```
@@ -106,6 +106,7 @@ One line each, so a session sees the rule. Before changing one, read its full re
 - **`poioi-eimaste.html` names no person, only the company** (Andreas's choice), and «TakeaSeat» stands in for the legal name until the company is registered; a test refuses a `founder` or `legalName` in its JSON-LD. Add the legal name with the legal pages' `[ΕΠΩΝΥΜΙΑ]`, never a founder.
 - **The home hero speaks to every reader, not the κτήμα** (Andreas's own words, 2026-11-09): a κτήμα-first headline made couples leave in seconds. The four audience doors stay equal; none is the filled button.
 - **«Δεν σβήνουμε ποτέ» must never be written anywhere** (GDPR storage limitation; for a venue's events TakeaSeat is the processor).
+- **The day-after questions (1 to 5, may we quote you) ride inside the keepsake mail, never a mail of their own** (`KEEPSAKE_ASK`), are left out on `noMail`, and replies go to info@: nothing is stored. A quote goes on the site only after the customer's yes; privacy says so.
 - **Every plan is kept one year after the event, automatically,** read-only from the next day. Change the default and `dpa.html` §4 together, never one. The hourly sweep must keep skipping finished plans via `meta:archive`.
 - **Guest notes are erased the day after the event,** from the plan and every `hist:` version (allergies are health data). Do not drop this without changing privacy, terms and dpa. A device-only plan must not be told it happens.
 - **Greek is reviewed by Andreas himself.** Customer strings are written per language and cross-checked, never find-replaced.

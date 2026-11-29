@@ -30,10 +30,15 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
    `docs/decisions/ktima-words.md` must be reworded then (it assumes they already use it).
 2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
-3. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder, D day-after
-   questions (same doc).
+3. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder (same doc;
+   D, the day-after questions, is built).
 
 ## Waiting on Andreas
+
+- **The day-after questions: deploy, yes/no?** Built and tested on the local copy (`KEEPSAKE_ASK`), not live. Read the
+  Greek first: «Δύο μικρές ερωτήσεις, αν έχετε ένα λεπτό: πώς σας φάνηκε το TakeaSeat, από το 1 έως το 5; Και μπορούμε να
+  γράψουμε τη γνώμη σας στη σελίδα μας; Αρκεί να απαντήσετε σε αυτό το μήνυμα.» It sits in the keepsake mail before the wish,
+  and privacy.html gains two lines. Lawyer question 13 asks about it; deploying before the answer is your call.
 
 - **Have the English read by a native speaker** (live since 2026-11-28). The page
   (https://takeaseat.gr/seating-plan-wedding-greece.html), the English demo's words (https://takeaseat.gr/lab-en.html; it uses the
@@ -99,6 +104,10 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 - The 🛟 on the «Υποστήριξη έως …» badge shows as an empty box on Windows 10 browsers (no such emoji there).
 
 ## History
+
+- **2026-11-29: Day-after questions (improvement D), built, not deployed.** Two questions (1 to 5; may we quote you) in the
+  24 keepsake mails (4 kinds × 2 × 3 languages) via `{ask}`, left out on `noMail`, Reply-To info@; privacy.html (el/en)
+  says so with its legal basis. Suite 2018 checks (7 new). Lawyer letter gained question 13 about it.
 
 - **2026-11-29: Prep: question sheets for the accountant and the lawyer.** `docs/decisions/accountant-lawyer-questions.md`:
   two Greek letters (9 + 12 questions, each saying what we do today) gathered from STATUS, `COMPANIES-PLAN.md` §4,
