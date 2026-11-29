@@ -28,9 +28,12 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
    to it in person to reach an agreement. Do not contact it. Place A is chosen; the message in
    `docs/decisions/ktima-words.md` must be reworded then (it assumes they already use it).
-2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+2. [auto] Prep: **one ready-to-send question sheet for the accountant and one for the lawyer**, in Greek, gathering
+   every open question now scattered in «Waiting on Andreas», `COMPANIES-PLAN.md` §4 and `OPERATIONS-PLAN.md`. Done when:
+   `docs/decisions/accountant-lawyer-questions.md` holds both, and «Waiting on Andreas» asks «Send them as they are: yes/no?»
+3. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
-3. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder, D day-after
+4. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder, D day-after
    questions (same doc).
 
 ## Waiting on Andreas
