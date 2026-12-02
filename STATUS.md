@@ -26,8 +26,8 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 1. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
-   to it in person to reach an agreement. Do not contact it. Place A is chosen. Meeting sheet, agreements
-   and both messages: `docs/decisions/ktima-meeting.md`. No real guests go in before `dpa.html` is signed (lawyer question 14).
+   to it in person to reach an agreement. Do not contact it. Place A is chosen. He will offer the normal free year
+   (agreement A, chosen 2026-12-02). Meeting sheet and both messages: `docs/decisions/ktima-meeting.md`. No real guests go in before `dpa.html` is signed (lawyer question 14).
 2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
 3. [you: later] **The other improvement left:** B, the unseated-guests reminder (`docs/decisions/improvements-2026-11.md`;
@@ -35,9 +35,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## Waiting on Andreas
 
-- **The meeting with the κτήμα. Agreement: A, B or C?** Read `docs/decisions/ktima-meeting.md` (Greek: what to show,
-  likely questions, messages). A: the normal free year, with you beside them for the first 2–3 events (recommended).
-  B: one event only, then talk again. C: something extra, e.g. a free second year. Say also if the Greek reads wrong.
+- **Meet the κτήμα and offer A, the normal free year** (Andreas chose it, 2026-12-02), with him beside them for the first
+  2–3 events. `docs/decisions/ktima-meeting.md` has the preparation (§1), the demo, likely questions and messages. Afterwards
+  tell a session what they said, and if the Greek of the sheet reads wrong.
 - **When the first answers to the day-after questions arrive** (replies in info@, the day after a direct buyer's
   event): say if the Greek reads right in your mail app. Put a quote on the site only after the customer's yes; send it
   to a session here with the name they agreed to (first name only is safest until the lawyer answers question 13).
