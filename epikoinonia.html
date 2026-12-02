@@ -9,7 +9,8 @@
 <link rel="canonical" href="https://takeaseat.gr/epikoinonia.html">
 <!-- OPERATIONS-PLAN.md phase 4: this form replaced every prefilled mailto on the site. A message becomes a «Νέα επαφή» in
      admin.html (POST /contact); the sender gets a fixed «we got it», Andreas gets the message with Reply-To set to them.
-     The links into it say what was asked: ?kind=wedding|baptism|party|company|venue|organiser &q=free|start|ask|demo|unlock|other (&lang=en).
+     The links into it say what was asked: ?kind=wedding|baptism|party|company|venue|organiser &q=free|start|ask|demo|room|unlock|other (&lang=en).
+     q=room is offered to a κτήμα only: «we draw your hall from a photo»; the photo itself comes by Viber, WhatsApp or mail, never through this form.
      q=free is not a message: it is the free online plan's sign-up (POST /signup/free), with fewer fields and a terms tick.
      q=unlock is offered only when a link asks for it (the planner's «more tables» note). -->
 <style>
@@ -63,6 +64,7 @@
   .tick label{ font-weight:400; margin:0; color:var(--soft); }
   .tick b{ color:var(--ink); }
   .fine{ font-size:13px; color:var(--faint); margin:12px 0 0; }
+  .roomnote{ background:var(--good-soft); border:1px solid #cfe3d5; border-radius:10px; padding:12px; font-size:14.5px; color:var(--ink); margin:0 0 14px; }
   .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; font:inherit; font-weight:700; font-size:16px; padding:13px 26px; border-radius:11px; border:1px solid transparent; cursor:pointer; background:var(--accent); color:#fff; }
   .btn:hover{ filter:brightness(1.07); }
   .btn[disabled]{ opacity:.6; cursor:default; }
@@ -136,6 +138,8 @@
         </div>
         <div class="hp" aria-hidden="true"><label for="f_website">Website</label><input type="text" id="f_website" name="website" tabindex="-1" autocomplete="off"></div>
 
+        <p class="roomnote" id="roomNote" data-t="roomNote" data-html style="display:none">Τη φωτογραφία ή το σκαρίφημα της αίθουσας στείλτε μας στο Viber ή στο WhatsApp, στο <b>697 735 5378</b>, ή στο <b>info@takeaseat.gr</b>. Χωρίς ανθρώπους μέσα· αν ξέρετε τις διαστάσεις, γράψτε τες κι αυτές.</p>
+
         <div class="tick" id="w_nomail">
           <input type="checkbox" id="f_nomail">
           <label for="f_nomail" data-t="nomail" data-html>Αν γίνετε πελάτες μας, μπορεί κάποτε να σας γράψουμε για μια σχετική εκδήλωση, π.χ. μετά τον γάμο για τη βάπτιση. <b>Αν δεν το θέλετε, τσεκάρετε εδώ.</b> Μπορείτε να μας το πείτε και αργότερα.</label>
@@ -179,11 +183,13 @@ const T = {
   el: {
     title:"Επικοινωνία — TakeaSeat", home:"Αρχική", try:"Δωρεάν δοκιμή", h1:"Επικοινωνία", lead:"Γράψτε μας και θα σας απαντήσουμε σύντομα, συνήθως την ίδια ή την επόμενη μέρα.",
     qKind:"Για τι μας γράφετε;", kWedding:"Γάμος", kBaptism:"Βάπτιση", kParty:"Γιορτή", kCompany:"Εταιρεία", kVenue:"Κτήμα ή χώρος εκδηλώσεων", kOrganiser:"Γραφείο εκδηλώσεων", qTopic:"Τι θέλετε;",
-    tStart:"Θέλουμε το TakeaSeat", tAskVenue:"Έχει το κτήμα μας TakeaSeat;", tAskPlace:"Έχει ο χώρος μας TakeaSeat;", tDemo:"Ένα demo για το κτήμα μου", tDemoOffice:"Ένα demo για το γραφείο μου", tOther:"Κάτι άλλο",
+    tStart:"Θέλουμε το TakeaSeat", tAskVenue:"Έχει το κτήμα μας TakeaSeat;", tAskPlace:"Έχει ο χώρος μας TakeaSeat;", tDemo:"Ένα demo για το κτήμα μου", tDemoOffice:"Ένα demo για το γραφείο μου", tRoom:"Σχεδιάστε την αίθουσά μας από φωτογραφία", tOther:"Κάτι άλλο",
     name:"Το όνομά σας", phone:"Τηλέφωνο", optional:"(προαιρετικό)", message:"Μήνυμα",
     dWedding:"Ημερομηνία γάμου", dBaptism:"Ημερομηνία βάπτισης", dParty:"Ημερομηνία γιορτής", dCompany:"Ημερομηνία εκδήλωσης",
     pVenue:"Σε ποιο κτήμα γίνεται", pPlace:"Σε ποιον χώρο γίνεται", pOwn:"Το κτήμα ή ο χώρος σας", pOwnPh:"π.χ. Κτήμα Ηλιοβασίλεμα, Μαραθώνας", pPh:"π.χ. Κτήμα Ηλιοβασίλεμα", pOffice:"Το γραφείο σας", pOfficePh:"π.χ. Ορίζων Events, Χαλάνδρι",
-    mStart:"π.χ. πόσα άτομα περίπου, τι θα θέλατε να μάθετε", mStartCo:"π.χ. ποια εταιρεία είστε, πόσα άτομα περίπου, τι θα θέλατε να μάθετε", mAsk:"Γράψτε μας το κτήμα και την ημερομηνία· θα σας πούμε αν δουλεύει με το TakeaSeat.", mDemo:"π.χ. πόσες αίθουσες έχετε, πότε σας βολεύει ένα σύντομο demo", mDemoOffice:"π.χ. πόσες εκδηλώσεις κάνετε τον χρόνο, πότε σας βολεύει ένα σύντομο demo", mOther:"Γράψτε μας τι θέλετε να μάθετε",
+    mStart:"π.χ. πόσα άτομα περίπου, τι θα θέλατε να μάθετε", mStartCo:"π.χ. ποια εταιρεία είστε, πόσα άτομα περίπου, τι θα θέλατε να μάθετε", mAsk:"Γράψτε μας το κτήμα και την ημερομηνία· θα σας πούμε αν δουλεύει με το TakeaSeat.", mDemo:"π.χ. πόσες αίθουσες έχετε, πότε σας βολεύει ένα σύντομο demo", mDemoOffice:"π.χ. πόσες εκδηλώσεις κάνετε τον χρόνο, πότε σας βολεύει ένα σύντομο demo", mRoom:"π.χ. πόσες αίθουσες ή κήπους έχετε και πόσα άτομα χωράει ο καθένας", mOther:"Γράψτε μας τι θέλετε να μάθετε",
+    roomNote:"Τη φωτογραφία ή το σκαρίφημα της αίθουσας στείλτε μας στο Viber ή στο WhatsApp, στο <b>697 735 5378</b>, ή στο <b>info@takeaseat.gr</b>. Χωρίς ανθρώπους μέσα· αν ξέρετε τις διαστάσεις, γράψτε τες κι αυτές.",
+    doneRoomP2:"Αν δεν μας έχετε στείλει ακόμη τη φωτογραφία ή το σκαρίφημα, στείλτε τα στο Viber ή στο WhatsApp (697 735 5378) ή στο info@takeaseat.gr. Σχεδιάζουμε την αίθουσα δωρεάν και σας τη δείχνουμε πριν ξεκινήσετε.",
     nomail:"Αν γίνετε πελάτες μας, μπορεί κάποτε να σας γράψουμε για μια σχετική εκδήλωση, π.χ. μετά τον γάμο για τη βάπτιση. <b>Αν δεν το θέλετε, τσεκάρετε εδώ.</b> Μπορείτε να μας το πείτε και αργότερα.",
     fine:"Κρατάμε ό,τι γράψετε εδώ για να σας απαντήσουμε. Αν δεν γίνετε πελάτες μας, σβήνεται 2 χρόνια μετά την τελευταία μας επαφή. <a href=\"/privacy.html\">Πολιτική Απορρήτου</a>",
     send:"Αποστολή", sending:"Αποστέλλεται…", direct:"Ή απευθείας, 10:00–14:00 και 17:00–21:00:", privacy:"Απόρρητο", terms:"Όροι",
@@ -202,11 +208,13 @@ const T = {
   en: {
     title:"Contact — TakeaSeat", home:"Home", try:"Free demo", h1:"Contact us", lead:"Write to us and we will answer soon, usually the same day or the next.",
     qKind:"What are you writing about?", kWedding:"Wedding", kBaptism:"Baptism", kParty:"Party", kCompany:"A company", kVenue:"A venue", kOrganiser:"An event agency", qTopic:"What would you like?",
-    tStart:"We want TakeaSeat", tAskVenue:"Does our venue use TakeaSeat?", tAskPlace:"Does our venue use TakeaSeat?", tDemo:"A demo for my venue", tDemoOffice:"A demo for my agency", tOther:"Something else",
+    tStart:"We want TakeaSeat", tAskVenue:"Does our venue use TakeaSeat?", tAskPlace:"Does our venue use TakeaSeat?", tDemo:"A demo for my venue", tDemoOffice:"A demo for my agency", tRoom:"Draw our hall from a photo", tOther:"Something else",
     name:"Your name", phone:"Phone", optional:"(optional)", message:"Message",
     dWedding:"Wedding date", dBaptism:"Baptism date", dParty:"Date of the party", dCompany:"Date of the event",
     pVenue:"Which venue", pPlace:"Which venue", pOwn:"Your venue", pOwnPh:"e.g. Ktima Iliovasilema, Marathonas", pPh:"e.g. Ktima Iliovasilema", pOffice:"Your agency", pOfficePh:"e.g. Orizon Events, Halandri",
-    mStart:"e.g. roughly how many guests, what you would like to know", mStartCo:"e.g. which company you are, roughly how many guests, what you would like to know", mAsk:"Tell us the venue and the date, and we will tell you whether it works with TakeaSeat.", mDemo:"e.g. how many halls you have, when a short demo suits you", mDemoOffice:"e.g. how many events you run a year, when a short demo suits you", mOther:"Tell us what you would like to know",
+    mStart:"e.g. roughly how many guests, what you would like to know", mStartCo:"e.g. which company you are, roughly how many guests, what you would like to know", mAsk:"Tell us the venue and the date, and we will tell you whether it works with TakeaSeat.", mDemo:"e.g. how many halls you have, when a short demo suits you", mDemoOffice:"e.g. how many events you run a year, when a short demo suits you", mRoom:"e.g. how many halls or gardens you have and how many guests each one seats", mOther:"Tell us what you would like to know",
+    roomNote:"Send us the photo or sketch of the hall on Viber or WhatsApp, at <b>+30 697 735 5378</b>, or to <b>info@takeaseat.gr</b>. No people in it, please; if you know the measurements, add them too.",
+    doneRoomP2:"If you have not sent us the photo or sketch yet, send it on Viber or WhatsApp (+30 697 735 5378) or to info@takeaseat.gr. We draw the hall for free and show it to you before you start.",
     nomail:"If you become our customer, we may one day write to you about a related event, e.g. a baptism after the wedding. <b>If you would rather we did not, tick here.</b> You can also tell us later.",
     fine:"We keep what you write here so that we can answer you. If you do not become our customer, it is deleted 2 years after our last contact. <a href=\"/privacy.html#en\">Privacy Policy</a>",
     send:"Send", sending:"Sending…", direct:"Or directly, 10:00–14:00 and 17:00–21:00 (Greek time):", privacy:"Privacy", terms:"Terms",
@@ -229,7 +237,7 @@ const HOME = lang === "en" ? "/seating-plan-wedding-greece.html" : "/";   // an 
 const $ = id => document.getElementById(id);
 const KINDS = ["wedding", "baptism", "party", "company", "venue", "organiser"];
 const hasNoDate = () => kind === "venue" || kind === "organiser";   // they write about their business, not about one evening
-const TOPICS = { venue: ["demo", "other"], other: ["start", "free", "ask", "other"] };   // a bare link opens the message form: "start" stays first
+const TOPICS = { venue: ["demo", "room", "other"], organiser: ["demo", "other"], other: ["start", "free", "ask", "other"] };   // a bare link opens the message form: "start" stays first; «room» is for a κτήμα only
 let kind = KINDS.includes(qs.get("kind")) ? qs.get("kind") : "wedding";
 let topic = qs.get("q");
 if (topic === "unlock") TOPICS.other.splice(1, 0, "unlock");   // only a link asks to unlock: the planner's «more tables» note
@@ -247,9 +255,9 @@ if (lang === "en") {
 
 const press = (group, v) => document.querySelectorAll(`[data-pick="${group}"] .chip`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
 function drawTopics() {
-  const list = TOPICS[hasNoDate() ? "venue" : "other"];
+  const list = TOPICS[hasNoDate() ? kind : "other"];
   if (!list.includes(topic)) topic = list[0];
-  const word = { free: t("tFree"), unlock: t("tUnlock"), start: t("tStart"), ask: t(kind === "party" || kind === "company" ? "tAskPlace" : "tAskVenue"), demo: t(kind === "organiser" ? "tDemoOffice" : "tDemo"), other: t("tOther") };
+  const word = { free: t("tFree"), unlock: t("tUnlock"), start: t("tStart"), ask: t(kind === "party" || kind === "company" ? "tAskPlace" : "tAskVenue"), demo: t(kind === "organiser" ? "tDemoOffice" : "tDemo"), room: t("tRoom"), other: t("tOther") };
   $("topics").innerHTML = list.map(v => `<button type="button" class="chip" data-v="${v}">${word[v]}</button>`).join("");
   press("topic", topic);
 }
@@ -261,7 +269,8 @@ function sync() {
   $("l_place").textContent = office ? t("pOffice") : noDate ? t("pOwn") : t(kind === "party" || kind === "company" ? "pPlace" : "pVenue");
   $("o_place").style.display = noDate ? "none" : "";
   $("f_place").placeholder = office ? t("pOfficePh") : noDate ? t("pOwnPh") : t("pPh");
-  $("f_message").placeholder = t({ free: "mOther", unlock: "mUnlock", start: kind === "company" ? "mStartCo" : "mStart", ask: "mAsk", demo: office ? "mDemoOffice" : "mDemo", other: "mOther" }[topic]);
+  $("f_message").placeholder = t({ free: "mOther", unlock: "mUnlock", start: kind === "company" ? "mStartCo" : "mStart", ask: "mAsk", demo: office ? "mDemoOffice" : "mDemo", room: "mRoom", other: "mOther" }[topic]);
+  $("roomNote").style.display = topic === "room" ? "" : "none";
   // the free plan's sign-up: only what the plan needs, the date required, and the terms
   const free = isFree();
   for (const id of ["w_phone", "w_place", "w_message", "w_nomail"]) $(id).style.display = free ? "none" : "";
@@ -331,7 +340,7 @@ $("form").addEventListener("submit", async e => {
   catch (x) { r = null; }
   btn.disabled = false; btn.textContent = t("send");
   if (r && r.ok && d.ok) {
-    $("card").innerHTML = `<div class="done" role="status"><div class="big">✓</div><h2>${t("doneH")}</h2><p>${t("doneP").replace("{email}", "<b>" + esc(body.email) + "</b>")}</p><p>${t("doneP2")}</p><p style="margin-top:16px"><a href="${HOME}">${t("back")}</a></p></div>`;
+    $("card").innerHTML = `<div class="done" role="status"><div class="big">✓</div><h2>${t("doneH")}</h2><p>${t("doneP").replace("{email}", "<b>" + esc(body.email) + "</b>")}</p><p>${t(body.topic === "room" ? "doneRoomP2" : "doneP2")}</p><p style="margin-top:16px"><a href="${HOME}">${t("back")}</a></p></div>`;
     $("card").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }

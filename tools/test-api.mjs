@@ -4766,6 +4766,12 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
     ok(r.status === 200 && FO.type === 'organiser' && !FO.noMail, 'form: sent as a γραφείο it arrives as a γραφείο; no tick, no opt-out', FO);
     ok((await cardOf('l:' + FO.id)).timeline[0].text.startsWith('Ζητά demo για το γραφείο'), 'form: its first line says «γραφείο», it has no κτήμα');
     ok(lastToOwner().includes('Εκδήλωση: γραφείο εκδηλώσεων') && lastToOwner().includes('Ζητά demo για το γραφείο') && !lastToOwner().includes('κτήμα'), 'form: the mail to Andreas says so too', lastToOwner());
+    // improvement A: a κτήμα asks us to draw its hall from a photo
+    r = await send({ kind: 'venue', topic: 'room', name: 'Κτήμα Φωτογραφία', email: 'room-photo-a@example.gr', place: 'Κτήμα Πλάτανος, Μαραθώνας', message: 'δύο αίθουσες, 250 άτομα', lang: 'el' });
+    const FR = leadBy('room-photo-a@example.gr');
+    ok(r.status === 200 && FR && FR.type === 'venue' && (await cardOf('l:' + FR.id)).timeline[0].text.startsWith('Θέλει να του σχεδιάσουμε την αίθουσα από φωτογραφία — δύο αίθουσες'),
+      'form: «σχεδιάστε την αίθουσά μας» arrives as its own topic, with their words after it', FR);
+    ok(lastToOwner().includes('Θέλει να του σχεδιάσουμε την αίθουσα από φωτογραφία'), 'form: the mail to Andreas says what they asked for', lastToOwner());
 
     // -- the pages agree with the server, and never say «διοργανωτής» --
     const fs = await import('node:fs');
@@ -4779,6 +4785,19 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
     ok(chips.length === leadTypes.length && chips.every(t => leadTypes.includes(t)) && chips.every(t => new RegExp('\\b' + t + ':"').test(adm.match(/const C_TYPE=\{[^}]*\}/)[0])), '«+ Νέα επαφή»: its chips, the sheet\'s words and the server name the same six', chips);
     ok(/\["organisers","Γραφεία εκδηλώσεων"\]/.test(adm) && /\["companies","Εταιρείες"\]/.test(adm), '«Πελάτες»: a filter for each');
     ok(![adm, form].some(s => /διοργανωτ/i.test(s)), 'the word is «Γραφείο εκδηλώσεων», never «διοργανωτής», on both pages');
+    {
+      // improvement A: offered to a κτήμα only, in the form, on the home page and in its console; the photo never comes through us
+      const serverTopics = JSON.parse(wsrc.match(/const CONTACT_TOPICS = (\[[^\]]*\])/)[1]);
+      const formTopics = eval('(' + form.match(/const TOPICS = (\{[^}]*\})/)[1] + ')');
+      ok(serverTopics.includes('room') && formTopics.venue.includes('room') && !formTopics.organiser.includes('room') && !formTopics.other.includes('room'),
+        'photo: «room» is a topic the server accepts, and the form offers it to a κτήμα only', formTopics);
+      ok(['tRoom:"', 'mRoom:"', 'roomNote:"', 'doneRoomP2:"'].every(k => form.split(k).length === 3), 'photo: every new form word exists in Greek and English');
+      ok(!/type="file"/.test(form) && /697 735 5378/.test(form.match(/roomNote:"[^"]*"/)[0]), 'photo: no upload field; the note says where to send it');
+      const ix = read('index.html'), vn = read('venue.html');
+      ok(/id="room-photo"[\s\S]{0,800}href="\/epikoinonia\.html\?kind=venue&amp;q=room"/.test(ix), 'photo: the home page offers it under «Για κτήματα», into the form');
+      ok(/const photoOffer=\(\)=>!isCo\(\)&&!isOf\(\);/.test(vn) && (vn.match(/photoOffer\(\)\?/g) || []).length === 2 && vn.includes('«Υποστήριξη TakeaSeat…»'),
+        'photo: the console offers it to a κτήμα with no room or an empty one, never to a company or a γραφείο');
+    }
     ok(/Εταιρείες και γραφεία εκδηλώσεων: επωνυμία, ΑΦΜ/.test(read('privacy.html')) && /Companies and event agencies: business name, tax number/.test(read('privacy.html')), 'privacy.html says we keep the ΑΦΜ of a company or γραφείο, in both languages');
   } finally {
     env.MAIL = keepMail; if (!keepMail) delete env.MAIL;

@@ -748,11 +748,16 @@ const supBadge=exp=>`<span class="badge sup" title="Η TakeaSeat έχει πρό
 const tablesText=n=>n===0?"χωρίς τραπέζια ακόμη":n===1?"1 τραπέζι":`${n} τραπέζια`;
 
 // «Οι χώροι σας»: each one is a saved plan, and an event starts from a copy of it.
+// A κτήμα may ask us to draw its hall from a photo (improvement A): it invites support on the room, the photo comes by
+// Viber, WhatsApp or mail, never through our server. Not offered to a company or a γραφείο.
+const photoOffer=()=>!isCo()&&!isOf();
+const PHOTO_WHERE="στο Viber ή στο WhatsApp (697 735 5378) ή στο info@takeaseat.gr";
 function roomHTML(T){
   return `<div class="room" data-room="${esc(T.planId)}">
       <div class="room-h"><b>${esc(T.name||"Χώρος")}</b>${T.supportExpires?supBadge(T.supportExpires):""}</div>
       <div class="sub">Τελευταία αλλαγή ${esc(fmtDT(T.updated,true))} · ${tablesText(T.tables||0)}</div>
       ${T.tables?"":`<div class="warnline">Ανοίξτε τον και αποθηκεύστε ${isCo()?"σκηνή, μπαρ και τραπέζια":"πίστα, μπαρ, μπουφέδες και τραπέζια"} — οι νέες εκδηλώσεις ξεκινούν από ό,τι έχετε αποθηκεύσει.</div>`}
+      ${!T.tables&&photoOffer()?`<div class="sub" data-photo>Ή τον σχεδιάζουμε εμείς, δωρεάν: πατήστε «Υποστήριξη TakeaSeat…», διαλέξτε 7 ημέρες και στείλτε μας μια φωτογραφία ή ένα σκαρίφημα της αίθουσας ${PHOTO_WHERE}.</div>`:""}
       <div class="btns"><button class="btn primary" data-r="edit">Επεξεργασία χώρου</button><button class="btn" data-r="rename">Μετονομασία…</button><button class="btn quiet" data-r="support">Υποστήριξη TakeaSeat…</button><button class="btn quiet" data-r="del">Διαγραφή…</button></div>
     </div>`;
 }
@@ -767,6 +772,7 @@ function spaceCard(){
   return `<section class="card sec">
       <h2>Ο χώρος σας</h2>
       <p>${isCo()?"Στήστε μία φορά την αίθουσα όπου κάνετε τις εκδηλώσεις σας (σκηνή, μπαρ, τραπέζια) — κάθε νέα εκδήλωση εκεί θα ξεκινά έτοιμη. Έχετε περισσότερες αίθουσες; Κρατήστε τις όλες.":isOf()?"Στήστε μία φορά κάθε αίθουσα όπου δουλεύετε (πίστα, μπαρ, μπουφέδες, τραπέζια) — κάθε νέα εκδήλωση εκεί θα ξεκινά έτοιμη. Κρατήστε όσες χρειάζεστε.":"Στήστε μία φορά τον χώρο σας (πίστα, μπαρ, μπουφέδες, τραπέζια) — κάθε νέα εκδήλωση θα ξεκινά από εκεί."}</p>
+      ${photoOffer()?`<div class="note" data-photo>Δεν έχετε χρόνο; Τον σχεδιάζουμε εμείς, δωρεάν, από μια φωτογραφία ή ένα σκαρίφημα της αίθουσας. Πατήστε «Δημιουργία χώρου», μετά «Υποστήριξη TakeaSeat…» πάνω στον χώρο, διαλέξτε 7 ημέρες και στείλτε μας τη φωτογραφία ${PHOTO_WHERE}. Χωρίς ανθρώπους μέσα· αν ξέρετε τις διαστάσεις, γράψτε τες κι αυτές.</div>`:""}
       <div class="btns">${add}</div>
     </section>`;
 }

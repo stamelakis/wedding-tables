@@ -465,6 +465,18 @@ server.mjs's burst limit and own-Origin check.
 - **Cleanup** (`freeSweep`): unopened link after 30 days erases the plan; 180 days without an opening sends
   `freeIdle` once, and 14 days later it is erased unless opened (`seenAt`, updated at most daily on open).
 
+## 1m. «We draw your hall from a photo» (improvement A, 2026-12-02)
+
+A κτήμα can ask us to draw its room. Offered on the home page (`#room-photo`, under «Για κτήματα»), in the console
+of a κτήμα with no room or with an empty room (never a company or a γραφείο), and on the form as `q=room`
+(`kind=venue` only; it reads «Θέλει να του σχεδιάσουμε την αίθουσα από φωτογραφία» on the timeline and in the mail).
+- **The photo never passes through our server:** it comes by Viber, WhatsApp or info@. No upload field, on purpose.
+- **How Andreas draws it:** the κτήμα signs up, presses «Δημιουργία χώρου», then «Υποστήριξη TakeaSeat…» on the room
+  (7 days). The invitation shows in admin's support list; open it, «Ενεργοποίηση επεξεργασίας», draw, save. A κτήμα not
+  signed up yet is asked to sign up first (one minute, free year): a room drawn elsewhere cannot be moved into its
+  console. About 30–60 minutes a room.
+- **Free for now.** If it takes too much time, make it paid or for buyers only; change the four places together.
+
 ## 2. Architecture
 
 ```

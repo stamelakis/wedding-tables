@@ -1922,9 +1922,9 @@ const leadOut = l => ({ id: l.id, name: l.name || "", source: l.source || "other
 // one-line field loses its control characters (a line break in a name would otherwise reach a mail subject).
 const CONTACT_KINDS = { wedding: "couple", baptism: "parents", party: "party", company: "company", venue: "venue", organiser: "organiser" };
 const CONTACT_NO_DATE = ["venue", "organiser"];   // they write about their business, not about one evening
-const CONTACT_TOPICS = ["start", "ask", "demo", "unlock", "other"];   // unlock: the free plan's «more tables» link
+const CONTACT_TOPICS = ["start", "ask", "demo", "room", "unlock", "other"];   // unlock: the free plan's «more tables» link · room: a κτήμα asks us to draw its hall from a photo
 // how the timeline and his mail say what they asked for; he reads Greek, whatever language the form was in
-const CONTACT_TOPIC_EL = { start: "Θέλει το TakeaSeat", ask: "Ρωτά αν το κτήμα του δουλεύει με το TakeaSeat", demo: "Ζητά demo για το κτήμα", unlock: "Θέλει να ξεκλειδώσει το δωρεάν σχέδιο (25 €)", other: "Ερώτηση" };
+const CONTACT_TOPIC_EL = { start: "Θέλει το TakeaSeat", ask: "Ρωτά αν το κτήμα του δουλεύει με το TakeaSeat", demo: "Ζητά demo για το κτήμα", room: "Θέλει να του σχεδιάσουμε την αίθουσα από φωτογραφία", unlock: "Θέλει να ξεκλειδώσει το δωρεάν σχέδιο (25 €)", other: "Ερώτηση" };
 const contactTopicEl = f => (f.kind === "organiser" && f.topic === "demo") ? "Ζητά demo για το γραφείο" : CONTACT_TOPIC_EL[f.topic];   // a γραφείο has no κτήμα
 const CONTACT_WORDS = {
   el: { wedding: "γάμος", baptism: "βάπτιση", party: "γιορτή", company: "εταιρεία", venue: "κτήμα ή χώρος εκδηλώσεων", organiser: "γραφείο εκδηλώσεων", none: "—" },

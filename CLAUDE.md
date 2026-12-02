@@ -130,6 +130,7 @@ One line each, so a session sees the rule. Before changing one, read its full re
 - **Phase 7 pays through Everypay, cards and IRIS** (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`): Greek buyers pay mostly by IRIS, and Stripe would leave IRIS by hand. Built so other projects copy it: a general part with no TakeaSeat words, no shared payment service.
 - **The prices are written twice, and a test keeps them equal** (`PRICE_PLAN`, `PRICE_SEASON`; the pages and replies). A new price reaches new dues only; never re-price a recorded due or payment.
 - **The site has one contact page, `epikoinonia.html`,** opened with `?kind=…&q=…`. No form on each page.
+- **«We draw your hall from a photo» is for a κτήμα only, and the photo never reaches our server** (Andreas chose A, 2026-12-02; HANDOFF §1m): it comes by Viber, WhatsApp or info@, and Andreas draws it through the room's «Υποστήριξη TakeaSeat…». Do not add an upload field.
 - **The form's "no related mails" tick is stored as `noMail` and sticks** (ν. 3471/2006 άρθρο 11 §3), carried by `adoptLead`. Do not drop it or default it silently.
 - **A form from a known email joins that contact.** The mail to Andreas has Reply-To the sender and no hourly cap; the "we got it" mail echoes nothing the sender typed.
 - **«Σήμερα» is worded on the server, in Greek,** so the screen, the 08:00 mail and Hermes say the same line.
