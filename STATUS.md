@@ -24,13 +24,17 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## Next
 
-1. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
+1. [auto] **Prep: the meeting with the κτήμα.** One Greek page for Andreas in `docs/decisions/ktima-meeting.md`: what to
+   show and in what order, answers to the likely questions, 2–3 possible agreements with a recommendation, and the
+   message of `ktima-words.md` reworded for after the agreement. Nothing is sent, no product code. Done when: every claim
+   in it is checked against the site, terms and dpa, and "Waiting on Andreas" asks "Agreement: A, B or C?".
+2. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
    to it in person to reach an agreement. Do not contact it. Place A is chosen; the message in
    `docs/decisions/ktima-words.md` must be reworded then (it assumes they already use it).
-2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+3. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
-3. [you: later] **The other improvement left:** B, the unseated-guests reminder (`docs/decisions/improvements-2026-11.md`;
+4. [you: later] **The other improvement left:** B, the unseated-guests reminder (`docs/decisions/improvements-2026-11.md`;
    A and D are built). The doc says B waits until direct couples are more than a handful.
 
 ## Waiting on Andreas
