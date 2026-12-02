@@ -1,9 +1,9 @@
 # TakeaSeat — STATUS
 
-Updated: 2026-11-29
+Updated: 2026-12-02
 
 **Status:** Live runs `fc1753f` (deployed 2026-11-29, pre-deploy backup
-`/opt/backups/takeaseat-20261129-150307.db.gz.age`), healthy. **New on live: the day-after questions** (History). **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
+`/opt/backups/takeaseat-20261129-150307.db.gz.age`), healthy. **Built, not yet deployed: improvement A,** «we draw your hall from a photo» (`a67f480`; History). **New on live: the day-after questions** (History). **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
 company events; details in History). Also live since 2026-11-09: «Πρόγραμμα» (the event's timeline, ⋯ menu; not
 yet seen on a real online plan or on paper), «Συνεργάτες» (`743fa73`) and place and table cards in «Εκτύπωση» (fold
 not yet seen on a real printer); details of each in History. **Phase 3 of `COMPANIES-PLAN.md` is live:** a
@@ -24,16 +24,22 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## Next
 
-1. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
+1. [you: OK to deploy] **Deploy improvement A** (`a67f480`, «we draw your hall from a photo»). Done when: deploy.sh
+   passes its health check and https://takeaseat.gr/#room-photo shows the box.
+2. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
    to it in person to reach an agreement. Do not contact it. Place A is chosen; the message in
    `docs/decisions/ktima-words.md` must be reworded then (it assumes they already use it).
-2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+3. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
-3. [you: pick one, later] **The other improvements:** A room from a photo, B unseated-guests reminder (same doc;
-   D, the day-after questions, is built).
+4. [you: later] **The other improvement left:** B, the unseated-guests reminder (`docs/decisions/improvements-2026-11.md`;
+   A and D are built). The doc says B waits until direct couples are more than a handful.
 
 ## Waiting on Andreas
+
+- **Deploy «we draw your hall from a photo» (improvement A), yes/no?** Built and checked on the local copy. Once live:
+  read its Greek on the home page (under «Για κτήματα»), on https://takeaseat.gr/epikoinonia.html?kind=venue&q=room,
+  and say what reads wrong. When a κτήμα sends a photo, HANDOFF §1m says how to draw it (its «Υποστήριξη TakeaSeat…»).
 
 - **When the first answers to the day-after questions arrive** (replies in info@, the day after a direct buyer's
   event): say if the Greek reads right in your mail app. Put a quote on the site only after the customer's yes; send it
@@ -103,6 +109,11 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 - The 🛟 on the «Υποστήριξη έως …» badge shows as an empty box on Windows 10 browsers (no such emoji there).
 
 ## History
+
+- **2026-12-02: «We draw your hall from a photo» (improvement A), built, not deployed** (`a67f480`). A box under
+  «Για κτήματα» on the home page; a new form topic `q=room` (κτήμα only, el/en) with where to send the photo (Viber,
+  WhatsApp, info@; never through our server); a hint in a κτήμα's console when its room is missing or empty, pointing
+  to «Υποστήριξη TakeaSeat…». HANDOFF §1m, a CLAUDE.md decision. Suite 2025 checks (7 new); seen on screen locally.
 
 - **2026-11-29: Day-after questions (improvement D), live** (`fc1753f`; live privacy.html checked). Two questions (1 to 5; may we quote you) in the
   24 keepsake mails (4 kinds × 2 × 3 languages) via `{ask}`, left out on `noMail`, Reply-To info@; privacy.html (el/en)
