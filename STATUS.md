@@ -35,9 +35,6 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## Waiting on Andreas
 
-- **Read the Greek of «we draw your hall from a photo»** (live since 2026-12-02): read its Greek on the home page (under «Για κτήματα»), on https://takeaseat.gr/epikoinonia.html?kind=venue&q=room,
-  and say what reads wrong. When a κτήμα sends a photo, HANDOFF §1m says how to draw it (its «Υποστήριξη TakeaSeat…»).
-
 - **When the first answers to the day-after questions arrive** (replies in info@, the day after a direct buyer's
   event): say if the Greek reads right in your mail app. Put a quote on the site only after the customer's yes; send it
   to a session here with the name they agreed to (first name only is safest until the lawyer answers question 13).
@@ -107,7 +104,7 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## History
 
-- **2026-12-02: «We draw your hall from a photo» (improvement A), live** (`a67f480`, deployed as `b036427`; the box seen on live). A box under
+- **2026-12-02: «We draw your hall from a photo» (improvement A), live** (`a67f480`, deployed as `b036427`; the box seen on live; Andreas read it: «looks good»). When a κτήμα sends a photo: HANDOFF §1m. A box under
   «Για κτήματα» on the home page; a new form topic `q=room` (κτήμα only, el/en) with where to send the photo (Viber,
   WhatsApp, info@; never through our server); a hint in a κτήμα's console when its room is missing or empty, pointing
   to «Υποστήριξη TakeaSeat…». HANDOFF §1m, a CLAUDE.md decision. Suite 2025 checks (7 new); seen on screen locally.
