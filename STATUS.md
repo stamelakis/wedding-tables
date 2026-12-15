@@ -2,8 +2,8 @@
 
 Updated: 2026-12-15
 
-**Status:** Live runs `b036427` (deployed 2026-12-02, pre-deploy backup
-`/opt/backups/takeaseat-20261202-104931.db.gz.age`), healthy. **New on live: improvement A,** «we draw your hall from a photo» (History). **New on live: the day-after questions** (History). **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
+**Status:** Live runs `04a12b9` (deployed 2026-12-15, pre-deploy backup
+`/opt/backups/takeaseat-20261215-144158.db.gz.age`), healthy. **New on live: admin.html installs on a phone** (History). **New on live: improvement A,** «we draw your hall from a photo» (History). **New on live: the day-after questions** (History). **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
 company events; details in History). Also live since 2026-11-09: «Πρόγραμμα» (the event's timeline, ⋯ menu; not
 yet seen on a real online plan or on paper), «Συνεργάτες» (`743fa73`) and place and table cards in «Εκτύπωση» (fold
 not yet seen on a real printer); details of each in History. **Phase 3 of `COMPANIES-PLAN.md` is live:** a
@@ -35,9 +35,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## Waiting on Andreas
 
-- **Deploy the installable admin page, yes/no?** (built 2026-12-15, not on live). Afterwards, on the phone: open
-  https://takeaseat.gr/admin.html in Chrome → ⋮ → «Add to Home screen» → «Install», and say if it opens as an app.
-  Every fresh opening asks for the owner key, as today (it is kept only while the page is open).
+- **Install the admin page on your phone** (live since 2026-12-15): open https://takeaseat.gr/admin.html in Chrome → ⋮ →
+  «Add to Home screen» → «Install» (iPhone: Safari → Share → «Add to Home Screen»). Say if it opens as an app. It asks for the
+  owner key on every fresh opening; if that annoys you, say so and a session explains the options.
 
 - **Meet the κτήμα and offer A, the normal free year** (Andreas chose it, 2026-12-02), with him beside them for the first
   2–3 events. `docs/decisions/ktima-meeting.md` has the preparation (§1), the demo, likely questions and messages. Afterwards
@@ -111,9 +111,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## History
 
-- 2026-12-15: **admin.html installs on a phone** (not deployed yet). It had no manifest and no icon. Added `admin.webmanifest`,
+- 2026-12-15: **admin.html installs on a phone** (live, `04a12b9`). It had no manifest and no icon. Added `admin.webmanifest`,
   `admin-icon-192.png`, `admin-icon-512.png`, the links in the page, the file type in `server.mjs`, both Dockerfile lists, 5 checks.
-  Chrome's own installability check: live `no-manifest`, new page no errors (also under the live CSP). Not seen on a real phone.
+  Chrome's own installability check on live: `no-manifest` before, no errors after. Not seen on a real phone.
 - **2026-12-02: Prep: the meeting with the κτήμα.** `docs/decisions/ktima-meeting.md`; demo steps walked on the local copy
   with the admin's test event. Two gaps found and put in the lawyer's letter: who signs `dpa.html` while there is no company
   (new question 14), and terms §3 forbids health data in notes while the κτήμα's console says allergies go there (question 12).
