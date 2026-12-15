@@ -1,6 +1,6 @@
 # TakeaSeat — STATUS
 
-Updated: 2026-12-02
+Updated: 2026-12-15
 
 **Status:** Live runs `b036427` (deployed 2026-12-02, pre-deploy backup
 `/opt/backups/takeaseat-20261202-104931.db.gz.age`), healthy. **New on live: improvement A,** «we draw your hall from a photo» (History). **New on live: the day-after questions** (History). **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
@@ -34,6 +34,10 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
    A and D are built). The doc says B waits until direct couples are more than a handful.
 
 ## Waiting on Andreas
+
+- **Deploy the installable admin page, yes/no?** (built 2026-12-15, not on live). Afterwards, on the phone: open
+  https://takeaseat.gr/admin.html in Chrome → ⋮ → «Add to Home screen» → «Install», and say if it opens as an app.
+  Every fresh opening asks for the owner key, as today (it is kept only while the page is open).
 
 - **Meet the κτήμα and offer A, the normal free year** (Andreas chose it, 2026-12-02), with him beside them for the first
   2–3 events. `docs/decisions/ktima-meeting.md` has the preparation (§1), the demo, likely questions and messages. Afterwards
@@ -107,6 +111,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## History
 
+- 2026-12-15: **admin.html installs on a phone** (not deployed yet). It had no manifest and no icon. Added `admin.webmanifest`,
+  `admin-icon-192.png`, `admin-icon-512.png`, the links in the page, the file type in `server.mjs`, both Dockerfile lists, 5 checks.
+  Chrome's own installability check: live `no-manifest`, new page no errors (also under the live CSP). Not seen on a real phone.
 - **2026-12-02: Prep: the meeting with the κτήμα.** `docs/decisions/ktima-meeting.md`; demo steps walked on the local copy
   with the admin's test event. Two gaps found and put in the lawyer's letter: who signs `dpa.html` while there is no company
   (new question 14), and terms §3 forbids health data in notes while the κτήμα's console says allergies go there (question 12).

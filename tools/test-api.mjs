@@ -5754,4 +5754,15 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
     'door: privacy and dpa (both languages) say what the arrivals are and when they go');
 }
 
+// ---- admin.html installs on a phone: what Chrome asks for, and every file in the image ----
+{
+  const fs = await import('node:fs'), rd = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const mf = JSON.parse(rd('admin.webmanifest')), dock = rd('server/Dockerfile');
+  ok(rd('admin.html').includes('<link rel="manifest" href="admin.webmanifest">') && rd('server/server.mjs').includes("'.webmanifest': 'application/manifest+json"), 'admin app: the page links the manifest and the server serves its type');
+  ok(mf.name && mf.short_name && mf.display === 'standalone' && mf.start_url === '/admin.html' && mf.start_url.startsWith(mf.scope), 'admin app: name, standalone, opens on admin.html');
+  ok([192, 512].every(s => ['any', 'maskable'].every(p => mf.icons.some(i => i.sizes === s + 'x' + s && i.purpose === p))), 'admin app: 192 and 512 icons, plain and maskable');
+  ok(mf.icons.every(i => { const b = fs.readFileSync(path.join(root, i.src)); return b.readUInt32BE(16) + 'x' + b.readUInt32BE(20) === i.sizes; }), 'admin app: each icon file has the size the manifest says');
+  ok(['admin.webmanifest', ...new Set(mf.icons.map(i => i.src))].every(f => dock.split(f).length === 3), 'admin app: the manifest and icons are in both Dockerfile lists');
+}
+
 console.log(`\nall ${n} checks passed`);
