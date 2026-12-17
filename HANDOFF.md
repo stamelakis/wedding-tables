@@ -480,7 +480,7 @@ of a κτήμα with no room or with an empty room (never a company or a γρα�
 ## 1n. The unseated-guests reminder (improvement B, 2026-12-17)
 
 `seatMail`, called by `lifecycleSweep` for every plan not yet over: one mail 10 and one 3 days before the event, only if
-guests still coming have no seat. It says how many, never who. Words: `seatsLeft` and its `b_`/`p_`/`c_` twins.
+guests still coming have no seat. It says how many, never who; «probable» guests count, cancelled ones do not. Words: `seatsLeft` and its `b_`/`p_`/`c_` twins.
 - **Who:** a `couple:` row's main plan with an email, bought or free. Never a venue's event (the venue decides there).
 - **When:** 10:00 to 21:00 Athens; a missed day is caught up the day after. Not in a plan's first 24 hours, not within an
   hour of a save, not while the plan is waiting to open or frozen.

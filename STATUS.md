@@ -104,7 +104,7 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 - **Hermes's registration file can go stale** (twice now: 2026-09-22 and 2026-10-19 to 2026-10-23): it names a dead
   port while the shim serves on another, so Hermes says TakeaSeat is "not answering". Fix: restart through
   `TakeaSeatHermes.lnk` and check the file (HANDOFF). The cause is in Hermes's `hermes_control.py`, another project.
-- **This PC's C: drive is nearly full** (34 GB free on 2026-12-17). Not the server's; the server is at 24 %.
+- **This PC's C: drive is nearly full** (31 GB free on 2026-12-17). Not the server's; the server is at 44 % (2026-12-17), 10 GB of it Docker build cache.
 - On a phone, the free plan's 8-table note shows behind the open tools drawer; it is seen once the drawer closes
   (it stays 12 seconds). The lab behaves the same.
 - The 🛟 on the «Υποστήριξη έως …» badge shows as an empty box on Windows 10 browsers (no such emoji there).
@@ -114,6 +114,7 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 - 2026-12-17: **Unseated-guests reminder (improvement B), live** (`00c419f`, deployed as `4c19b87`). Mails 10 and 3 days before to our own customers
   only. 38 new checks (2068 in all), the suite also run with the sending hours open all day; mails read in el/en/de, privacy.html seen on screen.
   After the deploy: six pages answer 200, live privacy.html equals the repo, the running worker has the code. No mail sent to a real inbox; live had 0 `couple:` rows.
+  An independent check passed; it noted that guests marked «πιθανός» count as needing a seat, as in the planner.
 - 2026-12-15: **admin.html installs on a phone** (live, `04a12b9`). It had no manifest and no icon. Added `admin.webmanifest`,
   `admin-icon-192.png`, `admin-icon-512.png`, the links in the page, the file type in `server.mjs`, both Dockerfile lists, 5 checks.
   Chrome's own installability check on live: `no-manifest` before, no errors after. Not seen on a real phone.
