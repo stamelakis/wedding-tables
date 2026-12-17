@@ -3349,7 +3349,7 @@ async function savePlanRetention(pid, name, d){
 function tile(label, n, hot){ return `<div${hot?' class="hot"':''}><b>${esc(String(n))}</b><span>${esc(label)}</span></div>`; }
 // What the hourly sweep actually did, in words, with the zeros left out.
 const GR_SWEEP={ tok:"σύνδεσμοι", rlmail:"όρια email", claim:"προσκλήσεις", find:"ορφανά QR", locked:"κλείδωσαν",
-  keepsakes:"αναμνηστικά", purged:"σβήστηκαν", notesGone:"σχέδια χωρίς σημειώσεις πια", trash:"κάδος", findEnded:"QR που έκλεισαν", renewed:"ανανεώσεις", reminded:"υπενθυμίσεις",
+  seatMails:"υπενθυμίσεις για θέσεις", keepsakes:"αναμνηστικά", purged:"σβήστηκαν", notesGone:"σχέδια χωρίς σημειώσεις πια", trash:"κάδος", findEnded:"QR που έκλεισαν", renewed:"ανανεώσεις", reminded:"υπενθυμίσεις",
   rl:"όρια αιτημάτων", trialReminded:"υπενθυμίσεις δωρεάν χρόνου", signupsExpired:"εγγραφές που έληξαν", signupsDropped:"εγγραφές που σβήστηκαν" };
 // skipped / archived / full describe HOW it looked (the archive list), not what it did — said apart, after the work.
 function sweepWords(o){ o=o||{}; const how=new Set(["skipped","archived","full"]);

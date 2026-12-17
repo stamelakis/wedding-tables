@@ -305,6 +305,12 @@ const MAILS = {
     freeClaim: ["Το δωρεάν σχέδιό σας — TakeaSeat", "Γεια σας!\n\nΤο δωρεάν σχέδιο «{name}» είναι έτοιμο. Ανοίξτε τον σύνδεσμο στο Chrome ή στο Safari και πατήστε «Άνοιγμα του σχεδίου μου»:\n\n{link}\n\nΟ σύνδεσμος ανοίγει μία φορά και ισχύει 30 ημέρες· αν δεν τον ανοίξετε ως τότε, το σχέδιο διαγράφεται.\n\nΤο δωρεάν σχέδιο χωράει έως {n} τραπέζια καλεσμένων και μένει online, ώστε να το ανοίγετε από κινητό και υπολογιστή. Αν χρειαστείτε περισσότερα, το ξεκλειδώνετε με 25 € (εφάπαξ, με ΦΠΑ) και κρατάτε ό,τι έχετε ήδη φτιάξει. Αν δεν το ανοίξετε για 6 μήνες, θα σας στείλουμε email και θα διαγραφεί 14 ημέρες μετά.\n\nΗ TakeaSeat δεν ανοίγει το σχέδιό σας χωρίς πρόσκλησή σας — κάθε πρόσβαση καταγράφεται.\nΑν χάσετε τον σύνδεσμο, ζητήστε νέο με αυτό το email: {recover}\n\nΑν δεν κάνατε εσείς την εγγραφή, αγνοήστε αυτό το μήνυμα· το σχέδιο διαγράφεται μόνο του.\n\nTakeaSeat"],
     freeIdle: ["Το σχέδιό σας θα διαγραφεί — TakeaSeat", "Γεια σας!\n\nΤο δωρεάν σχέδιο «{name}» δεν έχει ανοίξει εδώ και 6 μήνες. Αν δεν το ανοίξετε ως τις {until}, θα διαγραφεί οριστικά, μαζί με τους καλεσμένους του.\n\nΓια να το κρατήσετε, αρκεί να το ανοίξετε από τη συσκευή σας. Αν δεν έχετε πια τον σύνδεσμο, ζητήστε νέο με αυτό το email: {recover}\n\nΑν δεν το χρειάζεστε, δεν χρειάζεται να κάνετε τίποτα.\n\nTakeaSeat"],
     freeUnlocked: ["Το σχέδιό σας ξεκλειδώθηκε — TakeaSeat", "Γεια σας!\n\nΤο σχέδιο «{name}» δεν έχει πια όριο τραπεζιών. Ό,τι έχετε ήδη φτιάξει μένει όπως ήταν· ανοίξτε το όπως πάντα.\n\nΕυχαριστούμε!\n\nTakeaSeat"],
+    // Guests still without a seat, 10 and 3 days before (seatMail); {short} and {who} come from the words under it.
+    seatsLeft: ["Σε {days} ημέρες ο γάμος σας: {short} — TakeaSeat", "Γεια σας!\n\nΣε {days} ημέρες ({date}) είναι ο γάμος σας και στο σχέδιο «{name}» {who}.\n\nΑνοίξτε το σχέδιο από τη συσκευή σας για να συμπληρώσετε τις θέσεις. Όσους τελικά δεν θα έρθουν, σημειώστε τους ως «ακυρώθηκε» και δεν θα μετράνε.\n\nΑν δεν έχετε πια τον σύνδεσμο, ζητήστε νέο με αυτό το email: {recover}\n\nΑν τα έχετε ήδη κανονίσει, δεν χρειάζεται να κάνετε τίποτα.\n\nTakeaSeat"],
+    b_seatsLeft: ["Σε {days} ημέρες η βάπτιση: {short} — TakeaSeat", "Γεια σας!\n\nΣε {days} ημέρες ({date}) είναι η βάπτιση και στο σχέδιο «{name}» {who}.\n\nΑνοίξτε το σχέδιο από τη συσκευή σας για να συμπληρώσετε τις θέσεις. Όσους τελικά δεν θα έρθουν, σημειώστε τους ως «ακυρώθηκε» και δεν θα μετράνε.\n\nΑν δεν έχετε πια τον σύνδεσμο, ζητήστε νέο με αυτό το email: {recover}\n\nΑν τα έχετε ήδη κανονίσει, δεν χρειάζεται να κάνετε τίποτα.\n\nTakeaSeat"],
+    p_seatsLeft: ["Σε {days} ημέρες η γιορτή σας: {short} — TakeaSeat", "Γεια σας!\n\nΣε {days} ημέρες ({date}) είναι η γιορτή σας και στο σχέδιο «{name}» {who}.\n\nΑνοίξτε το σχέδιο από τη συσκευή σας για να συμπληρώσετε τις θέσεις. Όσους τελικά δεν θα έρθουν, σημειώστε τους ως «ακυρώθηκε» και δεν θα μετράνε.\n\nΑν δεν έχετε πια τον σύνδεσμο, ζητήστε νέο με αυτό το email: {recover}\n\nΑν τα έχετε ήδη κανονίσει, δεν χρειάζεται να κάνετε τίποτα.\n\nTakeaSeat"],
+    c_seatsLeft: ["Σε {days} ημέρες η εκδήλωσή σας: {short} — TakeaSeat", "Γεια σας!\n\nΣε {days} ημέρες ({date}) είναι η εκδήλωσή σας και στο σχέδιο «{name}» {who}.\n\nΑνοίξτε το σχέδιο από τη συσκευή σας για να συμπληρώσετε τις θέσεις. Όσους τελικά δεν θα έρθουν, σημειώστε τους ως «ακυρώθηκε» και δεν θα μετράνε.\n\nΑν δεν έχετε πια τον σύνδεσμο, ζητήστε νέο με αυτό το email: {recover}\n\nΑν τα έχετε ήδη κανονίσει, δεν χρειάζεται να κάνετε τίποτα.\n\nTakeaSeat"],
+    seatsShort: ["1 καλεσμένος χωρίς θέση", "{n} καλεσμένοι χωρίς θέση"], seatsWho: ["1 καλεσμένος δεν έχει ακόμη θέση", "{n} καλεσμένοι δεν έχουν ακόμη θέση"],
     recover: ["Οι σύνδεσμοί σας — TakeaSeat", "Γεια σας!\n\nΖητήσατε πρόσβαση στο TakeaSeat με αυτό το email:\n\n{items}\n\nΚάθε σύνδεσμος ανοίγει μία φορά. Οι σύνδεσμοι ανάκτησης ισχύουν μία ώρα. Αν δεν το ζητήσατε εσείς, αγνοήστε αυτό το μήνυμα — τίποτα δεν αλλάζει.\n\nTakeaSeat"],
     itemCouple: "Τραπεζολόγιο «{name}»: {link}", itemClaim: "Τραπεζολόγιο «{name}» (πρώτο άνοιγμα — ισχύει έως {until}): {link}", itemVenue: "Κονσόλα «{name}» — ορίστε νέο κωδικό: {link}",
     relink: ["Ο σύνδεσμός σας — TakeaSeat", "Γεια σας!\n\nΚατόπιν αιτήματός σας, ορίστε σύνδεσμος για να ανοίξετε ξανά το τραπεζολόγιο «{name}» σε αυτή ή σε νέα συσκευή:\n\n{link}\n\nΙσχύει 7 ημέρες και ανοίγει μία φορά. Αν δεν το ζητήσατε εσείς, αγνοήστε αυτό το μήνυμα.\n\nTakeaSeat"],
@@ -355,6 +361,11 @@ const MAILS = {
     freeClaim: ["Your free plan — TakeaSeat", "Hello!\n\nYour free plan “{name}” is ready. Open the link in Chrome or Safari and press “Open my plan”:\n\n{link}\n\nThe link opens once and is valid for 30 days; if it is not opened by then, the plan is deleted.\n\nThe free plan holds up to {n} guest tables and stays online, so you can open it on your phone and your computer. If you need more, you unlock it for 25 € (one-off, VAT included) and keep everything you have already made. If you do not open it for 6 months, we will email you and it will be deleted 14 days later.\n\nTakeaSeat never opens your plan without your invitation — every access is logged.\nIf you lose the link, ask for a new one with this email: {recover}\n\nIf you did not sign up, ignore this message; the plan deletes itself.\n\nTakeaSeat"],
     freeIdle: ["Your plan will be deleted — TakeaSeat", "Hello!\n\nYour free plan “{name}” has not been opened for 6 months. If it is not opened by {until}, it will be deleted for good, together with its guests.\n\nTo keep it, just open it on your device. If you no longer have the link, ask for a new one with this email: {recover}\n\nIf you do not need it, there is nothing to do.\n\nTakeaSeat"],
     freeUnlocked: ["Your plan is unlocked — TakeaSeat", "Hello!\n\nYour plan “{name}” no longer has a table limit. Everything you have made stays as it was; open it as always.\n\nThank you!\n\nTakeaSeat"],
+    seatsLeft: ["Your wedding is in {days} days: {short} — TakeaSeat", "Hello!\n\nYour wedding is in {days} days ({date}), and in the plan “{name}” {who}.\n\nOpen the plan on your device to finish the seating. If someone is not coming after all, mark them as “cancelled” and they will no longer be counted.\n\nIf you no longer have the link, ask for a new one with this email: {recover}\n\nIf you have already sorted this out, there is nothing to do.\n\nTakeaSeat"],
+    b_seatsLeft: ["The christening is in {days} days: {short} — TakeaSeat", "Hello!\n\nThe christening is in {days} days ({date}), and in the plan “{name}” {who}.\n\nOpen the plan on your device to finish the seating. If someone is not coming after all, mark them as “cancelled” and they will no longer be counted.\n\nIf you no longer have the link, ask for a new one with this email: {recover}\n\nIf you have already sorted this out, there is nothing to do.\n\nTakeaSeat"],
+    p_seatsLeft: ["Your celebration is in {days} days: {short} — TakeaSeat", "Hello!\n\nYour celebration is in {days} days ({date}), and in the plan “{name}” {who}.\n\nOpen the plan on your device to finish the seating. If someone is not coming after all, mark them as “cancelled” and they will no longer be counted.\n\nIf you no longer have the link, ask for a new one with this email: {recover}\n\nIf you have already sorted this out, there is nothing to do.\n\nTakeaSeat"],
+    c_seatsLeft: ["Your event is in {days} days: {short} — TakeaSeat", "Hello!\n\nYour event is in {days} days ({date}), and in the plan “{name}” {who}.\n\nOpen the plan on your device to finish the seating. If someone is not coming after all, mark them as “cancelled” and they will no longer be counted.\n\nIf you no longer have the link, ask for a new one with this email: {recover}\n\nIf you have already sorted this out, there is nothing to do.\n\nTakeaSeat"],
+    seatsShort: ["1 guest without a seat", "{n} guests without a seat"], seatsWho: ["1 guest still has no seat", "{n} guests still have no seat"],
     recover: ["Your links — TakeaSeat", "Hello!\n\nYou asked for access to TakeaSeat with this email:\n\n{items}\n\nEach link opens once. Recovery links are valid for one hour. If this was not you, ignore this message — nothing changes.\n\nTakeaSeat"],
     itemCouple: "Seating plan “{name}”: {link}", itemClaim: "Seating plan “{name}” (first opening — valid until {until}): {link}", itemVenue: "Console “{name}” — set a new key: {link}",
     relink: ["Your link — TakeaSeat", "Hello!\n\nAs you asked, here is a link to open your seating plan “{name}” again on this or a new device:\n\n{link}\n\nIt is valid for 7 days and opens once. If this was not you, ignore this message.\n\nTakeaSeat"],
@@ -397,6 +408,11 @@ const MAILS = {
     freeClaim: ["Ihr kostenloser Plan — TakeaSeat", "Hallo!\n\nIhr kostenloser Plan „{name}“ ist bereit. Öffnen Sie den Link in Chrome oder Safari und tippen Sie auf „Meinen Plan öffnen“:\n\n{link}\n\nDer Link öffnet einmal und gilt 30 Tage; wird er bis dahin nicht geöffnet, wird der Plan gelöscht.\n\nDer kostenlose Plan fasst bis zu {n} Gästetische und bleibt online, sodass Sie ihn auf Handy und Computer öffnen können. Brauchen Sie mehr, schalten Sie ihn für 25 € frei (einmalig, inkl. MwSt.) und behalten alles, was Sie schon erstellt haben. Öffnen Sie ihn 6 Monate lang nicht, schreiben wir Ihnen eine E-Mail, und 14 Tage später wird er gelöscht.\n\nTakeaSeat öffnet Ihren Plan nie ohne Ihre Einladung — jeder Zugriff wird protokolliert.\nWenn Sie den Link verlieren, fordern Sie mit dieser E-Mail einen neuen an: {recover}\n\nWenn Sie sich nicht angemeldet haben, ignorieren Sie diese Nachricht; der Plan löscht sich von selbst.\n\nTakeaSeat"],
     freeIdle: ["Ihr Plan wird gelöscht — TakeaSeat", "Hallo!\n\nIhr kostenloser Plan „{name}“ wurde seit 6 Monaten nicht geöffnet. Wird er bis zum {until} nicht geöffnet, wird er endgültig gelöscht, mit allen Gästen.\n\nUm ihn zu behalten, öffnen Sie ihn einfach auf Ihrem Gerät. Wenn Sie den Link nicht mehr haben, fordern Sie mit dieser E-Mail einen neuen an: {recover}\n\nWenn Sie ihn nicht brauchen, müssen Sie nichts tun.\n\nTakeaSeat"],
     freeUnlocked: ["Ihr Plan ist freigeschaltet — TakeaSeat", "Hallo!\n\nIhr Plan „{name}“ hat keine Tischgrenze mehr. Alles, was Sie erstellt haben, bleibt wie es war; öffnen Sie ihn wie immer.\n\nVielen Dank!\n\nTakeaSeat"],
+    seatsLeft: ["In {days} Tagen ist Ihre Hochzeit: {short} — TakeaSeat", "Hallo!\n\nIn {days} Tagen ({date}) ist Ihre Hochzeit, und im Plan „{name}“ {who}.\n\nÖffnen Sie den Plan auf Ihrem Gerät, um die offenen Plätze zu vergeben. Wer doch nicht kommt, den markieren Sie als „abgesagt“, dann zählt er nicht mehr mit.\n\nWenn Sie den Link nicht mehr haben, fordern Sie mit dieser E-Mail einen neuen an: {recover}\n\nWenn Sie das schon geregelt haben, müssen Sie nichts tun.\n\nTakeaSeat"],
+    b_seatsLeft: ["In {days} Tagen ist die Taufe: {short} — TakeaSeat", "Hallo!\n\nIn {days} Tagen ({date}) ist die Taufe, und im Plan „{name}“ {who}.\n\nÖffnen Sie den Plan auf Ihrem Gerät, um die offenen Plätze zu vergeben. Wer doch nicht kommt, den markieren Sie als „abgesagt“, dann zählt er nicht mehr mit.\n\nWenn Sie den Link nicht mehr haben, fordern Sie mit dieser E-Mail einen neuen an: {recover}\n\nWenn Sie das schon geregelt haben, müssen Sie nichts tun.\n\nTakeaSeat"],
+    p_seatsLeft: ["In {days} Tagen ist Ihre Feier: {short} — TakeaSeat", "Hallo!\n\nIn {days} Tagen ({date}) ist Ihre Feier, und im Plan „{name}“ {who}.\n\nÖffnen Sie den Plan auf Ihrem Gerät, um die offenen Plätze zu vergeben. Wer doch nicht kommt, den markieren Sie als „abgesagt“, dann zählt er nicht mehr mit.\n\nWenn Sie den Link nicht mehr haben, fordern Sie mit dieser E-Mail einen neuen an: {recover}\n\nWenn Sie das schon geregelt haben, müssen Sie nichts tun.\n\nTakeaSeat"],
+    c_seatsLeft: ["In {days} Tagen ist Ihre Veranstaltung: {short} — TakeaSeat", "Hallo!\n\nIn {days} Tagen ({date}) ist Ihre Veranstaltung, und im Plan „{name}“ {who}.\n\nÖffnen Sie den Plan auf Ihrem Gerät, um die offenen Plätze zu vergeben. Wer doch nicht kommt, den markieren Sie als „abgesagt“, dann zählt er nicht mehr mit.\n\nWenn Sie den Link nicht mehr haben, fordern Sie mit dieser E-Mail einen neuen an: {recover}\n\nWenn Sie das schon geregelt haben, müssen Sie nichts tun.\n\nTakeaSeat"],
+    seatsShort: ["1 Gast ohne Platz", "{n} Gäste ohne Platz"], seatsWho: ["hat 1 Gast noch keinen Platz", "haben {n} Gäste noch keinen Platz"],
     recover: ["Ihre Links — TakeaSeat", "Hallo!\n\nSie haben mit dieser E-Mail Zugang zu TakeaSeat angefordert:\n\n{items}\n\nJeder Link öffnet einmal. Wiederherstellungslinks gelten eine Stunde. Wenn Sie das nicht waren, ignorieren Sie diese Nachricht — nichts ändert sich.\n\nTakeaSeat"],
     itemCouple: "Sitzplan „{name}“: {link}", itemClaim: "Sitzplan „{name}“ (erstes Öffnen — gültig bis {until}): {link}", itemVenue: "Konsole „{name}“ — neuen Schlüssel festlegen: {link}",
     relink: ["Ihr Link — TakeaSeat", "Hallo!\n\nWie gewünscht, hier ein Link, um Ihren Sitzplan „{name}“ auf diesem oder einem neuen Gerät wieder zu öffnen:\n\n{link}\n\nEr gilt 7 Tage und öffnet einmal. Wenn Sie das nicht waren, ignorieren Sie diese Nachricht.\n\nTakeaSeat"],
@@ -598,9 +614,34 @@ function withoutGuestNotes(p) {
 }
 const athensParts = ms => Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Athens", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit" })
   .formatToParts(new Date(ms)).filter(x => x.type !== "literal").map(x => [x.type, x.value]));
+// Guests still without a seat: one mail 10 and one 3 days before the event, with how many (never who), to OUR customers
+// only: a couple: row's main plan, bought or free. A venue's client never hears from us: for those events the venue decides.
+// Sent from 10:00 to 21:00 Athens, never in the plan's first day nor within an hour of a save (they are working on it);
+// a missed day is caught up the day after. Marked per date, so an event that moves is reminded again. It is about their
+// own event, so `noMail` (related events only) does not stop it.
+const SEAT_MAIL_DAYS = [10, 3], SEAT_MAIL_HOURS = [10, 21];
+async function seatMail(env, rec, id, c, L, ap, now) {
+  if (!c || c.planId !== id || !c.email || !L.weddingDate || L.phase !== "full" || !mailOn(env)) return false;
+  if (+ap.hour < SEAT_MAIL_HOURS[0] || +ap.hour >= SEAT_MAIL_HOURS[1]) return false;
+  const left = Math.round((Date.parse(L.weddingDate) - Date.parse(ap.year + "-" + ap.month + "-" + ap.day)) / DAY);
+  const step = SEAT_MAIL_DAYS.find(d => left === d || left === d - 1);
+  if (!step || now - (rec.createdAt || 0) < DAY || now - (rec.updated || 0) < 3600000) return false;
+  if (rec.seatMails && rec.seatMails[step] === L.weddingDate) return false;
+  const s = seatCount(rec.plan), n = s.coming - s.seated;
+  if (n < 1) return false;
+  // Marked first, so a mail can go missing but never go twice; taken back if it could not even be queued.
+  const took = await kvUpdate(env, "plan:" + id, cur => { if (!cur || (cur.seatMails && cur.seatMails[step] === L.weddingDate)) return { __res: false };
+    cur.seatMails = { ...(cur.seatMails || {}), [step]: L.weddingDate }; return { __obj: cur, __res: true }; });
+  if (!took.res) return false;
+  const lang = langOf(c.lang), M = MAILS[lang], pick = k => fill(M[k][n === 1 ? 0 : 1], { n });
+  const sent = send(env, c.email, { ...mailMsg(lang, "seatsLeft", { days: left, date: fmtDay(Date.parse(L.weddingDate + "T12:00:00Z"), lang), name: rec.name,
+    short: pick("seatsShort"), who: pick("seatsWho"), recover: plannerUrl(env, lang) + "#recover" }, kindOf(rec)), replyTo: REPLY_ADDR });
+  if (!sent) await kvUpdate(env, "plan:" + id, cur => { if (!cur || !cur.seatMails) return null; delete cur.seatMails[step]; return cur; });
+  return sent;
+}
 // After the wedding: view only (+ a keepsake PDF by mail to couples who bought directly), deleted keepDays later.
 async function lifecycleSweep(env, now) {
-  const out = { locked: 0, keepsakes: 0, purged: 0, trash: 0, findEnded: 0, notesGone: 0, archived: 0, skipped: 0, full: false };
+  const out = { seatMails: 0, locked: 0, keepsakes: 0, purged: 0, trash: 0, findEnded: 0, notesGone: 0, archived: 0, skipped: 0, full: false };
   const settings = await getSettings(env), since = await lifecycleSince(env);
   const venues = new Map(), couples = new Map();
   const cached = async (map, key) => { if (!map.has(key)) map.set(key, safeParse(await env.PLANS.get(key))); return map.get(key); };
@@ -631,7 +672,7 @@ async function lifecycleSweep(env, now) {
     const v = own.type === "venue" ? await cached(venues, "venue:" + own.venueId) : null;
     const c = rec.coupleId ? await cached(couples, "couple:" + rec.coupleId) : null;
     const L = await planLife(env, rec, id, { settings, since, venue: v, couple: c });
-    if (!L.over) continue;
+    if (!L.over) { if (await seatMail(env, rec, id, c, L, ap, now)) out.seatMails++; continue; }
     if (L.locked && !rec.lockedAt) {
       await kvUpdate(env, k, cur => { if (!cur) return null; cur.lockedAt = now; cur.support = null; delete cur.amelie; addAudit(cur, "system", "locked"); return cur; });   // a view-only plan never pulls again: the Amelie key goes too
       AMELIE_MEM.delete(id);
@@ -1723,13 +1764,13 @@ function planIdOf(s) {
 }
 // How far the seating is, as ONE number (OPERATIONS-PLAN.md, decision 5): the share of the guests still coming who have
 // a seat, in whole percent; null with no guests yet. Never who, never how many.
-function seatedPct(p) {
+function seatedPct(p) { const s = seatCount(p); return s.coming ? Math.round(100 * s.seated / s.coming) : null; }
+function seatCount(p) {   // guests still coming, and how many of them have a seat
   const g = (p && p.guests && typeof p.guests === "object") ? p.guests : {};
   const coming = new Set(Object.keys(g).filter(id => !(g[id] && g[id].status === "cut")));   // «κόπηκε»: needs no seat
-  if (!coming.size) return null;
   const seated = new Set();
-  for (const t of (Array.isArray(p.tables) ? p.tables : [])) for (const s of (Array.isArray(t && t.seats) ? t.seats : [])) if (coming.has(s)) seated.add(s);
-  return Math.round(100 * seated.size / coming.size);
+  for (const t of (p && Array.isArray(p.tables) ? p.tables : [])) for (const s of (Array.isArray(t && t.seats) ? t.seats : [])) if (coming.has(s)) seated.add(s);
+  return { coming: coming.size, seated: seated.size };
 }
 // State and metadata of ONE plan. Never a guest, a table, a count of either, or the finder's key — those belong to the
 // people who own the plan; the seating progress only as a percentage. The plan id is here on purpose: the retention

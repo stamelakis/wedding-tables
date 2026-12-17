@@ -5765,4 +5765,106 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
   ok(['admin.webmanifest', ...new Set(mf.icons.map(i => i.src))].every(f => dock.split(f).length === 3), 'admin app: the manifest and icons are in both Dockerfile lists');
 }
 
+// ---- guests still without a seat: one mail 10 and one 3 days before, to our own customers only (improvement B) ----
+{
+  const fs = await import('node:fs'), realNow = Date.now, DAYMS = 86400000, keepMail = env.MAIL, sent = [];
+  env.MAIL = { enabled: true, from: 'x', send: m => { sent.push(m); return true; } };
+  const hourOf = t => +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', hourCycle: 'h23' }).format(new Date(t)), hourNow = () => hourOf(realNow());
+  const at = async (hour, days = 0) => { let t = realNow() + (hour - hourNow()) * 3600000 + days * DAYMS; t += (hour - hourOf(t)) * 3600000; Date.now = () => t; try { return await mod.sweep(env); } finally { Date.now = realNow; } };
+  const to = a => sent.filter(x => x.to === a && /χωρίς θέση|without a seat|ohne Platz/.test(x.subject));
+  const people = (n, cut = 0) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['s' + i, { name: 'Καλεσμένος' + i, ...(i < cut ? { status: 'cut' } : {}) }]));
+  // a customer with `n` guests, the last `seated` of them seated, the event in `days` days, made and last saved long ago
+  const make = async (email, days, n, { seated = 0, cut = 0, kind = 'wedding', lang = 'el', over = {} } = {}) => {
+    const c = (await call('POST', '/admin/couples', { name: 'Θέσεις', email, lang, kind, weddingDate: athensDay(days), startNow: true }, OWN)).d.couple;
+    const pid = raw('couple:' + c.id).planId;
+    patchRaw('plan:' + pid, o => { o.weddingDate = athensDay(days); o.createdAt = o.updated = realNow() - 20 * DAYMS; o.plan = layout({ guests: people(n, cut) });
+      for (let i = 0; i < seated; i++) o.plan.tables[0].seats[i] = 's' + (n - 1 - i); Object.assign(o, over); });
+    return { id: c.id, pid };
+  };
+  try {
+    const A = await make('seat-a@example.gr', 10, 9, { seated: 2, cut: 1 });
+    await at(9);
+    ok(to('seat-a@example.gr').length === 0, 'seats: nothing before 10:00');
+    await at(21);
+    ok(to('seat-a@example.gr').length === 0, 'seats: nothing from 21:00 on');
+    let s = await at(10);
+    let x = to('seat-a@example.gr');
+    ok(s.seatMails >= 1 && x.length === 1 && x[0].subject === 'Σε 10 ημέρες ο γάμος σας: 6 καλεσμένοι χωρίς θέση — TakeaSeat', 'seats: 10 days before, how many have no seat; «ακυρώθηκε» does not count', x.map(v => v.subject));
+    ok(/6 καλεσμένοι δεν έχουν ακόμη θέση/.test(x[0].text) && x[0].replyTo === 'info@takeaseat.gr' && /#recover/.test(x[0].text) && !/\{\w+\}|undefined/.test(x[0].subject + x[0].text), 'seats: the mail is filled in and a reply goes to info@', x[0].text);
+    ok(!/Καλεσμένος\d/.test(x[0].text) && !x[0].text.includes(raw('couple:' + A.id).claimToken || 'no-token') && !x[0].text.includes(A.pid), 'seats: it names no guest and carries no key');
+    await at(11); await at(10, 1);
+    ok(to('seat-a@example.gr').length === 1, 'seats: it goes once, not every hour nor the day after');
+    await at(10, 4);
+    ok(to('seat-a@example.gr').length === 1, 'seats: nothing between the two');
+    await at(10, 7); await at(12, 7); await at(10, 8);
+    x = to('seat-a@example.gr');
+    ok(x.length === 2 && /^Σε 3 ημέρες/.test(x[1].subject), 'seats: and once more 3 days before, if it is still true', x.map(v => v.subject));
+    await at(10, 9);
+    ok(to('seat-a@example.gr').length === 2, 'seats: nothing the day before');
+
+    const T = await make('seat-catch@example.gr', 9, 1);
+    await at(12);
+    x = to('seat-catch@example.gr');
+    ok(x.length === 1 && x[0].subject === 'Σε 9 ημέρες ο γάμος σας: 1 καλεσμένος χωρίς θέση — TakeaSeat' && /1 καλεσμένος δεν έχει ακόμη θέση/.test(x[0].text), 'seats: a missed day is caught up with the true number of days, and one guest reads as one', x.map(v => v.subject));
+    // the event moves: reminded again for the new date
+    patchRaw('plan:' + T.pid, o => { o.weddingDate = athensDay(10); });
+    await at(12);
+    ok(to('seat-catch@example.gr').length === 2, 'seats: an event that moved is reminded again');
+
+    // who gets none
+    await make('seat-full@example.gr', 10, 4, { seated: 4 });
+    await make('seat-cut@example.gr', 10, 4, { seated: 2, cut: 2 });
+    await make('seat-empty@example.gr', 10, 0);
+    await make('seat-eight@example.gr', 8, 4);
+    await make('seat-new@example.gr', 10, 4, { over: { createdAt: realNow() } });
+    await make('seat-wait@example.gr', 10, 4, { over: { opensAt: realNow() + 5 * DAYMS } });
+    await at(10);
+    for (const [who, why] of [['full', 'everyone is seated'], ['cut', 'only the cancelled have no seat'], ['empty', 'the list is empty'], ['eight', 'the day is neither'], ['new', 'the plan was made today'], ['wait', 'the plan has not opened yet']])
+      ok(to('seat-' + who + '@example.gr').length === 0, 'seats: no mail when ' + why);
+    const B = await make('seat-busy@example.gr', 10, 4);
+    const t13 = realNow() + (13 - hourNow()) * 3600000;
+    patchRaw('plan:' + B.pid, o => { o.updated = t13 - 1800000; });
+    await at(13);
+    ok(to('seat-busy@example.gr').length === 0, 'seats: not while they are working on it');
+    await at(14);
+    ok(to('seat-busy@example.gr').length === 1, 'seats: … but an hour after the last save');
+
+    // a venue's client never hears from us, whatever the plan looks like
+    const V = (await call('POST', '/admin/venues', { name: 'Κτήμα θέσεων', license: { type: 'seasonal' } }, OWN)).d;
+    patchRaw('venue:' + V.id, o => { o.email = 'seat-venue@example.gr'; });
+    const VW = (await call('POST', '/venues/' + V.id + '/weddings', { label: 'Γάμος κτήματος', date: athensDay(10) }, { 'X-Venue-Key': V.key })).d;
+    ok(VW.planId, 'seats: a venue event to compare with', VW);
+    patchRaw('plan:' + VW.planId, o => { o.createdAt = o.updated = realNow() - 20 * DAYMS; o.plan = layout({ guests: people(5) }); });
+    let before = sent.length; s = await at(10);
+    ok(s.seatMails === 0 && sent.slice(before).every(v => !/χωρίς θέση/.test(v.subject)) && !raw('plan:' + VW.planId).seatMails, "seats: a venue's event sends nothing to anyone", s);
+
+    // «όχι» is about related events only; mail off or refused leaves no mark, so it is tried again
+    const N = await make('seat-nomail@example.gr', 10, 4);
+    patchRaw('couple:' + N.id, o => { o.noMail = true; });
+    const good = env.MAIL;
+    delete env.MAIL; await at(10);
+    ok(!raw('plan:' + N.pid).seatMails, 'seats: with mail off nothing is marked as sent');
+    env.MAIL = { enabled: true, from: 'x', send: () => false }; s = await at(10);
+    ok(s.seatMails === 0 && !(raw('plan:' + N.pid).seatMails || {})[10], 'seats: a refused mail is not marked either');
+    env.MAIL = good; await at(11);
+    ok(to('seat-nomail@example.gr').length === 1, 'seats: … and goes at the next pass, also to someone who said no to related events');
+
+    // each kind and language speaks its own words
+    const SAY = { el: { wedding: /ο γάμος σας/, baptism: /η βάπτιση/, party: /η γιορτή σας/, company: /η εκδήλωσή σας/ }, en: { wedding: /Your wedding/, baptism: /The christening/, party: /Your celebration/, company: /Your event/ },
+      de: { wedding: /Ihre Hochzeit/, baptism: /die Taufe/, party: /Ihre Feier/, company: /Ihre Veranstaltung/ } };
+    for (const lang of Object.keys(SAY)) for (const kind of Object.keys(SAY[lang])) await make('seat-' + lang + '-' + kind + '@example.gr', 3, 5, { lang, kind });
+    await at(10);
+    for (const lang of Object.keys(SAY)) for (const kind of Object.keys(SAY[lang])) {
+      x = to('seat-' + lang + '-' + kind + '@example.gr'); const all = x.length ? x[0].subject + ' ' + x[0].text : '';
+      ok(x.length === 1 && SAY[lang][kind].test(x[0].subject) && SAY[lang][kind].test(x[0].text) && Object.keys(SAY[lang]).every(k => k === kind || !SAY[lang][k].test(all)) && !/\{\w+\}|undefined/.test(all),
+        'seats: the ' + lang + ' ' + kind + ' mail names its own event and no other', all);
+    }
+    // the label the mail tells them to press is the planner's own
+    const ps = fs.readFileSync(path.join(root, 'planner.src.html'), 'utf8'), ws = fs.readFileSync(path.join(root, 'wedding-sync-worker.js'), 'utf8');
+    ok([['ακυρώθηκε', '«'], ['cancelled', '“'], ['abgesagt', '„']].every(([w, q]) => ps.includes('stCut:"' + w + '"') && ws.split(q + w).length >= 5), 'seats: the status named in the mail is the one on the planner, in all languages');
+    const pv = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
+    ok(/υπενθύμιση 10 και 3 ημέρες πριν/.test(pv) && /reminder 10 and 3 days before/.test(pv), 'seats: privacy.html says so, in Greek and English');
+  } finally { Date.now = realNow; if (keepMail) env.MAIL = keepMail; else delete env.MAIL; }
+}
+
 console.log(`\nall ${n} checks passed`);
