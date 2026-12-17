@@ -2,8 +2,8 @@
 
 Updated: 2026-12-17
 
-**Status:** Live runs `04a12b9` (deployed 2026-12-15, pre-deploy backup
-`/opt/backups/takeaseat-20261215-144158.db.gz.age`), healthy. **New on live: admin.html installs on a phone** (History). **New on live: improvement A,** «we draw your hall from a photo» (History). **New on live: the day-after questions** (History). **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
+**Status:** Live runs `4c19b87` (deployed 2026-12-17, pre-deploy backup
+`/opt/backups/takeaseat-20261217-200632.db.gz.age`), healthy. **New on live: the unseated-guests reminder mail** (History). **New on live: admin.html installs on a phone** (History). **New on live: improvement A,** «we draw your hall from a photo» (History). **New on live: the day-after questions** (History). **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
 company events; details in History). Also live since 2026-11-09: «Πρόγραμμα» (the event's timeline, ⋯ menu; not
 yet seen on a real online plan or on paper), «Συνεργάτες» (`743fa73`) and place and table cards in «Εκτύπωση» (fold
 not yet seen on a real printer); details of each in History. **Phase 3 of `COMPANIES-PLAN.md` is live:** a
@@ -18,8 +18,6 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## In progress / unfinished
 
-- **The unseated-guests reminder (improvement B) is built and tested, NOT on live** (`00c419f`, 2026-12-17; HANDOFF §1n).
-  It waits for Andreas's OK to deploy. From then on, real customers whose event is 10 or 3 days away may get the mail.
 - The keep choice's warning before a shorter period was seen only on made-up data in the page, because a past event cannot be created through the screen. Its deletion is covered by the tests. Worth a look the first time a real customer has an old event.
 - Party plans created before 2026-10-17 keep the label «Τραπέζι της γιορτής» until the customer renames it
   (deliberately not rewritten on load). Converting such a plan to another kind still works (LEGACY_HEADS).
@@ -32,12 +30,11 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
    (agreement A, chosen 2026-12-02). Meeting sheet and both messages: `docs/decisions/ktima-meeting.md`. No real guests go in before `dpa.html` is signed (lawyer question 14).
 2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
-3. [you: your OK] **Deploy the unseated-guests reminder** (see «In progress»). Done when: live is healthy after the
-   deploy and live privacy.html has the new line.
 
 ## Waiting on Andreas
 
-- **Deploy the unseated-guests reminder, yes/no?** Read the Greek mail first (shown in chat on 2026-12-17; its words are `seatsLeft` in the worker).
+- **The first real «καλεσμένοι χωρίς θέση» mail** (live since 2026-12-17; goes to direct customers 10 and 3 days before): nobody can get one yet, live has no
+  direct customer. When a customer mentions it, say if anything reads wrong.
 - **Install the admin page on your phone** (live since 2026-12-15): open https://takeaseat.gr/admin.html in Chrome → ⋮ →
   «Add to Home screen» → «Install» (iPhone: Safari → Share → «Add to Home Screen»). Say if it opens as an app. It asks for the
   owner key on every fresh opening; if that annoys you, say so and a session explains the options.
@@ -114,8 +111,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## History
 
-- 2026-12-17: **Unseated-guests reminder (improvement B), built, not live** (`00c419f`). Mails 10 and 3 days before to our own customers
+- 2026-12-17: **Unseated-guests reminder (improvement B), live** (`00c419f`, deployed as `4c19b87`). Mails 10 and 3 days before to our own customers
   only. 38 new checks (2068 in all), the suite also run with the sending hours open all day; mails read in el/en/de, privacy.html seen on screen.
+  After the deploy: six pages answer 200, live privacy.html equals the repo, the running worker has the code. No mail sent to a real inbox; live had 0 `couple:` rows.
 - 2026-12-15: **admin.html installs on a phone** (live, `04a12b9`). It had no manifest and no icon. Added `admin.webmanifest`,
   `admin-icon-192.png`, `admin-icon-512.png`, the links in the page, the file type in `server.mjs`, both Dockerfile lists, 5 checks.
   Chrome's own installability check on live: `no-manifest` before, no errors after. Not seen on a real phone.

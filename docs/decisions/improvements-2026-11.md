@@ -2,7 +2,7 @@
 
 **Decided 2026-11-28: C**, for couples and planners on one page, with an English demo and English ready
 replies (Andreas: «Yes, as proposed»). Then D was built (2026-11-29) and **A (2026-12-02, Andreas: «Build A»)**; B stayed for later, until Andreas asked for it
-(2026-12-17); it is built (HANDOFF §1n).
+(2026-12-17); it is live (HANDOFF §1n).
 
 STATUS «Next» lists four improvements suggested on 2026-11-23. This page puts them side by side so the
 answer is one letter. Nothing here is built; nothing was sent or spent.
