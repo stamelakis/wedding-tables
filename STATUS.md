@@ -1,6 +1,6 @@
 # TakeaSeat — STATUS
 
-Updated: 2026-12-15
+Updated: 2026-12-17
 
 **Status:** Live runs `04a12b9` (deployed 2026-12-15, pre-deploy backup
 `/opt/backups/takeaseat-20261215-144158.db.gz.age`), healthy. **New on live: admin.html installs on a phone** (History). **New on live: improvement A,** «we draw your hall from a photo» (History). **New on live: the day-after questions** (History). **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
@@ -18,6 +18,8 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## In progress / unfinished
 
+- **The unseated-guests reminder (improvement B) is built and tested, NOT on live** (`00c419f`, 2026-12-17; HANDOFF §1n).
+  It waits for Andreas's OK to deploy. From then on, real customers whose event is 10 or 3 days away may get the mail.
 - The keep choice's warning before a shorter period was seen only on made-up data in the page, because a past event cannot be created through the screen. Its deletion is covered by the tests. Worth a look the first time a real customer has an old event.
 - Party plans created before 2026-10-17 keep the label «Τραπέζι της γιορτής» until the customer renames it
   (deliberately not rewritten on load). Converting such a plan to another kind still works (LEGACY_HEADS).
@@ -30,16 +32,17 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
    (agreement A, chosen 2026-12-02). Meeting sheet and both messages: `docs/decisions/ktima-meeting.md`. No real guests go in before `dpa.html` is signed (lawyer question 14).
 2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
-3. [you: later] **The other improvement left:** B, the unseated-guests reminder (`docs/decisions/improvements-2026-11.md`;
-   A and D are built). The doc says B waits until direct couples are more than a handful.
+3. [you: your OK] **Deploy the unseated-guests reminder** (see «In progress»). Done when: live is healthy after the
+   deploy and live privacy.html has the new line.
 
 ## Waiting on Andreas
 
+- **Deploy the unseated-guests reminder, yes/no?** Read the Greek mail first (shown in chat on 2026-12-17; its words are `seatsLeft` in the worker).
 - **Install the admin page on your phone** (live since 2026-12-15): open https://takeaseat.gr/admin.html in Chrome → ⋮ →
   «Add to Home screen» → «Install» (iPhone: Safari → Share → «Add to Home Screen»). Say if it opens as an app. It asks for the
   owner key on every fresh opening; if that annoys you, say so and a session explains the options.
 
-- **Meet the κτήμα and offer A, the normal free year** (Andreas chose it, 2026-12-02), with him beside them for the first
+- **Meet the κτήμα and offer A, the normal free year** (Andreas chose it, 2026-12-02; on 2026-12-17 he said «soon»), with him beside them for the first
   2–3 events. `docs/decisions/ktima-meeting.md` has the preparation (§1), the demo, likely questions and messages. Afterwards
   tell a session what they said, and if the Greek of the sheet reads wrong.
 - **When the first answers to the day-after questions arrive** (replies in info@, the day after a direct buyer's
@@ -104,13 +107,15 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 - **Hermes's registration file can go stale** (twice now: 2026-09-22 and 2026-10-19 to 2026-10-23): it names a dead
   port while the shim serves on another, so Hermes says TakeaSeat is "not answering". Fix: restart through
   `TakeaSeatHermes.lnk` and check the file (HANDOFF). The cause is in Hermes's `hermes_control.py`, another project.
-- **This PC's C: drive is nearly full** (17 GB free on 2026-11-06). Not the server's; the server is at 24 %.
+- **This PC's C: drive is nearly full** (34 GB free on 2026-12-17). Not the server's; the server is at 24 %.
 - On a phone, the free plan's 8-table note shows behind the open tools drawer; it is seen once the drawer closes
   (it stays 12 seconds). The lab behaves the same.
 - The 🛟 on the «Υποστήριξη έως …» badge shows as an empty box on Windows 10 browsers (no such emoji there).
 
 ## History
 
+- 2026-12-17: **Unseated-guests reminder (improvement B), built, not live** (`00c419f`). Mails 10 and 3 days before to our own customers
+  only. 38 new checks (2068 in all), the suite also run with the sending hours open all day; mails read in el/en/de, privacy.html seen on screen.
 - 2026-12-15: **admin.html installs on a phone** (live, `04a12b9`). It had no manifest and no icon. Added `admin.webmanifest`,
   `admin-icon-192.png`, `admin-icon-512.png`, the links in the page, the file type in `server.mjs`, both Dockerfile lists, 5 checks.
   Chrome's own installability check on live: `no-manifest` before, no errors after. Not seen on a real phone.
