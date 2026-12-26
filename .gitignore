@@ -7,6 +7,9 @@ wedding-seating.json
 # Secrets / access — real keys, NEVER commit (repo is public). See HANDOFF.md.
 ACCESS.local.md
 *.local.md
+# Review reports stay on this PC too (REVIEW-*.local.md/.html/.json)
+*.local.html
+*.local.json
 hermes/.env
 hermes/__pycache__/
 
