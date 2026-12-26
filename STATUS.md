@@ -1,13 +1,17 @@
 # TakeaSeat — STATUS
 
-Updated: 2026-12-17
+Updated: 2026-12-27
 
 **Status:** Live runs `4c19b87` (deployed 2026-12-17, pre-deploy backup
-`/opt/backups/takeaseat-20261217-200632.db.gz.age`), healthy. **New on live: the unseated-guests reminder mail** (History). **New on live: admin.html installs on a phone** (History). **New on live: improvement A,** «we draw your hall from a photo» (History). **New on live: the day-after questions** (History). **New on live: the English page for weddings in Greece** (History). New: «Άμεση έναρξη» for any date (History). **New on live: «Είσοδος (αφίξεις)»** (door check-in for
-company events; details in History). Also live since 2026-11-09: «Πρόγραμμα» (the event's timeline, ⋯ menu; not
-yet seen on a real online plan or on paper), «Συνεργάτες» (`743fa73`) and place and table cards in «Εκτύπωση» (fold
-not yet seen on a real printer); details of each in History. **Phase 3 of `COMPANIES-PLAN.md` is live:** a
-company's console, saved rooms, old designs, the 1–5 year choice. Phase 4 (γραφείο) and operations phases 1–6 are live.
+`/opt/backups/takeaseat-20261217-200632.db.gz.age`), healthy. **A full review was done on 2026-12-26** (nothing
+fixed, no product file changed): the report is on this PC only, `REVIEW-2026-12-26.local.md`, and its fix batches
+are items 1–4 under Next. New on live since November, each in History: the unseated-guests reminder mail, admin.html
+installing on a phone, «we draw your hall from a photo», the day-after questions, the English page for weddings in
+Greece, «Άμεση έναρξη» for any date, «Είσοδος (αφίξεις)» (door check-in for company events). Also live since
+2026-11-09: «Πρόγραμμα» (the event's timeline, ⋯ menu; not yet seen on a real online plan or on paper), «Συνεργάτες»
+(`743fa73`) and place and table cards in «Εκτύπωση» (fold not yet seen on a real printer). **Phase 3 of
+`COMPANIES-PLAN.md` is live:** a company's console, saved rooms, old designs, the 1–5 year choice. Phase 4 (γραφείο)
+and operations phases 1–6 are live.
 
 **The free online plan is live** (2026-11-08; HANDOFF §1l). Anyone signs up alone at `epikoinonia.html?q=free` and
 gets the link by mail; 8 guest tables until «Ξεκλείδωμα (25 €)…» on the admin card; idle cleanup after 30 days / 6
@@ -24,15 +28,30 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 
 ## Next
 
-1. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
+Items 1–4 come from the review; their references are in the report's «A suggested order of work» (lines 1–10).
+Read the note under that list before the first commit.
+
+1. [you: approve] **Review batch 1: the urgent items** (line 1). Done when: each reference has a test or a check on
+   screen that fails before and passes after, and the closing check the report names for the batch passes.
+2. [you: approve] **Review batch 2: the planner never loses a change silently** (line 2). Done when: each case is
+   reproduced first, then seen fixed in the preview.
+3. [you: approve] **Review batch 3: admin, money first** (line 3). Done when: a test for each money path, and
+   «Πελάτες» seen at laptop width.
+4. [you: approve] **Review batches 4–10** (lines 4–10): promises and texts, Greek wording after Andreas's ticks, phone
+   and tablet, venue console, server/mails/PDFs, running the service, English and German.
+5. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
    to it in person to reach an agreement. Do not contact it. Place A is chosen. He will offer the normal free year
    (agreement A, chosen 2026-12-02). Meeting sheet and both messages: `docs/decisions/ktima-meeting.md`. No real guests go in before `dpa.html` is signed (lawyer question 14).
-2. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+6. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
 
 ## Waiting on Andreas
 
+- **Read the review of 2026-12-26 and answer it.** Open `REVIEW-2026-12-26.local.md` in this folder (the full list,
+  with filters, is `REVIEW-2026-12-26-all.local.html`). Reply with a letter for each decision D1–D14, or «all as
+  recommended»; say which batches under Next to start; tick the Greek suggestions of section 3 you accept. Both
+  files are for you only and are never committed.
 - **The first real «καλεσμένοι χωρίς θέση» mail** (live since 2026-12-17; goes to direct customers 10 and 3 days before): nobody can get one yet, live has no
   direct customer. When a customer mentions it, say if anything reads wrong.
 - **Install the admin page on your phone** (live since 2026-12-15): open https://takeaseat.gr/admin.html in Chrome → ⋮ →
@@ -79,22 +98,17 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
   reply asks for it, because a bank abroad needs it; put them in chat; they are not secret, they go on every payment
   message). Until then the live payment reply shows «[ΣΥΜΠΛΗΡΩΣΕ…]» and warns on
   copy. Then fill `REPLY_PAY` in admin.html and deploy.
-- **Nothing to do for phase 3.** Not checked after the deploy: the one real venue's console on the new sheet (that
-  needs the venue's own key). The same code was checked on the local copy. The three new dates are recorded from
-  today only, so the venue's existing events show their stage without «δεν στάλθηκε / δεν έχει ανοίξει» (by design).
-  If the venue says anything about the new screen, pass it on.
+- **Phase 3, nothing to do:** the one real venue's console was not seen after the deploy (it needs the venue's own
+  key; the same code was checked on the local copy). If the venue says anything about the new screen, pass it on.
 - **Next time a customer is waiting on a link,** paste «Αντιγραφή μηνύματος» to yourself first: the βάπτιση/γιορτή
   endings and the English and German texts (`CLAIM_MSG` in admin.html) have not been read by a native speaker.
-- **A design question for later, no rush:** while a venue has not set its own key, the owner key can read that
-  key in admin.html, and with it the venue's client cards. A venue that sets its own key closes this. If «the
-  admin never sees a venue's clients» must hold strictly, say so and the admin box will stop showing the key.
-- **Accountant and lawyer: send the two letters as they are, yes/no?** Every open question for them is now in
-  `docs/decisions/accountant-lawyer-questions.md`, written in Greek and ready to copy into a mail: 9 for the accountant
-  (receipts until the company exists, company invoices, the €10,000 VAT threshold, buyers abroad, refunds, myDATA for
-  card/IRIS, separate businesses, how long records stay, the free year), 14 for the lawyer (terms §8/8Α/8Β and withdrawal,
-  the withdrawal button of ν. 5317/2026, memory and keep periods, the free plan's erasure, related mails, dpa by a tick,
-  a γραφείο copying guests, names in saved rooms, guest notes and arrivals, the day-after questions, signing with a κτήμα before the company exists). Paste the answers into a session here; the
-  file's last table says what each answer changes. **Company registration** — later.
+- **The design question about the owner key and a venue's key** (the admin box shows a venue's key until the venue
+  sets its own) is now decision D6 of the review, with its options.
+- **Accountant and lawyer: send the two letters as they are, yes/no?** Every open question for them is in
+  `docs/decisions/accountant-lawyer-questions.md`, in Greek and ready to copy into a mail: 9 for the accountant, 14 for
+  the lawyer. The review's decision D13 would add its legal wording points to the lawyer's letter first, so answer D13
+  before sending. Paste the answers into a session here; the file's last table says what each answer changes.
+  **Company registration** — later.
 
 ## Known problems
 
@@ -104,13 +118,18 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 - **Hermes's registration file can go stale** (twice now: 2026-09-22 and 2026-10-19 to 2026-10-23): it names a dead
   port while the shim serves on another, so Hermes says TakeaSeat is "not answering". Fix: restart through
   `TakeaSeatHermes.lnk` and check the file (HANDOFF). The cause is in Hermes's `hermes_control.py`, another project.
-- **This PC's C: drive is nearly full** (31 GB free on 2026-12-17). Not the server's; the server is at 44 % (2026-12-17), 10 GB of it Docker build cache.
+- **This PC's C: drive is nearly full** (26 GB free on 2026-12-27). Not the server's; the server is at 44 % (2026-12-17), 10 GB of it Docker build cache.
 - On a phone, the free plan's 8-table note shows behind the open tools drawer; it is seen once the drawer closes
   (it stays 12 seconds). The lab behaves the same.
 - The 🛟 on the «Υποστήριξη έως …» badge shows as an empty box on Windows 10 browsers (no such emoji there).
 
 ## History
 
+- 2026-12-26: **Full review of the platform** on Andreas's eight points (security, bugs, wording, screens at four sizes,
+  practicality, speed, unfinished, anything else). 55 helper reviewers in three rounds on two local copies; the live
+  site was only read. 520 findings stand, each rated and double-checked where it mattered; 17 were dismissed. Nothing
+  was fixed and no product file changed (suite: 2068 passed; planner outputs up to date). The report stays on this PC,
+  git-ignored: `REVIEW-2026-12-26.local.md`, `-all.local.html`, `-findings.local.json` (the rule is in `.gitignore`).
 - 2026-12-17: **Unseated-guests reminder (improvement B), live** (`00c419f`, deployed as `4c19b87`). Mails 10 and 3 days before to our own customers
   only. 38 new checks (2068 in all), the suite also run with the sending hours open all day; mails read in el/en/de, privacy.html seen on screen.
   After the deploy: six pages answer 200, live privacy.html equals the repo, the running worker has the code. No mail sent to a real inbox; live had 0 `couple:` rows.
