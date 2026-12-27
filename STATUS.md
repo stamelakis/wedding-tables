@@ -4,13 +4,12 @@ Updated: 2026-12-28
 
 **Status:** Live runs `fc9515b` (deployed 2026-12-27, pre-deploy backup
 `/opt/backups/takeaseat-20261227-181934.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is live**
-(references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11). Reference 1.02 is built, not yet live (Next #1). What went live since November is in
+(references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11). Reference 1.02 is built and checked, not yet live (Next #1). What went live since November is in
 History. Not seen for real yet: «Πρόγραμμα» on a real online plan or on paper, and the fold of the place and table
 cards on a real printer. Phases 3 and 4 of `COMPANIES-PLAN.md` and operations phases 1–6 are live.
 
-**The free online plan is live** (2026-11-08; how it works: HANDOFF §1l). Price: 25 € with ΦΠΑ for everyone,
-companies included. Checked on live, including one real sign-up with Andreas's own email (since forgotten; details
-in History). Not seen live: the 9th table stopped, and an unlock.
+**The free online plan is live** (2026-11-08; HANDOFF §1l): 25 € with ΦΠΑ for everyone, companies included.
+Not seen live: the 9th table stopped, and an unlock.
 
 **Not checked live:** the signed-in screens (a company's console and planner were seen on the local copy only; we do not type live keys into pages); the one real venue's console (needs its own key; if the venue says anything about its new screen, pass it on). Also not seen live: a company plan used for real, its PDF, an iPhone tapping the demo's kind picker, a form sent as a company, a new due on «Πληρωμές», a morning mail. Review batch 1's fixes were not tried by hand on live: only public pages were read there.
 
@@ -25,10 +24,9 @@ in History). Not seen live: the 9th table stopped, and an unlock.
 Items 1–4 come from the review; their references are in the report's «A suggested order of work» (lines 1–10).
 Read the note under that list before the first commit.
 
-1. [auto] **Review batch 1, the rest — check, then deploy.** Built and committed (`29958d7`, not pushed): reference 1.02,
-   and in ☁ «Για τους καλεσμένους» (the whole plan, or own table, with a ready message); 2167 checks pass. Left:
-   `/security-review`, the `verifier` agent on the screens and the changed pages, then the deploy command for Andreas.
-   Done when: the review finds nothing open; the deploy waits on Andreas.
+1. [you: OK to deploy] **Review batch 1, the rest — deploy.** Built, security-reviewed and checked on screen, not
+   pushed: reference 1.02, and in ☁ «Για τους καλεσμένους» (the whole plan, or own table, with a ready message);
+   2178 checks pass. Done when: pushed, deployed and healthy.
 2. [you: approve] **Review batch 2: the planner never loses a change silently** (line 2). Done when: each case is
    reproduced first, then seen fixed in the preview.
 3. [you: approve] **Review batch 3: admin, money first** (line 3). Done when: a test for each money path, and
@@ -49,6 +47,9 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
+- **Deploy batch 1, the rest:** say yes; a session asks the deploy guard, pushes, then runs
+  `ssh -i ~/.ssh/hetzner root@178.104.158.125 /opt/takeaseat/server/deploy.sh`. Then read the new Greek on live: ☁,
+  ⋯ → «Βρες το τραπέζι σου», the guest page, privacy.html §11.
 - **Batch 1's two small follow-ups** (`REVIEW-2026-12-26-followups.local.md`; Next #1 leaves them out): say yes or
   no to each.
 - **Read one new Greek sentence** (live since 2026-12-27; the planner says it when a customer has the most extra
