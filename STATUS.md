@@ -48,8 +48,8 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
-- **Deploy review batch 1: yes or no?** Built, tested and committed on this PC; nothing is pushed. On your «ναι» a
-  session pushes and deploys in one step (the deploy backs up first and rolls back by itself on failure).
+- **Deploy review batch 1: yes or no?** Built, tested, committed on this PC; nothing pushed. On your «ναι» a session
+  pushes and deploys in one step (it backs up first and rolls back by itself on failure).
 - **Decision D1 holds back reference 1.02** of that batch: answer with its letter and a session does it, together
   with the batch's two small follow-ups (Next #1) if you say yes to them.
 - **Read one new Greek sentence** (the planner says it when a customer has the most extra plans online): «Έχετε ήδη
