@@ -4,9 +4,9 @@ Updated: 2026-12-27
 
 **Status:** Live runs `4c19b87` (deployed 2026-12-17, pre-deploy backup
 `/opt/backups/takeaseat-20261217-200632.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is built and
-committed on this PC only** (2026-12-27; references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11 of the report, which
-stays on this PC): **not pushed, not deployed; the deploy waits on Andreas.** Reference 1.02 waits on D1; the
-other batches are items 2–4 under Next. New on live since November, each in History: the unseated-guests reminder
+committed on this PC only** (2026-12-27; references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11): **not pushed, not
+deployed; the deploy waits on Andreas.** Batches 2–10 are items 2–4 under Next. New on live since November,
+each in History: the unseated-guests reminder
 mail, admin.html on a phone, «we draw your hall from a photo», the day-after questions, the English page for
 weddings in Greece, «Άμεση έναρξη» for any date, «Είσοδος (αφίξεις)». Live since 2026-11-09: «Πρόγραμμα» (not seen
 on a real online plan or on paper), «Συνεργάτες», and place and table cards in «Εκτύπωση» (fold not seen on a real
@@ -32,7 +32,8 @@ Read the note under that list before the first commit.
 
 1. [you: say «deploy»] **Deploy review batch 1** (the local commits after `9f60e01`). On his yes: push and deploy in
    one step. Done when: the health check passes, the start log shows `migration` with `cleaned`, and the public
-   pages answer. Then reference 1.02, once D1 has its letter.
+   pages answer. Then reference 1.02 (after D1) and the two follow-ups in `REVIEW-2026-12-26-followups.local.md`
+   (this PC only).
 2. [you: approve] **Review batch 2: the planner never loses a change silently** (line 2). Done when: each case is
    reproduced first, then seen fixed in the preview.
 3. [you: approve] **Review batch 3: admin, money first** (line 3). Done when: a test for each money path, and
@@ -132,10 +133,13 @@ Read the note under that list before the first commit.
 ## History
 
 - 2026-12-27: **Review batch 1 built, not deployed.** References 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 left out
-  (waits on D1). 56 new checks (2124 in all, section 31 of the suite); run on the previous commit, 39 of them fail,
-  all in that section. Each planner case was reproduced on the local copy first and seen fixed there, and the host's
-  new limits were measured against the old code. Security review of the change: nothing open. Planner outputs up to
-  date. The new rules are in `CLAUDE.md` and HANDOFF §10; schema step 3 runs once at the next start.
+  (waits on D1). 61 new checks (2129 in all, section 31 of the suite): on the code before the batch 43 of them fail
+  and 6 more are not reached, all in that section. Each planner case was reproduced on the local copy first and seen
+  fixed there; the host's new limits were measured against the old code; the console's new tabs were tried in a real
+  browser. A second agent then tried all seven references as a user would: all passed, and its remarks were handled
+  in the batch's second commit. Security review: nothing open in the first change; one point on the last small change,
+  fixed with its check before the commit. The suite also passes on Node 22, the server's version. Planner outputs up
+  to date. The new rules are in `CLAUDE.md` and HANDOFF §10; schema step 3 runs once at the next start.
 - 2026-12-26: **Full review of the platform** on Andreas's eight points (security, bugs, wording, screens at four sizes,
   practicality, speed, unfinished, anything else). 55 helper reviewers in three rounds on two local copies; the live
   site was only read. 520 findings stand, each rated and double-checked where it mattered; 17 were dismissed. Nothing
