@@ -4,17 +4,13 @@ Updated: 2026-12-27
 
 **Status:** Live runs `fc9515b` (deployed 2026-12-27, pre-deploy backup
 `/opt/backups/takeaseat-20261227-181934.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is live**
-(references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 is next, D1 answered). New on live since November, each
-in History: the unseated-guests reminder
-mail, admin.html on a phone, «we draw your hall from a photo», the day-after questions, the English page for
-weddings in Greece, «Άμεση έναρξη» for any date, «Είσοδος (αφίξεις)». Live since 2026-11-09: «Πρόγραμμα» (not seen
-on a real online plan or on paper), «Συνεργάτες», and place and table cards in «Εκτύπωση» (fold not seen on a real
-printer). Phases 3 and 4 of `COMPANIES-PLAN.md` and operations phases 1–6 are live.
+(references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 is Next #1, approved). What went live since November is in
+History. Not seen for real yet: «Πρόγραμμα» on a real online plan or on paper, and the fold of the place and table
+cards on a real printer. Phases 3 and 4 of `COMPANIES-PLAN.md` and operations phases 1–6 are live.
 
-**The free online plan is live** (2026-11-08; HANDOFF §1l). Anyone signs up alone at `epikoinonia.html?q=free` and
-gets the link by mail; 8 guest tables until «Ξεκλείδωμα (25 €)…» on the admin card; idle cleanup after 30 days / 6
-months. Price: 25 € with ΦΠΑ for everyone, companies included. Checked on live, including one real sign-up with
-Andreas's own email (since forgotten; details in History). Not seen live: the 9th table stopped, and an unlock.
+**The free online plan is live** (2026-11-08; how it works: HANDOFF §1l). Price: 25 € with ΦΠΑ for everyone,
+companies included. Checked on live, including one real sign-up with Andreas's own email (since forgotten; details
+in History). Not seen live: the 9th table stopped, and an unlock.
 
 **Not checked live:** the signed-in screens (a company's console and planner were seen on the local copy only; we do not type live keys into pages); the one real venue's console (needs its own key; if the venue says anything about its new screen, pass it on). Also not seen live: a company plan used for real, its PDF, an iPhone tapping the demo's kind picker, a form sent as a company, a new due on «Πληρωμές», a morning mail. Review batch 1's fixes were not tried by hand on live: only public pages were read there.
 
@@ -29,28 +25,32 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 Items 1–4 come from the review; their references are in the report's «A suggested order of work» (lines 1–10).
 Read the note under that list before the first commit.
 
-1. [you: yes to its shape] **Review batch 1, the rest:** reference 1.02 as D1 = A (answered 2026-12-27), with the
-   second way for guests he asked for; shape and open points in `REVIEW-2026-12-26-followups.local.md` (this PC
-   only). On his yes also its two follow-ups and reference 1.06's other way. Done when: each has a test or a check
-   on screen that fails before and passes after; push and deploy in one step on his yes.
+1. [auto] **Review batch 1, the rest:** reference 1.02 as D1 = A, and in ☁ a block «Για τους καλεσμένους» with two
+   ways: the whole plan, or each guest's own table («Βρες το τραπέζι σου», with a ready message). Shape and answers
+   in `REVIEW-2026-12-26-followups.local.md` (this PC only). Done when: each part has a test or a check on screen
+   that fails before and passes after; `/security-review` finds nothing open; the deploy waits on Andreas.
 2. [you: approve] **Review batch 2: the planner never loses a change silently** (line 2). Done when: each case is
    reproduced first, then seen fixed in the preview.
 3. [you: approve] **Review batch 3: admin, money first** (line 3). Done when: a test for each money path, and
    «Πελάτες» seen at laptop width.
 4. [you: approve] **Review batches 4–10** (lines 4–10): promises and texts, Greek wording after Andreas's ticks, phone
    and tablet, venue console, server/mails/PDFs, running the service, English and German.
-5. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
+5. [you: approve] **Personal table messages** (after #1): a ready text per invitation, sent from the couple's own
+   phone, with a mark for who was told and a warning when that table changes. Done when: seen on a phone.
+6. [auto] **Prep: the table on a guest's Amelie invitation** (after #1): read Amelie's side, change nothing there;
+   the ways and a recommendation in `docs/decisions/`. Done when: «Waiting on Andreas» asks one letter.
+7. [you: a letter] **The table on a guest's Amelie invitation** (after #6).
+8. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
    to it in person to reach an agreement. Do not contact it. Place A is chosen. He will offer the normal free year
    (agreement A, chosen 2026-12-02). Meeting sheet and both messages: `docs/decisions/ktima-meeting.md`. No real guests go in before `dpa.html` is signed (lawyer question 14).
-6. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
-   (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month. The page's remaining English sections move to Greek as each is touched.
+9. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+   (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month.
 
 ## Waiting on Andreas
 
-- **D1 is answered: A** (2026-12-27), with a second way for guests. Its shape waits on one last point, how a guest
-  learns his table (`REVIEW-2026-12-26-followups.local.md`), and on whether the batch's two small follow-ups
-  (Next #1) go with it.
+- **Batch 1's two small follow-ups** (`REVIEW-2026-12-26-followups.local.md`; Next #1 leaves them out): say yes or
+  no to each.
 - **Read one new Greek sentence** (live since 2026-12-27; the planner says it when a customer has the most extra
   plans online): «Έχετε ήδη
   {n} επιπλέον σχέδια online. Για να ανεβάσετε άλλο, αφαιρέστε πρώτα ένα από το cloud.» The numbers are 20, and 5 on a
