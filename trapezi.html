@@ -13,7 +13,7 @@
 /* The token lives in the URL FRAGMENT, so it never reaches a server in a URL, a Referer or anybody's access log.
    Read it and take it out of the address bar before anything else draws: from here on it exists only in memory —
    never in a URL, never in storage, never in a log line. The guest's page sends it in the POST body of /find.
-   A reload therefore loses it, which is correct: the page then asks the guest to scan the QR again. */
+   A reload therefore loses it, which is correct: the page then asks the guest to open the link again. */
 var TAS_TOKEN = (function () {
   var t = "";
   try {
@@ -180,9 +180,9 @@ var TAS_TOKEN = (function () {
       noneSub: "Δοκιμάστε μόνο το επώνυμό σας. Αν πάλι δεν βρεθεί, ρωτήστε το προσωπικό στην είσοδο.",
       short: "Γράψτε τουλάχιστον τρία γράμματα από το όνομά σας.",
       gone: "Αυτός ο σύνδεσμος δεν ισχύει πια.",
-      goneSub: "Σκανάρετε ξανά τον κωδικό QR στην είσοδο, ή ρωτήστε το προσωπικό.",
-      noTok: "Σκανάρετε τον κωδικό QR της εκδήλωσης.",
-      noTokSub: "Η σελίδα ανοίγει μόνο από τον κωδικό QR που βρίσκεται στην είσοδο. Αν ανανεώσατε τη σελίδα, σκανάρετέ τον ξανά.",
+      goneSub: "Ζητήστε νέο σύνδεσμο από όποιον σας τον έστειλε, ή ρωτήστε το προσωπικό στην είσοδο.",
+      noTok: "Ανοίξτε τον σύνδεσμο ή σκανάρετε τον κωδικό QR της εκδήλωσης.",
+      noTokSub: "Η σελίδα ανοίγει μόνο από τον σύνδεσμο που σας έστειλαν ή από τον κωδικό QR στην είσοδο. Αν ανανεώσατε τη σελίδα, μπείτε ξανά από εκεί.",
       closed: "Η αναζήτηση δεν είναι ανοιχτή.",
       closedSub: "Ανοίγει μία εβδομάδα πριν τον γάμο και κλείνει δύο μέρες μετά. Αν ο γάμος γίνεται σήμερα, ρωτήστε το προσωπικό.",
       busy: "Πολλές αναζητήσεις αυτή τη στιγμή.",
@@ -216,9 +216,9 @@ var TAS_TOKEN = (function () {
       noneSub: "Try your surname on its own. If it still is not found, ask the staff at the entrance.",
       short: "Please type at least three letters of your name.",
       gone: "This link is no longer in use.",
-      goneSub: "Scan the QR code at the entrance again, or ask the staff.",
-      noTok: "Please scan the event's QR code.",
-      noTokSub: "This page only opens from the QR code at the entrance. If you reloaded the page, scan it again.",
+      goneSub: "Ask the person who sent you the link for a new one, or ask the staff at the entrance.",
+      noTok: "Please open the link or scan the event's QR code.",
+      noTokSub: "This page only opens from the link you were sent or the QR code at the entrance. If you reloaded the page, use the link or the code again.",
       closed: "The search is not open.",
       closedSub: "It opens one week before the wedding and closes two days after. If the wedding is today, please ask the staff.",
       busy: "A great many searches right now.",
@@ -252,9 +252,9 @@ var TAS_TOKEN = (function () {
       noneSub: "Versuchen Sie nur Ihren Nachnamen. Wenn er weiterhin fehlt, fragen Sie das Personal am Eingang.",
       short: "Bitte schreiben Sie mindestens drei Buchstaben Ihres Namens.",
       gone: "Dieser Link gilt nicht mehr.",
-      goneSub: "Scannen Sie den QR-Code am Eingang noch einmal, oder fragen Sie das Personal.",
-      noTok: "Bitte scannen Sie den QR-Code der Veranstaltung.",
-      noTokSub: "Diese Seite öffnet sich nur über den QR-Code am Eingang. Wenn Sie die Seite neu geladen haben, scannen Sie ihn noch einmal.",
+      goneSub: "Bitten Sie die Person, die Ihnen den Link geschickt hat, um einen neuen, oder fragen Sie das Personal am Eingang.",
+      noTok: "Bitte öffnen Sie den Link oder scannen Sie den QR-Code der Veranstaltung.",
+      noTokSub: "Diese Seite öffnet sich nur über den Link, den Sie bekommen haben, oder über den QR-Code am Eingang. Wenn Sie die Seite neu geladen haben, rufen Sie sie von dort noch einmal auf.",
       closed: "Die Suche ist nicht offen.",
       closedSub: "Sie öffnet eine Woche vor der Hochzeit und schließt zwei Tage danach. Wenn die Hochzeit heute ist, fragen Sie bitte das Personal.",
       busy: "Gerade sehr viele Suchanfragen.",
@@ -517,7 +517,7 @@ var TAS_TOKEN = (function () {
     try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); }
   });
 
-  if (!TOK) V.msg = { key: "noTok" }, V.fatal = true;   /* opened without the QR, or reloaded: say so, kindly */
+  if (!TOK) V.msg = { key: "noTok" }, V.fatal = true;   /* opened without a link or QR, or reloaded: say so, kindly */
   render();
   if (TOK) { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } }
 })();

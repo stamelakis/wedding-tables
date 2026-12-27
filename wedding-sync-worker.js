@@ -1234,6 +1234,28 @@ function designFrom(src, own, people) {
   return p;
 }
 
+// What a view link reads: the room, the tables, the names and the seats, and nothing else. No notes, no «πιθανή» /
+// «ακυρώθηκε», no invitations, no «Συνεργάτες», no «Πρόγραμμα», and a guest marked «ακυρώθηκε» is not in it at all.
+// Written as what goes, never as what is taken away: a field added later stays with the writers until someone adds it
+// here. `_seatsOnly` marks the copy, so it is never saved back over the plan it was cut from (PUT /plans/:id below).
+const VIEW_PLAN = ["stage", "stageMaterial", "layoutVersion", "_uid", "nameMode", "nameCase", "printMode", "seatFontScale", "tableFontScale"];
+const VIEW_TABLE = ["id", "shape", "label", "x", "y", "rot", "capacity"];
+const VIEW_FEATURE = ["id", "kind", "icon", "label", "material", "x", "y", "w", "h", "rot"];
+const VIEW_GROUP = ["id", "name", "color"];
+const VIEW_GUEST = ["name", "groupId"];
+const only = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
+const onlyEach = (list, keys) => (Array.isArray(list) ? list : []).filter(o => o && typeof o === "object").map(o => only(o, keys));
+const isCut = g => !!(g && typeof g === "object" && g.status === "cut");   // «ακυρώθηκε»
+function seatsOnly(p) {
+  if (!isPlan(p)) return null;   // a plan not drawn yet stays empty
+  const all = (p.guests && typeof p.guests === "object" && !Array.isArray(p.guests)) ? p.guests : {};
+  const guests = Object.fromEntries(Object.entries(all).filter(([, g]) => g && typeof g === "object" && !isCut(g)).map(([id, g]) => [id, only(g, VIEW_GUEST)]));
+  const kept = new Set(Object.keys(guests));
+  const tables = p.tables.filter(t => t && typeof t === "object").map(t => ({ ...only(t, VIEW_TABLE),
+    seats: (Array.isArray(t.seats) ? t.seats : []).map(id => (typeof id === "string" && kept.has(id)) ? id : null) }));
+  return { ...only(p, VIEW_PLAN), tables, guests, groups: onlyEach(p.groups, VIEW_GROUP), features: onlyEach(p.features, VIEW_FEATURE), _seatsOnly: true };
+}
+
 // The planner's own starter words (planner.src.html: headTable / b_headTable, groupsDefault / b_groupsDefault), per
 // language. The server needs them for one thing only: a venue's template is a ROOM, shared by both kinds, so it
 // carries whichever words the room was first drawn with — and without this a baptism copied from a template opens
@@ -1528,7 +1550,8 @@ function findOpen(L) {
 }
 // The guest's own line and nothing else: the name as the plan displays it and the label of their table (null = no seat yet).
 // Never a note, a status, an invitation, a group, a seat index, an id, another guest, or any count but "too many".
-function findMatches(plan, q) {
+// `coming` leaves out whoever is marked «ακυρώθηκε» (the finder); the door list keeps them, marked, for the staff.
+function findMatches(plan, q, coming) {
   const guests = (plan && plan.guests && typeof plan.guests === "object" && !Array.isArray(plan.guests)) ? plan.guests : {};
   const seat = new Map();   // guest id → the label of the table they sit at
   for (const t of (plan && Array.isArray(plan.tables) ? plan.tables : [])) {
@@ -1539,6 +1562,7 @@ function findMatches(plan, q) {
   const out = [];
   for (const id of Object.keys(guests)) {
     const g = guests[id];
+    if (coming && isCut(g)) continue;
     const name = String(((g && typeof g === "object") ? g.name : g) ?? "").trim();
     const f = findFold(name);
     if (!name || !f) continue;
@@ -1594,7 +1618,7 @@ async function findLookup(env, token, raw, probe) {
   // «πριν τη βάπτιση», and it tells the holder of this QR nothing the open answer would not already tell them.
   const ev = kindOf(rec);
   if (!findOpen(L)) return { status: 403, body: { error: "closed", kind: ev }, why: Date.now() < (win.opensAt || 0) ? "too_early" : "too_late", window: win, planId: d.id };
-  const hits = findMatches(rec.plan, q);
+  const hits = findMatches(rec.plan, q, true);
   // Too many: a count and no names at all — the guest types more of their name rather than being handed a list.
   // The wedding's name and date ride along, as they do on every other answer: at 300 guests «too many» is the
   // commonest FIRST answer a guest gets, and that answer has to be able to show them they scanned the right
@@ -2752,6 +2776,7 @@ export default {
           const body = await request.json().catch(() => ({}));
           if (body.plan != null && !isPlan(body.plan)) return json({ error: "bad_plan" }, 422);
           if (tooBig(body.plan)) return json({ error: "plan too large" }, 413);
+          if (body.plan) delete body.plan._seatsOnly;   // a new plan made from a view link's copy is an ordinary plan
           let coupleId = null, rootId = null, parentKind = null, ok = await ownerOk(request, env);
           if (!ok && body.parentId) {
             const parent = safeParse(await env.PLANS.get("plan:" + String(body.parentId)));
@@ -2791,7 +2816,7 @@ export default {
         if (parts.length === 2 && request.method === "GET") {
           if (!a) {   // plans that existed before the change keep id-only reads for a short grace (old tabs, old view links)
             const noKey = !["X-Edit-Key", "X-Venue-Key", "X-Support-Key", "X-View-Key"].some(h => request.headers.get(h));
-            if (noKey && rec.legacyOpenUntil && Date.now() < rec.legacyOpenUntil) return json({ name: rec.name, plan: rec.plan, updated: rec.updated, role: "viewer", legacy: true });
+            if (noKey && rec.legacyOpenUntil && Date.now() < rec.legacyOpenUntil) return json({ name: rec.name, plan: seatsOnly(rec.plan), updated: rec.updated, role: "viewer", legacy: true });
             return denied(request, rec);
           }
           let readKey = rec.readKey;
@@ -2799,7 +2824,7 @@ export default {
             const r = await kvUpdate(env, key, cur => { if (!cur) return null; if (!cur.readKey) cur.readKey = rnd(24); return { __obj: cur, __res: cur.readKey }; });
             readKey = r && r.res;
           }
-          const out = { name: rec.name, plan: rec.plan, updated: rec.updated, role: a.role, perms: a.perms, owner: { type: a.owner.type }, template: !!rec.template, kind: kindOf(rec) };
+          const out = { name: rec.name, plan: a.role === "viewer" ? seatsOnly(rec.plan) : rec.plan, updated: rec.updated, role: a.role, perms: a.perms, owner: { type: a.owner.type }, template: !!rec.template, kind: kindOf(rec) };
           if (a.owner.type === "venue") {
             const v = safeParse(await env.PLANS.get("venue:" + a.owner.venueId));
             if (v) { out.owner.venueName = v.name; if (a.role === "couple") out.owner.venueContact = v.contact || ""; if (a.role === "venue" && isCompany(v)) out.owner.company = true; if (isOffice(v)) out.owner.office = true; }
@@ -2842,7 +2867,10 @@ export default {
           const phasePerms = a.role === "couple" ? couplePerms(a, PL) : undefined;
           if (phasePerms === null) return json({ error: "not_open", life: lifeOut(PL, rec, false) }, 403);   // not yet open / frozen after a date change
           const body = await request.json().catch(() => ({}));
-          if (body.baseUpdated != null && rec.updated && body.baseUpdated < rec.updated) {
+          // A seats-only copy (what a view link reads) is never saved over the plan it was cut from: the writer who sends
+          // one is answered with the full plan, as after any conflict.
+          const seatsCopy = !!(body.plan && typeof body.plan === "object" && body.plan._seatsOnly);
+          if (seatsCopy || (body.baseUpdated != null && rec.updated && body.baseUpdated < rec.updated)) {
             return json({ error: "conflict", updated: rec.updated, name: rec.name, plan: rec.plan }, 409);
           }
           let plan, enforced = false;
@@ -3010,7 +3038,8 @@ export default {
           const L = await planLife(env, rec, id);
           let venueName = "";
           if (a.owner.type === "venue") { const v = safeParse(await env.PLANS.get("venue:" + a.owner.venueId)); venueName = v ? v.name : ""; }
-          const render = env.PDF.render(isPlan(rec.plan) ? rec.plan : { tables: [] }, { name: rec.name, weddingDate: L.weddingDate, venueName, mode, lang, kind: kindOf(rec) });
+          const drawn = a.role === "viewer" ? seatsOnly(rec.plan) : rec.plan;   // a view link's PDF holds no more than its screen
+          const render = env.PDF.render(isPlan(drawn) ? drawn : { tables: [] }, { name: rec.name, weddingDate: L.weddingDate, venueName, mode, lang, kind: kindOf(rec) });
           render.catch(() => {});   // failures surface while the body streams (the server answers 500)
           return pdfResponse(render, rec.name, mode, lang);
         }

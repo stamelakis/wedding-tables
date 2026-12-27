@@ -112,8 +112,10 @@
   body.ro .frow .fdot, body.ro .chip .dot{ pointer-events:none; }
   body.ro .gchip, body.ro .pparty{ cursor:default; }
   /* Invitations follow ACCESS.ro only (never a can() key): a couple whose layout the venue locked must still be able to fix
-     its own family groupings. A viewer keeps the panel — counting invitations is exactly what a viewer needs — but sees
-     facts, not affordances. Hidden by class, never by a second set of JS branches. */
+     its own family groupings. Read only (after the wedding, waiting) keeps the panel to look, and sees facts, not
+     affordances. Hidden by class, never by a second set of JS branches. A view link has no invitations at all: its copy of
+     the plan carries names and seats only, so the button goes with them. */
+  body.role-viewer #invBtn{ display:none !important; }
   body.ro .gtick, body.ro #invNewSide, body.ro #invSheet .invx, body.ro .invtop .invmore,
   body.ro .invnew-guest, body.ro #invFoot [data-a="new"]{ display:none !important; }
   body.ro .gchip.tickable{ cursor:default; }
@@ -747,6 +749,12 @@
   .modal textarea{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; resize:vertical; }
   .mrow{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
   .modal .mlab{ font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); font-weight:700; margin:10px 2px 5px; }
+  /* ☁ «For your guests»: the two ways side by side, one under the other on a phone */
+  .gways{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
+  .gway{ display:flex; flex-direction:column; gap:8px; border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .gway .gwt{ font-weight:700; font-size:13.5px; }
+  .modal .gway .mhint{ padding:0; }
+  .gway .ibtn{ margin-top:auto; }
   .csvt-wrap{ overflow-x:auto; margin-top:8px; }
   .csvt{ width:100%; border-collapse:collapse; font-size:12px; }
   .csvt th{ text-align:left; color:var(--faint); font-weight:700; font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; padding:4px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
@@ -1097,6 +1105,8 @@
      ΤΡΑΠΕΖΙ gets the room, a split invitation lists every table it sits at: «8 (2) · 12 (1)». */
   #printarea .palpha.pone .ci{ width:52%; }
   #printarea .palpha.pone .ct{ width:37%; }
+  #printarea .palpha.pbare .cn{ width:70%; }
+  #printarea .palpha.pbare .ct{ width:30%; }
   #printarea .palpha.pone .tn{ color:#777; font-variant-numeric:tabular-nums; }
   /* buildAndPrint("alpha") lays the page out here, off screen at print width, to measure each block before printing */
   #printarea.pmeasure{ display:block; position:absolute; left:-10000px; top:0; width:170mm; padding:0 10px;
@@ -1622,7 +1632,7 @@ el:{
   poolEmpty:"Όλοι οι καλεσμένοι έχουν θέση 🎉", poolEmptyNew:"Δεν υπάρχουν καλεσμένοι ακόμη.<br>Προσθέστε ονόματα παρακάτω ↓", poolEmptyGroup:"Κανείς χωρίς θέση σε αυτή την ομάδα — δείτε «Όλοι»", noMatch:"Κανένα όνομα δεν ταιριάζει",
   chipEdit:"Επεξεργασία ονόματος & ομάδας", chipRemove:"Αφαίρεση καλεσμένου", groupTip:"Κλικ: επιλογή · Διπλό κλικ: μετονομασία · Δεξί κλικ: χρώμα / διαγραφή", groupMore:"Μετονομασία / χρώμα / διαγραφή",
   prevTable:"Προηγούμενο τραπέζι", nextTable:"Επόμενο τραπέζι", tableSettings:"Ρυθμίσεις τραπεζιού", close:"Κλείσιμο",
-  seatPh:"κενή θέση", unseat:"Αφαίρεση από τη θέση", fill:"Γέμισμα", clearTable:"Άδειασμα", tableGroup:"Ομάδα τραπεζιού…", partyNew:"Προσκλητήριο…", partySelHint:"Πατήστε τα ονόματα που ανήκουν στο ίδιο προσκλητήριο", psCount:"{n} επιλεγμένα", psNamePh:"Όνομα προσκλητηρίου (π.χ. ΚΟΤΣΩΝΑΣ)", psOk:"Δημιουργία", partyN:"Προσκλητήριο {n}", tPartyMade:"Προσκλητήριο «{n}»: {k} ονόματα", tPartyNone:"Πατήστε πρώτα τα ονόματα που θέλετε", printTitleM:"Εκτύπωση & PDF", pmPdf:"Κάτοψη (PDF) — ο χώρος με τα τραπέζια και τα ονόματα, σε μία σελίδα", pmKeep:"Αναμνηστικό PDF — εξώφυλλο, κάτοψη και ποιος κάθισε πού", pdfGo:"Λήψη PDF", pdfMaking:"Δημιουργία PDF…", pdfBig:"Το σχέδιο είναι πολύ μεγάλο για PDF.", pdfOff:"Το PDF δεν είναι διαθέσιμο αυτή τη στιγμή — δοκιμάστε αργότερα ή χρησιμοποιήστε την εκτύπωση.", pdfFail:"Δεν δημιουργήθηκε το PDF — δοκιμάστε ξανά.", printWed:"Γάμος: {d}", printAt:"Εκτύπωση: {t}", pmAll:"Αλφαβητικός πίνακας — κάθε καλεσμένος με θέση, με το προσκλητήριο και το τραπέζι του", printColName:"ΟΝΟΜΑ", printColInv:"ΠΡΟΣΚΛΗΤΗΡΙΟ", printColPeople:"ΑΤΟΜΑ", printColTable:"ΤΡΑΠΕΖΙ", printHidden:"{n} καλεσμένοι χωρίς θέση δεν εμφανίζονται σε αυτή τη λίστα", printHidden1:"1 καλεσμένος χωρίς θέση δεν εμφανίζεται σε αυτή τη λίστα", printBrand:"Φτιάχτηκε με TakeaSeat · takeaseat.gr", pmBrand:"Αναφορά TakeaSeat στα εκτυπωμένα και στα PDF", pmInv:"Αλφαβητικά ανά προσκλητήριο — μία γραμμή για κάθε προσκλητήριο, με τα άτομα και το τραπέζι του", printInvS:"{n} άτομα", printInvS1:"1 άτομο", printInvT:"{n} τραπέζια", printInvT1:"1 τραπέζι", pmNames:"Ονόματα ανά τραπέζι", pmParties:"Προσκλητήρια ανά τραπέζι (πόσα άτομα από κάθε προσκλητήριο)", nameCase:"Γραφή", nc_asis:"Όπως γράφτηκαν", nc_upper:"ΚΕΦΑΛΑΙΑ", nc_lower:"Πεζά", tLowerHint:"Πεζά με αρχικό κεφαλαίο — οι τόνοι επιστρέφουν μόνο σε γνωστά μικρά ονόματα· τα υπόλοιπα διορθώστε τα με το χέρι.", confirmMerge:"Συγχώνευση «{a}» στο «{b}»; Τα {n} άτομα μετακινούνται και το «{b}» θα έχει {c} θέσεις.", mergeTitle:"Συγχώνευση τραπεζιών", mergeOk:"Συγχώνευση", dragMerge:"Συγχώνευση με «{b}»", tTablesMerged:"«{a}» → «{b}»: {n} άτομα, {c} θέσεις — ↶ για αναίρεση", tMergeTooBig:"Δεν γίνεται: το «{b}» θα χρειαζόταν {c} θέσεις (μέγιστο 30).", tgCap:"Όλοι στο «{n}» → ομάδα", tgEmpty:"Κανείς δεν κάθεται ακόμη στο «{n}».", tGrouped:"«{g}»: όλοι στο «{n}» ({k})", tUngrouped:"Χωρίς ομάδα: όλοι στο «{n}» ({k})", clearConfirm:"Να επιστρέψουν όλοι οι καλεσμένοι του «{n}» στους χωρίς θέση;",
+  seatPh:"κενή θέση", unseat:"Αφαίρεση από τη θέση", fill:"Γέμισμα", clearTable:"Άδειασμα", tableGroup:"Ομάδα τραπεζιού…", partyNew:"Προσκλητήριο…", partySelHint:"Πατήστε τα ονόματα που ανήκουν στο ίδιο προσκλητήριο", psCount:"{n} επιλεγμένα", psNamePh:"Όνομα προσκλητηρίου (π.χ. ΚΟΤΣΩΝΑΣ)", psOk:"Δημιουργία", partyN:"Προσκλητήριο {n}", tPartyMade:"Προσκλητήριο «{n}»: {k} ονόματα", tPartyNone:"Πατήστε πρώτα τα ονόματα που θέλετε", printTitleM:"Εκτύπωση & PDF", pmPdf:"Κάτοψη (PDF) — ο χώρος με τα τραπέζια και τα ονόματα, σε μία σελίδα", pmKeep:"Αναμνηστικό PDF — εξώφυλλο, κάτοψη και ποιος κάθισε πού", pdfGo:"Λήψη PDF", pdfMaking:"Δημιουργία PDF…", pdfBig:"Το σχέδιο είναι πολύ μεγάλο για PDF.", pdfOff:"Το PDF δεν είναι διαθέσιμο αυτή τη στιγμή — δοκιμάστε αργότερα ή χρησιμοποιήστε την εκτύπωση.", pdfFail:"Δεν δημιουργήθηκε το PDF — δοκιμάστε ξανά.", printWed:"Γάμος: {d}", printAt:"Εκτύπωση: {t}", pmAll:"Αλφαβητικός πίνακας — κάθε καλεσμένος με θέση, με το προσκλητήριο και το τραπέζι του", pmAllBare:"Αλφαβητικός πίνακας — κάθε καλεσμένος με θέση, με το τραπέζι του", printColName:"ΟΝΟΜΑ", printColInv:"ΠΡΟΣΚΛΗΤΗΡΙΟ", printColPeople:"ΑΤΟΜΑ", printColTable:"ΤΡΑΠΕΖΙ", printHidden:"{n} καλεσμένοι χωρίς θέση δεν εμφανίζονται σε αυτή τη λίστα", printHidden1:"1 καλεσμένος χωρίς θέση δεν εμφανίζεται σε αυτή τη λίστα", printBrand:"Φτιάχτηκε με TakeaSeat · takeaseat.gr", pmBrand:"Αναφορά TakeaSeat στα εκτυπωμένα και στα PDF", pmInv:"Αλφαβητικά ανά προσκλητήριο — μία γραμμή για κάθε προσκλητήριο, με τα άτομα και το τραπέζι του", printInvS:"{n} άτομα", printInvS1:"1 άτομο", printInvT:"{n} τραπέζια", printInvT1:"1 τραπέζι", pmNames:"Ονόματα ανά τραπέζι", pmParties:"Προσκλητήρια ανά τραπέζι (πόσα άτομα από κάθε προσκλητήριο)", nameCase:"Γραφή", nc_asis:"Όπως γράφτηκαν", nc_upper:"ΚΕΦΑΛΑΙΑ", nc_lower:"Πεζά", tLowerHint:"Πεζά με αρχικό κεφαλαίο — οι τόνοι επιστρέφουν μόνο σε γνωστά μικρά ονόματα· τα υπόλοιπα διορθώστε τα με το χέρι.", confirmMerge:"Συγχώνευση «{a}» στο «{b}»; Τα {n} άτομα μετακινούνται και το «{b}» θα έχει {c} θέσεις.", mergeTitle:"Συγχώνευση τραπεζιών", mergeOk:"Συγχώνευση", dragMerge:"Συγχώνευση με «{b}»", tTablesMerged:"«{a}» → «{b}»: {n} άτομα, {c} θέσεις — ↶ για αναίρεση", tMergeTooBig:"Δεν γίνεται: το «{b}» θα χρειαζόταν {c} θέσεις (μέγιστο 30).", tgCap:"Όλοι στο «{n}» → ομάδα", tgEmpty:"Κανείς δεν κάθεται ακόμη στο «{n}».", tGrouped:"«{g}»: όλοι στο «{n}» ({k})", tUngrouped:"Χωρίς ομάδα: όλοι στο «{n}» ({k})", clearConfirm:"Να επιστρέψουν όλοι οι καλεσμένοι του «{n}» στους χωρίς θέση;",
   fillNone:"Δεν υπάρχουν καλεσμένοι χωρίς θέση εκεί", filled:"Τοποθετήθηκαν {n}", createNew:"＋ Νέος καλεσμένος «{n}»", renameTo:"Μετονομασία σε «{n}»", moreMatches:"…και άλλοι {n} — συνεχίστε να γράφετε",
   pbHint:"→ πατήστε μια θέση", pbUnseat:"↩ Χωρίς θέση", pbEdit:"Επεξεργασία", pbCancel:"Άκυρο",
   menuTitle:"Ρυθμίσεις τραπεζιού", menuTitleHead:"Ρυθμίσεις νυφικού τραπεζιού", menuTitleRect:"Ρυθμίσεις μακριού τραπεζιού", capLabelRect:"Θέσεις (και στις δύο μακριές πλευρές)", capLabel:"Θέσεις", capLabelHead:"Συνολικές θέσεις (οι 2 είναι οι ακριανές)", labelPh:"Όνομα / αριθμός τραπεζιού", deleteTable:"Διαγραφή", focusSeats:"Ονόματα",
@@ -1664,7 +1674,7 @@ el:{
   cCodeNone:"<strong>Συγχρονισμός σε όλες τις συσκευές σας.</strong> Δημιουργήστε έναν ιδιωτικό κωδικό και εισαγάγετέ τον στο κινητό ή σε άλλον υπολογιστή.", cCodeGen:"Δημιουργία κωδικού συγχρονισμού", cCodePh:"…ή επικολλήστε κωδικό από άλλη συσκευή", cJoin:"Σύνδεση",
   cCodeShort:"Ο κωδικός φαίνεται πολύ σύντομος", cCodeCreated:"Δημιουργήθηκε κωδικός συγχρονισμού", cJoined:"Συνδεθήκατε · προστέθηκαν {n} σχέδιο/-α", cJoinedSynced:"Συνδεθήκατε — συγχρονισμένο", cAdded:"Προστέθηκαν {n} σχέδιο/-α", cUpToDate:"Ήδη ενημερωμένο", cDisconnectConfirm:"Αποσύνδεση αυτής της συσκευής από τον συγχρονισμό; Τα σχέδια μένουν εδώ, απλώς σταματούν να συγχρονίζονται.", cDisconnected:"Αποσυνδέθηκε",
   cUploadHint:"Ανεβάστε το σχέδιο online για να το ανοίγετε στο κινητό, σε άλλον υπολογιστή ή να το μοιραστείτε.", cUpload:"Μεταφόρτωση & δημιουργία συνδέσμων", cUploading:"Μεταφόρτωση…", cOnline:"Το σχέδιο είναι online", cUploadFail:"Η μεταφόρτωση απέτυχε — ελέγξτε τη σύνδεση", cUploadMax:"Έχετε ήδη {n} επιπλέον σχέδια online. Για να ανεβάσετε άλλο, αφαιρέστε πρώτα ένα από το cloud.",
-  cEditLink:"Σύνδεσμος επεξεργασίας — ανοίγει & συγχρονίζει (μπορεί να αλλάξει το σχέδιο)", cViewLink:"Σύνδεσμος μόνο για προβολή — για τους καλεσμένους", cCopyEdit:"Σύνδεσμος επεξεργασίας", cCopyView:"Σύνδεσμος προβολής", cPushNow:"Αποστολή τώρα", cPullNow:"⬇ Λήψη πιο πρόσφατου", cRemove:"🗑 Αφαίρεση από το cloud", cLast:"Τελευταίος συγχρονισμός: {t}", cViewOnlyHere:" · <em>μόνο για προβολή σε αυτή τη συσκευή</em>",
+  cEditLink:"Σύνδεσμος επεξεργασίας — ανοίγει & συγχρονίζει (μπορεί να αλλάξει το σχέδιο)", cGuestsHead:"Για τους καλεσμένους", cWayAll:"Όλο το σχέδιο", cWayAllSee:"Ο καλεσμένος βλέπει όλο το σχέδιο — τον χώρο, τα τραπέζια και ποιος κάθεται πού — χωρίς να μπορεί να αλλάξει κάτι.", cWayOwn:"Μόνο το τραπέζι του", cWayOwnSee:"Ο καλεσμένος γράφει το όνομά του και βλέπει μόνο το δικό του τραπέζι.", cWayOff:"Ανενεργό", cCopyEdit:"Σύνδεσμος επεξεργασίας", cPushNow:"Αποστολή τώρα", cPullNow:"⬇ Λήψη πιο πρόσφατου", cRemove:"🗑 Αφαίρεση από το cloud", cLast:"Τελευταίος συγχρονισμός: {t}", cViewOnlyHere:" · <em>μόνο για προβολή σε αυτή τη συσκευή</em>",
   cViewOnly:"Αυτό το σχέδιο είναι μόνο για προβολή εδώ", cPushed:"Στάλθηκε στο cloud", cPushFail:"Η αποστολή απέτυχε", cPullConfirm:"Αντικατάσταση με την πιο πρόσφατη έκδοση από το cloud;", cPulled:"Λήφθηκε το πιο πρόσφατο", cPullFail:"Η λήψη απέτυχε", cRemoveConfirm:"Αφαίρεση από το cloud; Μένει σε αυτή τη συσκευή, αλλά σταματά ο συγχρονισμός και οι σύνδεσμοι παύουν να λειτουργούν.", cRemoved:"Αφαιρέθηκε από το cloud",
   cNewer:"Φορτώθηκε νεότερη έκδοση από άλλη συσκευή", cUpdated:"Ενημερώθηκε από το cloud", cOpenedSync:"Άνοιξε κοινόχρηστο σχέδιο (συγχρονισμένο)", cOpenedView:"Άνοιξε κοινόχρηστο σχέδιο (μόνο προβολή)", cOpenedNamed:"Άνοιξε: «{n}»", cOpenedNamedView:"Άνοιξε (μόνο προβολή): «{n}»", cOpenFail:"Δεν ήταν δυνατό το άνοιγμα του συνδέσμου",
   printTitle:"Σχέδιο Τραπεζιών Γάμου", printSub:"{t} τραπέζια · {s} καλεσμένοι με θέση · {c} θέσεις", printEmpty:"— κενή —", printUnassigned:"Χωρίς θέση ({n}):",
@@ -1677,16 +1687,16 @@ el:{
   csvDone:"Προστέθηκαν στη λίστα: {n}", csvDoneSeated:" · σε τραπέζια: {s}", csvDoneNoRoom:" · χωρίς θέση: {k} (το τραπέζι τους δεν βρέθηκε ή είναι γεμάτο)",
   rsvpTitle:"Απαντήσεις από την Amelie", rsvpOk:"Εντάξει", rsvpNothing:"Καμία αλλαγή — η λίστα σας έχει ήδη αυτές τις απαντήσεις.", rsvpNew:"Νέοι καλεσμένοι: {n}", rsvpChanged:"Άλλαξαν απάντηση: {n}", rsvpCutSeated:"Έχουν θέση, αλλά τώρα δεν έρχονται — οι θέσεις τους έμειναν όπως ήταν· αποφασίστε εσείς:", rsvpAtTable:"{n} — τραπέζι {t}", rsvpKept:"Η απάντηση στην Amelie άλλαξε, αλλά κρατήθηκε η κατάσταση που βάλατε εσείς:", rsvpAbsent:"Λείπουν από αυτό το αρχείο: {n} — έμειναν όπως ήταν (σβήστηκαν στην Amelie ή είναι από άλλο προσκλητήριο).", rsvpUndo:"Το ↶ αναιρεί όλη την εισαγωγή.", rsvpGoneNote:"Amelie: δεν είναι πια στην απάντηση του νοικοκυριού", tImportTooBig:"Η λίστα είναι πολύ μεγάλη για ένα σχέδιο — δεν εισήχθη τίποτα.",
   mAmelie:"Σύνδεση με Amelie…", ameTitle:"Σύνδεση με Amelie", ameLead:"Οι απαντήσεις (RSVP) από το ψηφιακό σας προσκλητήριο στην Amelie μπαίνουν μόνες τους στη λίστα καλεσμένων — όσο έρχονται.", ameNoInv:"Δεν έχετε ψηφιακό προσκλητήριο;", ameHow:"Στη σελίδα σας στην Amelie αντιγράψτε τον σύνδεσμο για το TakeaSeat (https://amelie.gr/g/#…) και επικολλήστε τον εδώ.", ameConnect:"Σύνδεση", ameBad:"Αυτός δεν είναι σύνδεσμος της Amelie. Αντιγράψτε ολόκληρο τον σύνδεσμο https://amelie.gr/g/#… από τη σελίδα σας.", ameOn:"Συνδεδεμένο με την Amelie από {d}", ameLast:"Τελευταίος έλεγχος: {t}", ameLastNever:"Δεν έχει γίνει ακόμη έλεγχος.", ameAuto:"Όσο είναι ανοιχτό το σχέδιο, οι νέες απαντήσεις έρχονται μόνες τους κάθε λίγα λεπτά. Κανείς δεν σβήνεται και καμία θέση δεν αλλάζει· όσους γράψατε εσείς (π.χ. από τα έντυπα) δεν τους αγγίζει.", ameRefresh:"Ανανέωση από Amelie", ameOffBtn:"Αποσύνδεση", ameOffConfirm:"Να σταματήσει η σύνδεση με την Amelie; Όσοι ήρθαν ήδη μένουν στη λίστα.", ameOffDone:"Η σύνδεση με την Amelie σταμάτησε. Όσοι ήρθαν ήδη μένουν στη λίστα.", ameConnected:"Συνδέθηκε με την Amelie — φέρνω τις απαντήσεις…", ameGone:"Η σύνδεση με την Amelie έληξε — ζητήστε νέο σύνδεσμο από τη σελίδα σας.", ameGoneKept:"Όσοι ήρθαν ήδη μένουν στη λίστα.", amePrivacy:"Ο σύνδεσμος φυλάγεται μόνο στον server του TakeaSeat, όχι στο σχέδιο: όσοι έχουν σύνδεσμο προβολής δεν τον βλέπουν.", ameNothing:"Amelie: τίποτα καινούργιο.", ameDown:"Η Amelie δεν απαντά αυτή τη στιγμή — θα ξαναδοκιμάσω σε λίγο.", ameBusy:"Η Amelie ζήτησε μια μικρή παύση — ξανά μετά τις {t}", ameNoRight:"Αυτή η συσκευή δεν μπορεί να αλλάξει τη σύνδεση με την Amelie.", ameNotConn:"Το σχέδιο δεν είναι πια συνδεδεμένο με την Amelie.", ameToast:"Amelie: {w}", ameNew:"+{n} νέοι", ameNew1:"+{n} νέος", ameChg:"{n} άλλαξαν απάντηση", ameChg1:"{n} άλλαξε απάντηση", rsvpAbsentLive:"Δεν είναι πια στην Amelie: {n} — έμειναν όπως ήταν (σβήστηκαν εκεί).", rsvpUndoLive:"Το ↶ δεν αρκεί εδώ: όσο το σχέδιο είναι συνδεδεμένο, ο επόμενος έλεγχος φέρνει ξανά τις απαντήσεις της Amelie. Για να μείνει κάποιος όπως ήταν, αλλάξτε την κατάστασή του με το χέρι.", rsvpLinked:"Υπήρχαν ήδη στη λίστα (π.χ. από Excel) και συνδέθηκαν με την Amelie — δεν προστέθηκαν δεύτερη φορά: {n}", ameLinked:"{n} υπήρχαν ήδη — συνδέθηκαν", ameLinked1:"{n} υπήρχε ήδη — συνδέθηκε", ameRoNow:"Το σχέδιο είναι αυτή τη στιγμή μόνο για προβολή, οπότε δεν έρχονται νέες απαντήσεις. Τη σύνδεση μπορείτε να τη σταματήσετε οποτεδήποτε.", ameOffKeys:"Σταμάτησε και η σύνδεση με την Amelie (είχε γίνει με τους παλιούς συνδέσμους)· αν ήταν δική σας, συνδέστε την ξανά («Σύνδεση με Amelie…»).", atAmelie:"συνέδεσε την Amelie (απαντήσεις προσκλητηρίου)", atAmelieOff:"αποσύνδεσε την Amelie",
-  mFind:"Βρες το τραπέζι σου (QR)", findSwitch:"Ενεργό", findLink:"Ο σύνδεσμος του καλεσμένου", findCopy:"Αντιγραφή", findRotate:"Νέος κωδικός", findSince:"Ενεργό από {t}",
-  findWhat:"Ένα QR στη λίστα της πόρτας και σε αφίσα στην είσοδο. Ο καλεσμένος το σκανάρει με το κινητό του, γράφει το όνομά του και βλέπει το τραπέζι του — χωρίς να ρωτήσει κανέναν.",
-  findNoDate:"Χρειάζεται πρώτα η ημερομηνία του γάμου: το QR ανοίγει 7 ημέρες πριν από αυτήν και κλείνει 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.",
+  mFind:"Βρες το τραπέζι σου", findSwitch:"Ενεργό", findLink:"Ο σύνδεσμος του καλεσμένου", findCopy:"Αντιγραφή", findRotate:"Νέος κωδικός", findSince:"Ενεργό από {t}",
+  findWhat:"Ένας σύνδεσμος για να τον στείλετε στους καλεσμένους και ένα QR για τη λίστα της πόρτας και την αφίσα της εισόδου. Ο καλεσμένος γράφει το όνομά του και βλέπει το τραπέζι του — χωρίς να ρωτήσει κανέναν.",
+  findNoDate:"Χρειάζεται πρώτα η ημερομηνία του γάμου: ο σύνδεσμος και το QR ανοίγουν 7 ημέρες πριν από αυτήν και κλείνουν 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.",
   findWindow:"Ανοίγει {a} (7 ημέρες πριν τον γάμο) και κλείνει το βράδυ της {b} (2 ημέρες μετά). Έξω από αυτές τις μέρες ο καλεσμένος βλέπει ότι είναι κλειστό.",
-  findSees:"Ο καλεσμένος βλέπει μόνο το δικό του όνομα και το τραπέζι του. Ποτέ τη λίστα, ποτέ άλλα ονόματα. Αν ταιριάζουν πάνω από 5 ονόματα, δεν του δείχνουμε κανένα — του ζητάμε να γράψει και το μικρό του όνομα.",
-  findRotHint:"Ο «νέος κωδικός» αλλάζει τον σύνδεσμο: κάθε QR που έχει ήδη τυπωθεί σταματά να δουλεύει και πρέπει να τυπωθεί ξανά. Χρησιμοποιήστε τον μόνο αν ο σύνδεσμος διέφυγε.",
-  findRotConfirm:"Νέος κωδικός; Κάθε QR που έχετε τυπώσει — λίστα και αφίσα — σταματά να δουλεύει αμέσως και θα πρέπει να το τυπώσετε ξανά.",
-  findPrintHint:"Τυπώστε το: ⋯ → Εκτύπωση. Το μικρό QR μπαίνει πάνω στη λίστα της πόρτας· η «Αφίσα εισόδου» είναι μία σελίδα A4 με μεγάλο QR.",
-  findAfter:"Ο γάμος πέρασε: νέο QR δεν ανοίγει πια, αλλά αυτό που τρέχει μπορείτε να το κλείσετε εδώ.",
-  findLockedMsg:"Ο γάμος πέρασε — νέο QR δεν ανοίγει πια. Το κλείσιμο δουλεύει πάντα.",
+  findSees:"Ο καλεσμένος βλέπει μόνο το δικό του όνομα και το τραπέζι του. Ποτέ τη λίστα, ποτέ άλλα ονόματα. Αν ταιριάζουν πάνω από 5 ονόματα, δεν του δείχνουμε κανένα — του ζητάμε να γράψει και το μικρό του όνομα. Όσοι είναι σημειωμένοι «ακυρώθηκε» δεν εμφανίζονται.",
+  findRotHint:"Ο «νέος κωδικός» αλλάζει τον σύνδεσμο: αυτός που έχετε ήδη στείλει και κάθε QR που έχει τυπωθεί σταματούν να δουλεύουν. Χρησιμοποιήστε τον μόνο αν ο σύνδεσμος διέφυγε.",
+  findRotConfirm:"Νέος κωδικός; Ο σύνδεσμος που στείλατε και κάθε QR που τυπώσατε (λίστα και αφίσα) σταματούν να δουλεύουν αμέσως. Θα πρέπει να στείλετε τον νέο και να τυπώσετε ξανά.",
+  findPrintHint:"Για να τυπώσετε το QR: ⋯ → Εκτύπωση. Το μικρό QR μπαίνει πάνω στη λίστα της πόρτας· η «Αφίσα εισόδου» είναι μία σελίδα A4 με μεγάλο QR.", findMsgL:"Έτοιμο μήνυμα για όλους τους καλεσμένους", findMsg:"Βρείτε το τραπέζι σας για τον γάμο μας: {url}", findMsgCopy:"Αντιγραφή μηνύματος",
+  findAfter:"Ο γάμος πέρασε: δεν ανοίγει πια νέος σύνδεσμος ή QR, αλλά αυτόν που τρέχει μπορείτε να τον κλείσετε εδώ.",
+  findLockedMsg:"Ο γάμος πέρασε — δεν ανοίγει πια νέος σύνδεσμος ή QR. Το κλείσιμο δουλεύει πάντα.",
   mDoor:"Είσοδος (αφίξεις)", doorWhat:"Ένας σύνδεσμος για όσους υποδέχονται τους καλεσμένους στην είσοδο: γράφουν ένα όνομα, βλέπουν το τραπέζι και πατούν «Ήρθε». Με αυτόν τον σύνδεσμο δεν αλλάζει τίποτε άλλο στο σχέδιο.",
   doorNoDate:"Ορίστε πρώτα την ημερομηνία της εκδήλωσης: ο σύνδεσμος λειτουργεί μόνο εκείνη τη μέρα.", doorLink:"Ο σύνδεσμος για την είσοδο",
   doorRotHint:"Ο «Νέος κωδικός» σταματά αμέσως τον παλιό σύνδεσμο σε όλα τα κινητά. Οι αφίξεις που σημειώθηκαν μένουν.", doorRotConfirm:"Νέος σύνδεσμος εισόδου; Ο τωρινός σταματά αμέσως σε όλα τα κινητά και πρέπει να στείλετε τον νέο.",
@@ -1767,10 +1777,10 @@ el:{
   b_accViewExpired:"Αυτός ο σύνδεσμος δεν ισχύει πια — ζητήστε νέο από τους γονείς ή το κτήμα.",
   b_accSupportHintVenue:"Η TakeaSeat δεν ανοίγει τις εκδηλώσεις σας χωρίς πρόσκλησή σας — κάθε πρόσβαση καταγράφεται. Για βοήθεια, δώστε μας πρόσβαση σε αυτή τη βάπτιση για λίγο — τη διακόπτετε όποτε θέλετε.",
   b_printTitle:"Σχέδιο Τραπεζιών Βάπτισης", b_printWed:"Βάπτιση: {d}",
-  b_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της βάπτισης: το QR ανοίγει 7 ημέρες πριν από αυτήν και κλείνει 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.",
+  b_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της βάπτισης: ο σύνδεσμος και το QR ανοίγουν 7 ημέρες πριν από αυτήν και κλείνουν 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.", b_findMsg:"Βρείτε το τραπέζι σας για τη βάπτιση: {url}",
   b_findWindow:"Ανοίγει {a} (7 ημέρες πριν τη βάπτιση) και κλείνει το βράδυ της {b} (2 ημέρες μετά). Έξω από αυτές τις μέρες ο καλεσμένος βλέπει ότι είναι κλειστό.",
-  b_findAfter:"Η βάπτιση έγινε: νέο QR δεν ανοίγει πια, αλλά αυτό που τρέχει μπορείτε να το κλείσετε εδώ.",
-  b_findLockedMsg:"Η βάπτιση έγινε — νέο QR δεν ανοίγει πια. Το κλείσιμο δουλεύει πάντα.",
+  b_findAfter:"Η βάπτιση έγινε: δεν ανοίγει πια νέος σύνδεσμος ή QR, αλλά αυτόν που τρέχει μπορείτε να τον κλείσετε εδώ.",
+  b_findLockedMsg:"Η βάπτιση έγινε — δεν ανοίγει πια νέος σύνδεσμος ή QR. Το κλείσιμο δουλεύει πάντα.",
   b_headTable:"Τραπέζι της οικογένειας", b_addHead:"Οικογενειακό", b_mHead:"Τραπέζι της οικογένειας",
   b_menuTitleHead:"Ρυθμίσεις τραπεζιού οικογένειας", b_tHeadAdded:"Προστέθηκε τραπέζι της οικογένειας",
   b_groupsDefault:["Πλευρά μητέρας","Πλευρά πατέρα","Νονοί","Φίλοι"],
@@ -1793,9 +1803,9 @@ el:{
   p_capLocal:"Ένα σχέδιο μόνο σε αυτή τη συσκευή έχει έως {n} τραπέζια. Για ολόκληρη τη γιορτή:",
   p_capLocalOwn:"Ένα σχέδιο μόνο σε αυτή τη συσκευή έχει έως {n} τραπέζια — το online σχέδιο της γιορτής δεν έχει αυτό το όριο.",
   p_dateNudge:"Ορίστε την ημερομηνία της γιορτής.",
-  p_findAfter:"Η γιορτή έγινε: νέο QR δεν ανοίγει πια, αλλά αυτό που τρέχει μπορείτε να το κλείσετε εδώ.",
-  p_findLockedMsg:"Η γιορτή έγινε — νέο QR δεν ανοίγει πια. Το κλείσιμο δουλεύει πάντα.",
-  p_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της γιορτής: το QR ανοίγει 7 ημέρες πριν από αυτήν και κλείνει 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.",
+  p_findAfter:"Η γιορτή έγινε: δεν ανοίγει πια νέος σύνδεσμος ή QR, αλλά αυτόν που τρέχει μπορείτε να τον κλείσετε εδώ.",
+  p_findLockedMsg:"Η γιορτή έγινε — δεν ανοίγει πια νέος σύνδεσμος ή QR. Το κλείσιμο δουλεύει πάντα.",
+  p_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της γιορτής: ο σύνδεσμος και το QR ανοίγουν 7 ημέρες πριν από αυτήν και κλείνουν 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.", p_findMsg:"Βρείτε το τραπέζι σας για τη γιορτή μας: {url}",
   p_findWindow:"Ανοίγει {a} (7 ημέρες πριν τη γιορτή) και κλείνει το βράδυ της {b} (2 ημέρες μετά). Έξω από αυτές τις μέρες ο καλεσμένος βλέπει ότι είναι κλειστό.",
   p_goneVenue:"Η γιορτή διαγράφηκε από το κτήμα — αν έγινε κατά λάθος, το κτήμα μπορεί να ζητήσει επαναφορά.",
   p_groupsDefault:["Οικογένεια","Φίλοι","Συνάδελφοι","Παιδιά"], p_headTable:"Κεντρικό τραπέζι", p_lifeWas:"Η γιορτή σας έγινε στις {d}.",
@@ -1840,9 +1850,9 @@ el:{
   c_capLocal:"Ένα σχέδιο μόνο σε αυτή τη συσκευή έχει έως {n} τραπέζια. Για ολόκληρη την εκδήλωση:",
   c_capLocalOwn:"Ένα σχέδιο μόνο σε αυτή τη συσκευή έχει έως {n} τραπέζια — το online σχέδιο της εκδήλωσης δεν έχει αυτό το όριο.",
   c_dateNudge:"Ορίστε την ημερομηνία της εκδήλωσης.",
-  c_findAfter:"Η εκδήλωση έγινε: νέο QR δεν ανοίγει πια, αλλά αυτό που τρέχει μπορείτε να το κλείσετε εδώ.",
-  c_findLockedMsg:"Η εκδήλωση έγινε — νέο QR δεν ανοίγει πια. Το κλείσιμο δουλεύει πάντα.",
-  c_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της εκδήλωσης: το QR ανοίγει 7 ημέρες πριν από αυτήν και κλείνει 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.",
+  c_findAfter:"Η εκδήλωση έγινε: δεν ανοίγει πια νέος σύνδεσμος ή QR, αλλά αυτόν που τρέχει μπορείτε να τον κλείσετε εδώ.",
+  c_findLockedMsg:"Η εκδήλωση έγινε — δεν ανοίγει πια νέος σύνδεσμος ή QR. Το κλείσιμο δουλεύει πάντα.",
+  c_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της εκδήλωσης: ο σύνδεσμος και το QR ανοίγουν 7 ημέρες πριν από αυτήν και κλείνουν 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.", c_findMsg:"Βρείτε το τραπέζι σας για την εκδήλωσή μας: {url}",
   c_findWindow:"Ανοίγει {a} (7 ημέρες πριν την εκδήλωση) και κλείνει το βράδυ της {b} (2 ημέρες μετά). Έξω από αυτές τις μέρες ο καλεσμένος βλέπει ότι είναι κλειστό.",
   c_goneVenue:"Η εκδήλωση διαγράφηκε από το κτήμα — αν έγινε κατά λάθος, το κτήμα μπορεί να ζητήσει επαναφορά.",
   c_groupsDefault:["Διοίκηση","Συνάδελφοι","Πελάτες","Συνεργάτες"], c_headTable:"Κεντρικό τραπέζι", c_headFacing:"βλέπει προς τη σκηνή",
@@ -1961,7 +1971,7 @@ en:{
   poolEmpty:"Everyone has a seat 🎉", poolEmptyNew:"No guests yet.<br>Add names below ↓", poolEmptyGroup:"No unseated guests in this group — see “All”", noMatch:"No name matches",
   chipEdit:"Edit name & group", chipRemove:"Remove guest", groupTip:"Click: select · Double-click: rename · Right-click: colour / delete", groupMore:"Rename / colour / delete",
   prevTable:"Previous table", nextTable:"Next table", tableSettings:"Table settings", close:"Close",
-  seatPh:"empty seat", unseat:"Remove from seat", fill:"Fill", clearTable:"Clear", tableGroup:"Table group…", partyNew:"Invitation…", partySelHint:"Tap the names that share one invitation", psCount:"{n} selected", psNamePh:"Invitation name (e.g. the Smiths)", psOk:"Create", partyN:"Invitation {n}", tPartyMade:"Invitation “{n}”: {k} names", tPartyNone:"Tap the names you want first", printTitleM:"Print & PDF", pmPdf:"Floor plan (PDF) — the space with its tables and names, on one page", pmKeep:"Keepsake PDF — cover, floor plan and who sat where", pdfGo:"Download PDF", pdfMaking:"Making the PDF…", pdfBig:"This plan is too large for a PDF.", pdfOff:"The PDF is not available right now — try again later or use printing.", pdfFail:"The PDF could not be made — please try again.", printWed:"Wedding: {d}", printAt:"Printed: {t}", pmAll:"A–Z table — every seated guest, with their invitation and table", printColName:"Name", printColInv:"Invitation", printColPeople:"People", printColTable:"Table", printHidden:"{n} guests without a seat are not shown in this list", printHidden1:"1 guest without a seat is not shown in this list", printBrand:"Made with TakeaSeat · takeaseat.gr", pmBrand:"TakeaSeat credit on printouts and PDFs", pmInv:"A–Z by invitation — one line per invitation, with its number of people and its table", printInvS:"{n} people", printInvS1:"1 person", printInvT:"{n} tables", printInvT1:"1 table", pmNames:"Names per table", pmParties:"Invitations per table (how many people of each)", nameCase:"Letter case", nc_asis:"As typed", nc_upper:"UPPERCASE", nc_lower:"Lowercase", tLowerHint:"Capitalised words — Greek accents come back only for known first names; fix the rest by hand.", confirmMerge:"Merge “{a}” into “{b}”? Its {n} people move over and “{b}” will have {c} seats.", mergeTitle:"Merge tables", mergeOk:"Merge", dragMerge:"Merge into “{b}”", tTablesMerged:"“{a}” → “{b}”: {n} people, {c} seats — ↶ to undo", tMergeTooBig:"Not possible: “{b}” would need {c} seats (30 at most).", tgCap:"Everyone at “{n}” → group", tgEmpty:"Nobody is seated at “{n}” yet.", tGrouped:"“{g}”: everyone at “{n}” ({k})", tUngrouped:"No group: everyone at “{n}” ({k})", clearConfirm:"Send everyone at “{n}” back to the unseated list?",
+  seatPh:"empty seat", unseat:"Remove from seat", fill:"Fill", clearTable:"Clear", tableGroup:"Table group…", partyNew:"Invitation…", partySelHint:"Tap the names that share one invitation", psCount:"{n} selected", psNamePh:"Invitation name (e.g. the Smiths)", psOk:"Create", partyN:"Invitation {n}", tPartyMade:"Invitation “{n}”: {k} names", tPartyNone:"Tap the names you want first", printTitleM:"Print & PDF", pmPdf:"Floor plan (PDF) — the space with its tables and names, on one page", pmKeep:"Keepsake PDF — cover, floor plan and who sat where", pdfGo:"Download PDF", pdfMaking:"Making the PDF…", pdfBig:"This plan is too large for a PDF.", pdfOff:"The PDF is not available right now — try again later or use printing.", pdfFail:"The PDF could not be made — please try again.", printWed:"Wedding: {d}", printAt:"Printed: {t}", pmAll:"A–Z table — every seated guest, with their invitation and table", pmAllBare:"A–Z table — every seated guest, with their table", printColName:"Name", printColInv:"Invitation", printColPeople:"People", printColTable:"Table", printHidden:"{n} guests without a seat are not shown in this list", printHidden1:"1 guest without a seat is not shown in this list", printBrand:"Made with TakeaSeat · takeaseat.gr", pmBrand:"TakeaSeat credit on printouts and PDFs", pmInv:"A–Z by invitation — one line per invitation, with its number of people and its table", printInvS:"{n} people", printInvS1:"1 person", printInvT:"{n} tables", printInvT1:"1 table", pmNames:"Names per table", pmParties:"Invitations per table (how many people of each)", nameCase:"Letter case", nc_asis:"As typed", nc_upper:"UPPERCASE", nc_lower:"Lowercase", tLowerHint:"Capitalised words — Greek accents come back only for known first names; fix the rest by hand.", confirmMerge:"Merge “{a}” into “{b}”? Its {n} people move over and “{b}” will have {c} seats.", mergeTitle:"Merge tables", mergeOk:"Merge", dragMerge:"Merge into “{b}”", tTablesMerged:"“{a}” → “{b}”: {n} people, {c} seats — ↶ to undo", tMergeTooBig:"Not possible: “{b}” would need {c} seats (30 at most).", tgCap:"Everyone at “{n}” → group", tgEmpty:"Nobody is seated at “{n}” yet.", tGrouped:"“{g}”: everyone at “{n}” ({k})", tUngrouped:"No group: everyone at “{n}” ({k})", clearConfirm:"Send everyone at “{n}” back to the unseated list?",
   fillNone:"No unseated guests there", filled:"Seated {n}", createNew:"＋ New guest “{n}”", renameTo:"Rename to “{n}”", moreMatches:"…and {n} more — keep typing",
   pbHint:"→ tap a seat", pbUnseat:"↩ Unseat", pbEdit:"Edit", pbCancel:"Cancel",
   menuTitle:"Table settings", menuTitleHead:"Head table settings", menuTitleRect:"Long table settings", capLabelRect:"Seats (on both long sides)", capLabel:"Seats", capLabelHead:"Total seats (2 are the ends)", labelPh:"Table name / number", deleteTable:"Delete", focusSeats:"Names",
@@ -2002,7 +2012,7 @@ en:{
   cCodeNone:"<strong>Sync across all your devices.</strong> Create a private code and enter it on your phone or another computer.", cCodeGen:"Create sync code", cCodePh:"…or paste a code from another device", cJoin:"Connect",
   cCodeShort:"That code looks too short", cCodeCreated:"Sync code created", cJoined:"Connected · added {n} plan(s)", cJoinedSynced:"Connected — in sync", cAdded:"Added {n} plan(s)", cUpToDate:"Already up to date", cDisconnectConfirm:"Disconnect this device from sync? Your plans stay here; they just stop syncing.", cDisconnected:"Disconnected",
   cUploadHint:"Put this plan online to open it on your phone, another computer, or share it.", cUpload:"Upload & create share links", cUploading:"Uploading…", cOnline:"Plan is online", cUploadFail:"Upload failed — check your connection", cUploadMax:"You already have {n} extra plans online. To put another one online, remove one from the cloud first.",
-  cEditLink:"Edit link — opens & syncs (can change the plan)", cViewLink:"View-only link — for guests", cCopyEdit:"Edit link", cCopyView:"View link", cPushNow:"Push now", cPullNow:"⬇ Pull latest", cRemove:"🗑 Remove from cloud", cLast:"Last sync: {t}", cViewOnlyHere:" · <em>view-only on this device</em>",
+  cEditLink:"Edit link — opens & syncs (can change the plan)", cGuestsHead:"For your guests", cWayAll:"The whole plan", cWayAllSee:"A guest sees the whole plan — the room, the tables and who sits where — and cannot change anything.", cWayOwn:"Only their own table", cWayOwnSee:"A guest types their name and sees only their own table.", cWayOff:"Off", cCopyEdit:"Edit link", cPushNow:"Push now", cPullNow:"⬇ Pull latest", cRemove:"🗑 Remove from cloud", cLast:"Last sync: {t}", cViewOnlyHere:" · <em>view-only on this device</em>",
   cViewOnly:"This plan is view-only here", cPushed:"Pushed to cloud", cPushFail:"Push failed", cPullConfirm:"Replace with the latest version from the cloud?", cPulled:"Pulled the latest", cPullFail:"Pull failed", cRemoveConfirm:"Remove from cloud? It stays on this device, but sync stops and the share links stop working.", cRemoved:"Removed from cloud",
   cNewer:"Loaded a newer version from another device", cUpdated:"Updated from cloud", cOpenedSync:"Opened shared plan (synced)", cOpenedView:"Opened shared plan (view-only)", cOpenedNamed:"Opened: “{n}”", cOpenedNamedView:"Opened (view-only): “{n}”", cOpenFail:"Couldn't open that link",
   printTitle:"Wedding Seating Plan", printSub:"{t} tables · {s} guests seated · {c} seats", printEmpty:"— empty —", printUnassigned:"Unseated ({n}):",
@@ -2015,16 +2025,16 @@ en:{
   csvDone:"Added to the list: {n}", csvDoneSeated:" · at tables: {s}", csvDoneNoRoom:" · unseated: {k} (their table was not found or is full)",
   rsvpTitle:"Answers from Amelie", rsvpOk:"OK", rsvpNothing:"Nothing changed — your list already has these answers.", rsvpNew:"New guests: {n}", rsvpChanged:"Changed their answer: {n}", rsvpCutSeated:"Seated, but no longer coming — their seats were left as they are; your decision:", rsvpAtTable:"{n} — table {t}", rsvpKept:"Their answer in Amelie changed, but the status you set was kept:", rsvpAbsent:"Missing from this file: {n} — left as they were (deleted in Amelie, or from another invitation).", rsvpUndo:"↶ undoes the whole import.", rsvpGoneNote:"Amelie: no longer in the household's answer", tImportTooBig:"This list is too large for one plan — nothing was imported.",
   mAmelie:"Connect to Amelie…", ameTitle:"Connect to Amelie", ameLead:"The answers (RSVPs) to your digital invitation on Amelie join your guest list by themselves — as they come in.", ameNoInv:"No digital invitation yet?", ameHow:"On your Amelie page, copy the link for TakeaSeat (https://amelie.gr/g/#…) and paste it here.", ameConnect:"Connect", ameBad:"This is not an Amelie link. Copy the whole link https://amelie.gr/g/#… from your page.", ameOn:"Connected to Amelie since {d}", ameLast:"Last checked: {t}", ameLastNever:"Not checked yet.", ameAuto:"While the plan is open, new answers come in by themselves every few minutes. Nobody is deleted and no seat changes; the names you typed yourselves (e.g. from paper invitations) are never touched.", ameRefresh:"Refresh from Amelie", ameOffBtn:"Disconnect", ameOffConfirm:"Stop the connection to Amelie? Everyone already imported stays on the list.", ameOffDone:"Disconnected from Amelie. Everyone already imported stays on the list.", ameConnected:"Connected to Amelie — fetching the answers…", ameGone:"The connection to Amelie has expired — ask for a new link on your page.", ameGoneKept:"Everyone already imported stays on the list.", amePrivacy:"The link is kept only on TakeaSeat's server, not in the plan: people with a view link never see it.", ameNothing:"Amelie: nothing new.", ameDown:"Amelie is not answering right now — I will try again shortly.", ameBusy:"Amelie asked for a short pause — again after {t}", ameNoRight:"This device cannot change the Amelie connection.", ameNotConn:"This plan is no longer connected to Amelie.", ameToast:"Amelie: {w}", ameNew:"+{n} new", ameNew1:"+{n} new", ameChg:"{n} changed their answer", ameChg1:"{n} changed their answer", rsvpAbsentLive:"No longer in Amelie: {n} — left as they were (deleted there).", rsvpUndoLive:"↶ is not enough here: while the plan is connected, the next check brings Amelie's answers again. To keep someone as they were, change their status by hand.", rsvpLinked:"Already on the list (e.g. from Excel) and now linked to Amelie — not added a second time: {n}", ameLinked:"{n} already listed — linked", ameLinked1:"{n} already listed — linked", ameRoNow:"The plan is view-only right now, so no new answers come in. You can end the connection at any time.", ameOffKeys:"The Amelie connection was ended too (it was made with the old links); if it was yours, connect it again («Connect to Amelie…»).", atAmelie:"connected Amelie (invitation answers)", atAmelieOff:"disconnected Amelie",
-  mFind:"Find your table (QR)", findSwitch:"On", findLink:"The guest's link", findCopy:"Copy", findRotate:"New code", findSince:"On since {t}",
-  findWhat:"A QR code on the door list and on a poster at the entrance. A guest scans it with their phone, types their name and sees their table — without asking anyone.",
-  findNoDate:"The wedding date comes first: the QR opens 7 days before it and closes 2 days after. Set the date under ⋯ → “Access & support”, then come back here.",
+  mFind:"Find your table", findSwitch:"On", findLink:"The guest's link", findCopy:"Copy", findRotate:"New code", findSince:"On since {t}",
+  findWhat:"A link to send your guests, and a QR code for the door list and the poster at the entrance. A guest types their name and sees their table — without asking anyone.",
+  findNoDate:"The wedding date comes first: the link and the QR code open 7 days before it and close 2 days after. Set the date under ⋯ → “Access & support”, then come back here.",
   findWindow:"Opens {a} (7 days before the wedding) and closes at the end of {b} (2 days after). Outside those days a guest is told it is closed.",
-  findSees:"A guest sees only their own name and their table. Never the list, never other names. If more than 5 names match, they are shown none of them and asked to add their first name.",
-  findRotHint:"“New code” changes the link: every QR already printed stops working and has to be printed again. Use it only if the link got out.",
-  findRotConfirm:"A new code? Every QR you have printed — list and poster — stops working at once and will have to be printed again.",
-  findPrintHint:"Print it: ⋯ → Print. The small QR rides on the door list; “Entrance poster” is one A4 page with a big one.",
-  findAfter:"The wedding is over: no new QR opens now, but the one that is running can be switched off here.",
-  findLockedMsg:"The wedding is over — no new QR opens. Switching it off always works.",
+  findSees:"A guest sees only their own name and their table. Never the list, never other names. If more than 5 names match, they are shown none of them and asked to add their first name. Guests you have marked “cancelled” are not found.",
+  findRotHint:"“New code” changes the link: the one you have already sent and every QR code already printed stop working. Use it only if the link got out.",
+  findRotConfirm:"A new code? The link you sent and every QR code you printed (list and poster) stop working at once. You will have to send the new one and print again.",
+  findPrintHint:"To print the QR code: ⋯ → Print. The small code rides on the door list; “Entrance poster” is one A4 page with a big one.", findMsgL:"A ready message for all your guests", findMsg:"Find your table for our wedding: {url}", findMsgCopy:"Copy the message",
+  findAfter:"The wedding is over: no new link or QR code opens now, but the one that is running can be switched off here.",
+  findLockedMsg:"The wedding is over — no new link or QR code opens. Switching it off always works.",
   mDoor:"Entrance (arrivals)", doorWhat:"A link for the people welcoming guests at the entrance: they type a name, see the table and tap “Arrived”. Nothing else in the plan can be changed with it.",
   doorNoDate:"Set the date of the event first: the link works on that day only.", doorLink:"The entrance link",
   doorRotHint:"“New code” stops the old link at once on every phone. Arrivals already marked stay.", doorRotConfirm:"A new entrance link? The current one stops at once on every phone and you will need to send the new one.",
@@ -2104,10 +2114,10 @@ en:{
   b_accViewExpired:"This link no longer works — ask the parents or the venue for a new one.",
   b_accSupportHintVenue:"TakeaSeat never opens your events without your invitation — every access is logged. For help, give us access to this christening for a while — end it whenever you like.",
   b_printTitle:"Christening Seating Plan", b_printWed:"Christening: {d}",
-  b_findNoDate:"The christening date comes first: the QR opens 7 days before it and closes 2 days after. Set the date under ⋯ → “Access & support”, then come back here.",
+  b_findNoDate:"The christening date comes first: the link and the QR code open 7 days before it and close 2 days after. Set the date under ⋯ → “Access & support”, then come back here.", b_findMsg:"Find your table for the christening: {url}",
   b_findWindow:"Opens {a} (7 days before the christening) and closes at the end of {b} (2 days after). Outside those days a guest is told it is closed.",
-  b_findAfter:"The christening is over: no new QR opens now, but the one that is running can be switched off here.",
-  b_findLockedMsg:"The christening is over — no new QR opens. Switching it off always works.",
+  b_findAfter:"The christening is over: no new link or QR code opens now, but the one that is running can be switched off here.",
+  b_findLockedMsg:"The christening is over — no new link or QR code opens. Switching it off always works.",
   b_headTable:"Family table", b_addHead:"Family table", b_mHead:"Family table",
   b_menuTitleHead:"Family table settings", b_tHeadAdded:"Family table added",
   b_groupsDefault:["Mother's side","Father's side","Godparents","Friends"],
@@ -2129,9 +2139,9 @@ en:{
   p_capLocal:"A plan that lives only on this device has up to {n} tables. For the whole celebration:",
   p_capLocalOwn:"A plan that lives only on this device has up to {n} tables — the celebration's online plan has no such limit.",
   p_dateNudge:"Set the celebration date.",
-  p_findAfter:"The celebration is over: no new QR opens now, but the one that is running can be switched off here.",
-  p_findLockedMsg:"The celebration is over — no new QR opens. Switching it off always works.",
-  p_findNoDate:"The celebration date comes first: the QR opens 7 days before it and closes 2 days after. Set the date under ⋯ → “Access & support”, then come back here.",
+  p_findAfter:"The celebration is over: no new link or QR code opens now, but the one that is running can be switched off here.",
+  p_findLockedMsg:"The celebration is over — no new link or QR code opens. Switching it off always works.",
+  p_findNoDate:"The celebration date comes first: the link and the QR code open 7 days before it and close 2 days after. Set the date under ⋯ → “Access & support”, then come back here.", p_findMsg:"Find your table for our celebration: {url}",
   p_findWindow:"Opens {a} (7 days before the celebration) and closes at the end of {b} (2 days after). Outside those days a guest is told it is closed.",
   p_goneVenue:"The venue deleted this celebration — if that was a mistake, the venue can ask for it to be restored.",
   p_groupsDefault:["Family","Friends","Colleagues","Children"], p_headTable:"Celebration table", p_lifeWas:"Your celebration took place on {d}.",
@@ -2173,9 +2183,9 @@ en:{
   c_cVenueLinks:"You are signed in as the venue. Copy the company's link from the venue console.",
   c_capLocal:"A plan that lives only on this device has up to {n} tables. For the whole event:",
   c_capLocalOwn:"A plan that lives only on this device has up to {n} tables — the event's online plan has no such limit.",
-  c_dateNudge:"Set the event date.", c_findAfter:"The event is over: no new QR opens now, but the one that is running can be switched off here.",
-  c_findLockedMsg:"The event is over — no new QR opens. Switching it off always works.",
-  c_findNoDate:"The event date comes first: the QR opens 7 days before it and closes 2 days after. Set the date under ⋯ → “Access & support”, then come back here.",
+  c_dateNudge:"Set the event date.", c_findAfter:"The event is over: no new link or QR code opens now, but the one that is running can be switched off here.",
+  c_findLockedMsg:"The event is over — no new link or QR code opens. Switching it off always works.",
+  c_findNoDate:"The event date comes first: the link and the QR code open 7 days before it and close 2 days after. Set the date under ⋯ → “Access & support”, then come back here.", c_findMsg:"Find your table for our event: {url}",
   c_findWindow:"Opens {a} (7 days before the event) and closes at the end of {b} (2 days after). Outside those days a guest is told it is closed.",
   c_goneVenue:"The venue deleted this event — if that was a mistake, the venue can ask for it to be restored.",
   c_groupsDefault:["Management","Colleagues","Clients","Partners"], c_headTable:"Main table", c_headFacing:"faces the stage",
@@ -2292,7 +2302,7 @@ de:{
   poolEmpty:"Alle Gäste haben einen Platz 🎉", poolEmptyNew:"Noch keine Gäste.<br>Namen unten hinzufügen ↓", poolEmptyGroup:"Niemand ohne Platz in dieser Gruppe — siehe „Alle“", noMatch:"Kein Name passt",
   chipEdit:"Name & Gruppe bearbeiten", chipRemove:"Gast entfernen", groupTip:"Klick: auswählen · Doppelklick: umbenennen · Rechtsklick: Farbe / löschen", groupMore:"Umbenennen / Farbe / löschen",
   prevTable:"Vorheriger Tisch", nextTable:"Nächster Tisch", tableSettings:"Tisch-Einstellungen", close:"Schließen",
-  seatPh:"freier Platz", unseat:"Vom Platz entfernen", fill:"Füllen", clearTable:"Leeren", tableGroup:"Tischgruppe…", partyNew:"Einladung…", partySelHint:"Tippen Sie die Namen an, die zu einer Einladung gehören", psCount:"{n} ausgewählt", psNamePh:"Name der Einladung (z. B. Familie Müller)", psOk:"Anlegen", partyN:"Einladung {n}", tPartyMade:"Einladung „{n}“: {k} Namen", tPartyNone:"Zuerst die Namen antippen", printTitleM:"Drucken & PDF", pmPdf:"Grundriss (PDF) — der Raum mit Tischen und Namen, auf einer Seite", pmKeep:"Erinnerungs-PDF — Titelblatt, Grundriss und wer wo saß", pdfGo:"PDF herunterladen", pdfMaking:"PDF wird erstellt…", pdfBig:"Dieser Plan ist zu groß für ein PDF.", pdfOff:"Das PDF ist gerade nicht verfügbar — bitte später erneut versuchen oder drucken.", pdfFail:"Das PDF konnte nicht erstellt werden — bitte erneut versuchen.", printWed:"Hochzeit: {d}", printAt:"Gedruckt: {t}", pmAll:"A–Z-Tabelle — jeder Gast mit Platz, mit seiner Einladung und seinem Tisch", printColName:"Name", printColInv:"Einladung", printColPeople:"Personen", printColTable:"Tisch", printHidden:"{n} Gäste ohne Platz erscheinen nicht in dieser Liste", printHidden1:"1 Gast ohne Platz erscheint nicht in dieser Liste", printBrand:"Erstellt mit TakeaSeat · takeaseat.gr", pmBrand:"TakeaSeat-Hinweis auf Ausdrucken und PDFs", pmInv:"A–Z nach Einladung — eine Zeile pro Einladung, mit Personenzahl und Tisch", printInvS:"{n} Personen", printInvS1:"1 Person", printInvT:"{n} Tische", printInvT1:"1 Tisch", pmNames:"Namen pro Tisch", pmParties:"Einladungen pro Tisch (wie viele Personen je Einladung)", nameCase:"Schreibweise", nc_asis:"Wie eingegeben", nc_upper:"GROSSBUCHSTABEN", nc_lower:"Kleinbuchstaben", tLowerHint:"Groß-/Kleinschreibung — griechische Akzente kommen nur bei bekannten Vornamen zurück; den Rest bitte von Hand.", confirmMerge:"„{a}“ in „{b}“ zusammenführen? Die {n} Personen ziehen um und „{b}“ bekommt {c} Plätze.", mergeTitle:"Tische zusammenführen", mergeOk:"Zusammenführen", dragMerge:"Zusammenführen mit „{b}“", tTablesMerged:"„{a}“ → „{b}“: {n} Personen, {c} Plätze — ↶ macht es rückgängig", tMergeTooBig:"Geht nicht: „{b}“ bräuchte {c} Plätze (höchstens 30).", tgCap:"Alle an „{n}“ → Gruppe", tgEmpty:"An „{n}“ sitzt noch niemand.", tGrouped:"„{g}“: alle an „{n}“ ({k})", tUngrouped:"Keine Gruppe: alle an „{n}“ ({k})", clearConfirm:"Alle Gäste von „{n}“ zurück in die Liste ohne Platz?",
+  seatPh:"freier Platz", unseat:"Vom Platz entfernen", fill:"Füllen", clearTable:"Leeren", tableGroup:"Tischgruppe…", partyNew:"Einladung…", partySelHint:"Tippen Sie die Namen an, die zu einer Einladung gehören", psCount:"{n} ausgewählt", psNamePh:"Name der Einladung (z. B. Familie Müller)", psOk:"Anlegen", partyN:"Einladung {n}", tPartyMade:"Einladung „{n}“: {k} Namen", tPartyNone:"Zuerst die Namen antippen", printTitleM:"Drucken & PDF", pmPdf:"Grundriss (PDF) — der Raum mit Tischen und Namen, auf einer Seite", pmKeep:"Erinnerungs-PDF — Titelblatt, Grundriss und wer wo saß", pdfGo:"PDF herunterladen", pdfMaking:"PDF wird erstellt…", pdfBig:"Dieser Plan ist zu groß für ein PDF.", pdfOff:"Das PDF ist gerade nicht verfügbar — bitte später erneut versuchen oder drucken.", pdfFail:"Das PDF konnte nicht erstellt werden — bitte erneut versuchen.", printWed:"Hochzeit: {d}", printAt:"Gedruckt: {t}", pmAll:"A–Z-Tabelle — jeder Gast mit Platz, mit seiner Einladung und seinem Tisch", pmAllBare:"A–Z-Tabelle — jeder Gast mit Platz, mit seinem Tisch", printColName:"Name", printColInv:"Einladung", printColPeople:"Personen", printColTable:"Tisch", printHidden:"{n} Gäste ohne Platz erscheinen nicht in dieser Liste", printHidden1:"1 Gast ohne Platz erscheint nicht in dieser Liste", printBrand:"Erstellt mit TakeaSeat · takeaseat.gr", pmBrand:"TakeaSeat-Hinweis auf Ausdrucken und PDFs", pmInv:"A–Z nach Einladung — eine Zeile pro Einladung, mit Personenzahl und Tisch", printInvS:"{n} Personen", printInvS1:"1 Person", printInvT:"{n} Tische", printInvT1:"1 Tisch", pmNames:"Namen pro Tisch", pmParties:"Einladungen pro Tisch (wie viele Personen je Einladung)", nameCase:"Schreibweise", nc_asis:"Wie eingegeben", nc_upper:"GROSSBUCHSTABEN", nc_lower:"Kleinbuchstaben", tLowerHint:"Groß-/Kleinschreibung — griechische Akzente kommen nur bei bekannten Vornamen zurück; den Rest bitte von Hand.", confirmMerge:"„{a}“ in „{b}“ zusammenführen? Die {n} Personen ziehen um und „{b}“ bekommt {c} Plätze.", mergeTitle:"Tische zusammenführen", mergeOk:"Zusammenführen", dragMerge:"Zusammenführen mit „{b}“", tTablesMerged:"„{a}“ → „{b}“: {n} Personen, {c} Plätze — ↶ macht es rückgängig", tMergeTooBig:"Geht nicht: „{b}“ bräuchte {c} Plätze (höchstens 30).", tgCap:"Alle an „{n}“ → Gruppe", tgEmpty:"An „{n}“ sitzt noch niemand.", tGrouped:"„{g}“: alle an „{n}“ ({k})", tUngrouped:"Keine Gruppe: alle an „{n}“ ({k})", clearConfirm:"Alle Gäste von „{n}“ zurück in die Liste ohne Platz?",
   fillNone:"Dort gibt es keine Gäste ohne Platz", filled:"{n} platziert", createNew:"＋ Neuer Gast „{n}“", renameTo:"Umbenennen in „{n}“", moreMatches:"…und {n} weitere — weiter tippen",
   pbHint:"→ Platz antippen", pbUnseat:"↩ Platz freigeben", pbEdit:"Bearbeiten", pbCancel:"Abbrechen",
   menuTitle:"Tisch-Einstellungen", menuTitleHead:"Brauttisch-Einstellungen", menuTitleRect:"Einstellungen der langen Tafel", capLabelRect:"Plätze (an beiden Längsseiten)", capLabel:"Plätze", capLabelHead:"Plätze gesamt (2 davon an den Enden)", labelPh:"Tischname / -nummer", deleteTable:"Löschen", focusSeats:"Namen",
@@ -2333,7 +2343,7 @@ de:{
   cCodeNone:"<strong>Auf allen Geräten synchron.</strong> Erstellen Sie einen privaten Code und geben Sie ihn am Handy oder einem anderen Computer ein.", cCodeGen:"Sync-Code erstellen", cCodePh:"…oder Code von einem anderen Gerät einfügen", cJoin:"Verbinden",
   cCodeShort:"Dieser Code sieht zu kurz aus", cCodeCreated:"Sync-Code erstellt", cJoined:"Verbunden · {n} Plan/Pläne hinzugefügt", cJoinedSynced:"Verbunden — synchron", cAdded:"{n} Plan/Pläne hinzugefügt", cUpToDate:"Bereits aktuell", cDisconnectConfirm:"Dieses Gerät von der Synchronisierung trennen? Die Pläne bleiben hier, werden aber nicht mehr synchronisiert.", cDisconnected:"Getrennt",
   cUploadHint:"Plan online stellen, um ihn am Handy, an einem anderen Computer zu öffnen oder zu teilen.", cUpload:"Hochladen & Links erstellen", cUploading:"Wird hochgeladen…", cOnline:"Plan ist online", cUploadFail:"Upload fehlgeschlagen — Verbindung prüfen", cUploadMax:"Sie haben bereits {n} weitere Pläne online. Um einen weiteren hochzuladen, entfernen Sie zuerst einen aus der Cloud.",
-  cEditLink:"Bearbeitungslink — öffnet & synchronisiert (kann den Plan ändern)", cViewLink:"Nur-Lesen-Link — für Gäste", cCopyEdit:"Bearbeitungslink", cCopyView:"Ansichtslink", cPushNow:"Jetzt senden", cPullNow:"⬇ Neueste laden", cRemove:"🗑 Aus der Cloud entfernen", cLast:"Letzte Synchronisierung: {t}", cViewOnlyHere:" · <em>auf diesem Gerät nur lesbar</em>",
+  cEditLink:"Bearbeitungslink — öffnet & synchronisiert (kann den Plan ändern)", cGuestsHead:"Für die Gäste", cWayAll:"Der ganze Plan", cWayAllSee:"Der Gast sieht den ganzen Plan — Raum, Tische und wer wo sitzt — und kann nichts ändern.", cWayOwn:"Nur der eigene Tisch", cWayOwnSee:"Der Gast tippt seinen Namen ein und sieht nur seinen eigenen Tisch.", cWayOff:"Aus", cCopyEdit:"Bearbeitungslink", cPushNow:"Jetzt senden", cPullNow:"⬇ Neueste laden", cRemove:"🗑 Aus der Cloud entfernen", cLast:"Letzte Synchronisierung: {t}", cViewOnlyHere:" · <em>auf diesem Gerät nur lesbar</em>",
   cViewOnly:"Dieser Plan ist hier nur lesbar", cPushed:"In die Cloud gesendet", cPushFail:"Senden fehlgeschlagen", cPullConfirm:"Durch die neueste Version aus der Cloud ersetzen?", cPulled:"Neueste Version geladen", cPullFail:"Laden fehlgeschlagen", cRemoveConfirm:"Aus der Cloud entfernen? Er bleibt auf diesem Gerät, aber die Synchronisierung stoppt und die Links funktionieren nicht mehr.", cRemoved:"Aus der Cloud entfernt",
   cNewer:"Neuere Version von einem anderen Gerät geladen", cUpdated:"Aus der Cloud aktualisiert", cOpenedSync:"Geteilten Plan geöffnet (synchron)", cOpenedView:"Geteilten Plan geöffnet (nur lesen)", cOpenedNamed:"Geöffnet: „{n}“", cOpenedNamedView:"Geöffnet (nur lesen): „{n}“", cOpenFail:"Link konnte nicht geöffnet werden",
   printTitle:"Hochzeits-Sitzplan", printSub:"{t} Tische · {s} Gäste platziert · {c} Plätze", printEmpty:"— frei —", printUnassigned:"Ohne Platz ({n}):",
@@ -2346,16 +2356,16 @@ de:{
   csvDone:"Zur Liste hinzugefügt: {n}", csvDoneSeated:" · an Tischen: {s}", csvDoneNoRoom:" · ohne Platz: {k} (ihr Tisch wurde nicht gefunden oder ist voll)",
   rsvpTitle:"Antworten aus Amelie", rsvpOk:"OK", rsvpNothing:"Nichts geändert — Ihre Liste hat diese Antworten schon.", rsvpNew:"Neue Gäste: {n}", rsvpChanged:"Antwort geändert: {n}", rsvpCutSeated:"Haben einen Platz, kommen aber nicht mehr — die Plätze blieben, wie sie waren; Sie entscheiden:", rsvpAtTable:"{n} — Tisch {t}", rsvpKept:"Die Antwort in Amelie hat sich geändert, Ihr eigener Status wurde beibehalten:", rsvpAbsent:"Fehlen in dieser Datei: {n} — unverändert (in Amelie gelöscht oder aus einer anderen Einladung).", rsvpUndo:"↶ macht den ganzen Import rückgängig.", rsvpGoneNote:"Amelie: nicht mehr in der Antwort des Haushalts", tImportTooBig:"Diese Liste ist zu groß für einen Plan — nichts wurde importiert.",
   mAmelie:"Mit Amelie verbinden…", ameTitle:"Mit Amelie verbinden", ameLead:"Die Antworten (RSVPs) auf Ihre digitale Einladung bei Amelie kommen von selbst in Ihre Gästeliste — sobald sie eintreffen.", ameNoInv:"Noch keine digitale Einladung?", ameHow:"Kopieren Sie auf Ihrer Amelie-Seite den Link für TakeaSeat (https://amelie.gr/g/#…) und fügen Sie ihn hier ein.", ameConnect:"Verbinden", ameBad:"Das ist kein Amelie-Link. Kopieren Sie den ganzen Link https://amelie.gr/g/#… von Ihrer Seite.", ameOn:"Mit Amelie verbunden seit {d}", ameLast:"Zuletzt geprüft: {t}", ameLastNever:"Noch nicht geprüft.", ameAuto:"Solange der Plan offen ist, kommen neue Antworten alle paar Minuten von selbst. Niemand wird gelöscht und kein Platz ändert sich; selbst eingetragene Namen (z. B. von Papiereinladungen) bleiben unberührt.", ameRefresh:"Aus Amelie aktualisieren", ameOffBtn:"Trennen", ameOffConfirm:"Verbindung zu Amelie beenden? Alle bereits übernommenen Gäste bleiben auf der Liste.", ameOffDone:"Von Amelie getrennt. Alle bereits übernommenen Gäste bleiben auf der Liste.", ameConnected:"Mit Amelie verbunden — die Antworten werden geholt…", ameGone:"Die Verbindung zu Amelie ist abgelaufen — fordern Sie auf Ihrer Seite einen neuen Link an.", ameGoneKept:"Alle bereits übernommenen Gäste bleiben auf der Liste.", amePrivacy:"Der Link wird nur auf dem Server von TakeaSeat aufbewahrt, nicht im Plan: Wer einen Ansichtslink hat, sieht ihn nie.", ameNothing:"Amelie: nichts Neues.", ameDown:"Amelie antwortet gerade nicht — ich versuche es gleich noch einmal.", ameBusy:"Amelie bittet um eine kurze Pause — wieder nach {t}", ameNoRight:"Dieses Gerät kann die Amelie-Verbindung nicht ändern.", ameNotConn:"Dieser Plan ist nicht mehr mit Amelie verbunden.", ameToast:"Amelie: {w}", ameNew:"+{n} neu", ameNew1:"+{n} neu", ameChg:"{n} Antworten geändert", ameChg1:"{n} Antwort geändert", rsvpAbsentLive:"Nicht mehr in Amelie: {n} — unverändert (dort gelöscht).", rsvpUndoLive:"↶ reicht hier nicht: Solange der Plan verbunden ist, bringt die nächste Prüfung die Antworten aus Amelie wieder. Damit jemand so bleibt, wie er war, ändern Sie seinen Status von Hand.", rsvpLinked:"Schon auf der Liste (z. B. aus Excel) und jetzt mit Amelie verknüpft — nicht doppelt hinzugefügt: {n}", ameLinked:"{n} schon auf der Liste — verknüpft", ameLinked1:"{n} schon auf der Liste — verknüpft", ameRoNow:"Der Plan ist gerade nur zur Ansicht, daher kommen keine neuen Antworten. Die Verbindung können Sie jederzeit beenden.", ameOffKeys:"Auch die Verbindung zu Amelie wurde beendet (sie stammte von den alten Links); falls es Ihre war, verbinden Sie sie erneut („Mit Amelie verbinden…“).", atAmelie:"verband Amelie (Antworten der Einladung)", atAmelieOff:"trennte Amelie",
-  mFind:"Finde deinen Tisch (QR)", findSwitch:"Aktiv", findLink:"Der Link für die Gäste", findCopy:"Kopieren", findRotate:"Neuer Code", findSince:"Aktiv seit {t}",
-  findWhat:"Ein QR-Code auf der Türliste und auf einem Plakat am Eingang. Der Gast scannt ihn mit dem Handy, tippt seinen Namen ein und sieht seinen Tisch — ohne jemanden zu fragen.",
-  findNoDate:"Zuerst das Hochzeitsdatum: der QR-Code öffnet 7 Tage davor und schließt 2 Tage danach. Tragen Sie das Datum unter ⋯ → „Zugriff & Support“ ein und kommen Sie dann zurück.",
+  mFind:"Finde deinen Tisch", findSwitch:"Aktiv", findLink:"Der Link für die Gäste", findCopy:"Kopieren", findRotate:"Neuer Code", findSince:"Aktiv seit {t}",
+  findWhat:"Ein Link zum Verschicken an die Gäste und ein QR-Code für die Türliste und das Eingangsplakat. Der Gast tippt seinen Namen ein und sieht seinen Tisch — ohne jemanden zu fragen.",
+  findNoDate:"Zuerst das Hochzeitsdatum: Link und QR-Code öffnen 7 Tage davor und schließen 2 Tage danach. Tragen Sie das Datum unter ⋯ → „Zugriff & Support“ ein und kommen Sie dann zurück.",
   findWindow:"Öffnet {a} (7 Tage vor der Hochzeit) und schließt am Abend des {b} (2 Tage danach). Außerhalb dieser Tage sieht der Gast, dass es geschlossen ist.",
-  findSees:"Ein Gast sieht nur seinen eigenen Namen und seinen Tisch. Nie die Liste, nie andere Namen. Passen mehr als 5 Namen, wird keiner angezeigt — er wird gebeten, auch seinen Vornamen zu schreiben.",
-  findRotHint:"„Neuer Code“ ändert den Link: jeder bereits gedruckte QR-Code funktioniert nicht mehr und muss neu gedruckt werden. Nur verwenden, wenn der Link nach außen gelangt ist.",
-  findRotConfirm:"Neuer Code? Jeder gedruckte QR-Code — Liste und Plakat — funktioniert sofort nicht mehr und muss neu gedruckt werden.",
-  findPrintHint:"Drucken: ⋯ → Drucken. Der kleine QR-Code reitet auf der Türliste; „Eingangsplakat“ ist eine A4-Seite mit einem großen.",
-  findAfter:"Die Hochzeit ist vorbei: ein neuer QR-Code öffnet nicht mehr, der laufende kann hier aber abgeschaltet werden.",
-  findLockedMsg:"Die Hochzeit ist vorbei — ein neuer QR-Code öffnet nicht mehr. Abschalten geht immer.",
+  findSees:"Ein Gast sieht nur seinen eigenen Namen und seinen Tisch. Nie die Liste, nie andere Namen. Passen mehr als 5 Namen, wird keiner angezeigt — er wird gebeten, auch seinen Vornamen zu schreiben. Gäste, die Sie als „abgesagt“ markiert haben, werden nicht gefunden.",
+  findRotHint:"„Neuer Code“ ändert den Link: der bereits verschickte Link und jeder gedruckte QR-Code funktionieren nicht mehr. Nur verwenden, wenn der Link nach außen gelangt ist.",
+  findRotConfirm:"Neuer Code? Der verschickte Link und jeder gedruckte QR-Code (Liste und Plakat) funktionieren sofort nicht mehr. Sie müssen den neuen verschicken und neu drucken.",
+  findPrintHint:"QR-Code drucken: ⋯ → Drucken. Der kleine QR-Code reitet auf der Türliste; „Eingangsplakat“ ist eine A4-Seite mit einem großen.", findMsgL:"Eine fertige Nachricht für alle Gäste", findMsg:"So finden Sie Ihren Tisch bei unserer Hochzeit: {url}", findMsgCopy:"Nachricht kopieren",
+  findAfter:"Die Hochzeit ist vorbei: ein neuer Link oder QR-Code öffnet nicht mehr, der laufende kann hier aber abgeschaltet werden.",
+  findLockedMsg:"Die Hochzeit ist vorbei — ein neuer Link oder QR-Code öffnet nicht mehr. Abschalten geht immer.",
   mDoor:"Eingang (Ankünfte)", doorWhat:"Ein Link für die Personen, die die Gäste am Eingang empfangen: Sie geben einen Namen ein, sehen den Tisch und tippen auf „Ist da“. Sonst lässt sich mit diesem Link nichts am Plan ändern.",
   doorNoDate:"Legen Sie zuerst das Datum der Veranstaltung fest: Der Link funktioniert nur an diesem Tag.", doorLink:"Der Link für den Eingang",
   doorRotHint:"„Neuer Code“ stoppt den alten Link sofort auf allen Handys. Bereits markierte Ankünfte bleiben.", doorRotConfirm:"Ein neuer Eingangslink? Der jetzige stoppt sofort auf allen Handys, und Sie müssen den neuen verschicken.",
@@ -2435,10 +2445,10 @@ de:{
   b_accViewExpired:"Dieser Link gilt nicht mehr — bitten Sie die Eltern oder die Location um einen neuen.",
   b_accSupportHintVenue:"TakeaSeat öffnet Ihre Veranstaltungen nie ohne Ihre Einladung — jeder Zugriff wird protokolliert. Für Hilfe geben Sie uns kurz Zugriff auf diese Taufe — Sie beenden ihn jederzeit.",
   b_printTitle:"Tauf-Sitzplan", b_printWed:"Taufe: {d}",
-  b_findNoDate:"Zuerst das Taufdatum: der QR-Code öffnet 7 Tage davor und schließt 2 Tage danach. Tragen Sie das Datum unter ⋯ → „Zugriff & Support“ ein und kommen Sie dann zurück.",
+  b_findNoDate:"Zuerst das Taufdatum: Link und QR-Code öffnen 7 Tage davor und schließen 2 Tage danach. Tragen Sie das Datum unter ⋯ → „Zugriff & Support“ ein und kommen Sie dann zurück.", b_findMsg:"So finden Sie Ihren Tisch bei der Taufe: {url}",
   b_findWindow:"Öffnet {a} (7 Tage vor der Taufe) und schließt am Abend des {b} (2 Tage danach). Außerhalb dieser Tage sieht der Gast, dass es geschlossen ist.",
-  b_findAfter:"Die Taufe ist vorbei: ein neuer QR-Code öffnet nicht mehr, der laufende kann hier aber abgeschaltet werden.",
-  b_findLockedMsg:"Die Taufe ist vorbei — ein neuer QR-Code öffnet nicht mehr. Abschalten geht immer.",
+  b_findAfter:"Die Taufe ist vorbei: ein neuer Link oder QR-Code öffnet nicht mehr, der laufende kann hier aber abgeschaltet werden.",
+  b_findLockedMsg:"Die Taufe ist vorbei — ein neuer Link oder QR-Code öffnet nicht mehr. Abschalten geht immer.",
   b_headTable:"Familientisch", b_addHead:"Familientisch", b_mHead:"Familientisch",
   b_menuTitleHead:"Einstellungen Familientisch", b_tHeadAdded:"Familientisch hinzugefügt",
   b_groupsDefault:["Seite der Mutter","Seite des Vaters","Paten","Freunde"],
@@ -2461,9 +2471,9 @@ de:{
   p_capLocal:"Ein Plan nur auf diesem Gerät hat bis zu {n} Tische. Für Ihre ganze Feier:",
   p_capLocalOwn:"Ein Plan nur auf diesem Gerät hat bis zu {n} Tische — der Online-Plan Ihrer Feier hat diese Grenze nicht.",
   p_dateNudge:"Legen Sie das Datum Ihrer Feier fest.",
-  p_findAfter:"Die Feier ist vorbei: ein neuer QR-Code öffnet nicht mehr, der laufende kann hier aber abgeschaltet werden.",
-  p_findLockedMsg:"Die Feier ist vorbei — ein neuer QR-Code öffnet nicht mehr. Abschalten geht immer.",
-  p_findNoDate:"Zuerst das Datum der Feier: der QR-Code öffnet 7 Tage davor und schließt 2 Tage danach. Tragen Sie das Datum unter ⋯ → „Zugriff & Support“ ein und kommen Sie dann zurück.",
+  p_findAfter:"Die Feier ist vorbei: ein neuer Link oder QR-Code öffnet nicht mehr, der laufende kann hier aber abgeschaltet werden.",
+  p_findLockedMsg:"Die Feier ist vorbei — ein neuer Link oder QR-Code öffnet nicht mehr. Abschalten geht immer.",
+  p_findNoDate:"Zuerst das Datum der Feier: Link und QR-Code öffnen 7 Tage davor und schließen 2 Tage danach. Tragen Sie das Datum unter ⋯ → „Zugriff & Support“ ein und kommen Sie dann zurück.", p_findMsg:"So finden Sie Ihren Tisch bei unserer Feier: {url}",
   p_findWindow:"Öffnet {a} (7 Tage vor der Feier) und schließt am Abend des {b} (2 Tage danach). Außerhalb dieser Tage sieht der Gast, dass es geschlossen ist.",
   p_goneVenue:"Die Location hat diese Feier gelöscht — falls das ein Versehen war, kann die Location die Wiederherstellung anfordern.",
   p_groupsDefault:["Familie","Freunde","Kollegen","Kinder"], p_headTable:"Festtisch", p_lifeWas:"Ihre Feier war am {d}.",
@@ -2508,9 +2518,9 @@ de:{
   c_capLocal:"Ein Plan nur auf diesem Gerät hat bis zu {n} Tische. Für Ihre ganze Veranstaltung:",
   c_capLocalOwn:"Ein Plan nur auf diesem Gerät hat bis zu {n} Tische — der Online-Plan Ihrer Veranstaltung hat diese Grenze nicht.",
   c_dateNudge:"Legen Sie das Datum Ihrer Veranstaltung fest.",
-  c_findAfter:"Die Veranstaltung ist vorbei: ein neuer QR-Code öffnet nicht mehr, der laufende kann hier aber abgeschaltet werden.",
-  c_findLockedMsg:"Die Veranstaltung ist vorbei — ein neuer QR-Code öffnet nicht mehr. Abschalten geht immer.",
-  c_findNoDate:"Zuerst das Datum der Veranstaltung: der QR-Code öffnet 7 Tage davor und schließt 2 Tage danach. Tragen Sie das Datum unter ⋯ → „Zugriff & Support“ ein und kommen Sie dann zurück.",
+  c_findAfter:"Die Veranstaltung ist vorbei: ein neuer Link oder QR-Code öffnet nicht mehr, der laufende kann hier aber abgeschaltet werden.",
+  c_findLockedMsg:"Die Veranstaltung ist vorbei — ein neuer Link oder QR-Code öffnet nicht mehr. Abschalten geht immer.",
+  c_findNoDate:"Zuerst das Datum der Veranstaltung: Link und QR-Code öffnen 7 Tage davor und schließen 2 Tage danach. Tragen Sie das Datum unter ⋯ → „Zugriff & Support“ ein und kommen Sie dann zurück.", c_findMsg:"So finden Sie Ihren Tisch bei unserer Veranstaltung: {url}",
   c_findWindow:"Öffnet {a} (7 Tage vor der Veranstaltung) und schließt am Abend des {b} (2 Tage danach). Außerhalb dieser Tage sieht der Gast, dass es geschlossen ist.",
   c_goneVenue:"Die Location hat diese Veranstaltung gelöscht — falls das ein Versehen war, kann die Location die Wiederherstellung anfordern.",
   c_groupsDefault:["Geschäftsleitung","Kollegen","Kunden","Partner"], c_headTable:"Haupttisch", c_headFacing:"blickt zur Bühne",
@@ -3095,6 +3105,12 @@ function statusTitle(id){ const s=gStatus(id); const n=gNote(id); return (STATUS
 function hasInv(id){ const g=state.guests[id]; return !!(g && g.partyId); }   // the pip: belongs to an invitation, nothing more
 function invTitle(id){ const p=partyOf(id); return p?` · ✉ ${caseName(p.name)}`:""; }   // hovering any name anywhere says WHICH invitation
 function statusTag(id){ const s=gStatus(id); return STATUS_TXT(s)?`<span class="stag${s==="cut"?" cut":""}">${STATUS_TXT(s)}</span>`:""; }
+// ---------- a view link's copy ----------
+// The server sends a view link the room, the names and the seats only, and marks that copy `_seatsOnly`. It is shown,
+// never edited: a device that has since got the edit link stays read only until the whole plan is here, so the small
+// copy is never saved back over it (the server refuses that save too). Nothing made from it keeps the mark.
+function seatsCopy(){ return !!(state && state._seatsOnly); }
+function otherCopy(d){ return !!(d&&d.plan&&d.plan.tables) && !!d.plan._seatsOnly!==seatsCopy(); }   // this device holds the other kind: take the server's, whatever the times say
 // ---------- the pip, as a button ----------
 // One mark, one meaning, everywhere he works: press it and the invitation opens in the left panel with the rest of
 // its people ringed on the floor. Read only may press it too — opening and highlighting change nothing.
@@ -3877,7 +3893,8 @@ $("groupsModal").addEventListener("click",e=>{ if(e.target.id==="groupsModal") e
 // ---- «Συνεργάτες»: who works at the event (role, name, phone, arrival, where they set up), printed for the staff ----
 // It lives in the plan (state.vendors), so everyone who opens the plan sees the same list, and it goes when the plan
 // goes. It never travels to another event: the server's copies (layoutOnly / designFrom) take named parts only.
-// Every role that may write may edit it — it is not one of the venue's locks (PERM_KEYS); a viewer only reads it.
+// Every role that may write may edit it — it is not one of the venue's locks (PERM_KEYS). A view link's copy of the plan
+// does not carry it (seatsOnly in the worker).
 const VEND_KEYS=["role","name","phone","time","where"];
 const vendFilled=v=>VEND_KEYS.some(k=>String(v[k]||"").trim());
 function renderVendModal(){
@@ -3921,8 +3938,9 @@ $("vendModal").addEventListener("click",e=>{ if(e.target.id==="vendModal") close
 $("vendBody").addEventListener("keydown",e=>{ if(!e.target.matches("input")) return; e.stopPropagation();   // the planner's shortcuts must not fire while typing
   if(e.key==="Enter"){ e.preventDefault(); e.target.blur(); } else if(e.key==="Escape"){ e.preventDefault(); closeVendors(); } });
 // ---- «Πρόγραμμα»: what happens when and who takes care of it (time, what, who, note), printed for venue, DJ, photographer ----
-// Built like «Συνεργάτες»: it lives in the plan (state.timeline), every writer edits it, a viewer reads and prints it, it
-// is not one of the venue's locks and it never travels to another event (the server copies named parts only).
+// Built like «Συνεργάτες»: it lives in the plan (state.timeline), every writer edits it, a view link's copy does not carry
+// it, it is not one of the venue's locks and it never travels to another event (the server copies named parts only).
+// The DJ or the photographer gets it on paper or PDF from whoever prints it.
 // Shown and printed in the order of the night: 00:00–05:59 counts as after midnight and goes last, a line with no time
 // after that. The stored order is the order of adding; a row never jumps while it is being typed (no redraw on change).
 const TLN_KEYS=["time","what","who","note"];
@@ -4184,6 +4202,7 @@ async function changeEventKind(to){
 function duplicateProfile(){
   save(); const p=currentProfile(); const id=newProfileId();
   const copy=JSON.parse(JSON.stringify(state)), cut=labTrim(copy,false,tableCapFor({}));   // the copy lives on this device only: 8 guest tables
+  delete copy._seatsOnly;   // a copy of a view link's plan is this device's own plan, free to edit
   try{ localStorage.setItem(planKey(id), JSON.stringify(copy)); }catch(e){}
   profiles.profiles.push({id, name:p.name+tr("copySuffix")}); profiles.activeId=id; saveProfilesIdx(); loadActive(); toast(tr("tProfileCopied"));
   if(cut) labCapNote(labCutMsg("labCapCut",cut));
@@ -4196,7 +4215,7 @@ function deleteProfile(){
   profiles.activeId=profiles.profiles[0].id; saveProfilesIdx(); loadActive(); toast(tr("tProfileDeleted"));
 }
 function importPlanAsProfile(s, suggestedName){
-  sanitizePlan(s);
+  sanitizePlan(s); delete s._seatsOnly;
   if(s.layoutVersion!==LAYOUT_VERSION) migrateLayout(s);
   const cut=labTrim(s,false,tableCapFor({}));   // a new plan on this device (and the lab) keeps the first 8 guest tables of a bigger plan (their people stay on the list)
   const name=(s._profileName||suggestedName||tr("importedPlan")); delete s._profileName;
@@ -4235,7 +4254,7 @@ function setNav(open){ document.body.classList.toggle("nav-open", !!open); if(op
 $("navBtn").addEventListener("click",e=>{ e.stopPropagation(); setNav(!document.body.classList.contains("nav-open")); });
 $("navScrim").addEventListener("click",()=>setNav(false));
 $("mbGuests").addEventListener("click",()=>{ setNav(true); let want=""; try{ want=localStorage.getItem(INV_MODE_KEY)||""; }catch(e){}
-  if(want==="index"&&!invMode) enterInv(null); });   // the drawer reopens in the state it was left in
+  if(want==="index"&&!invMode&&ACCESS.role!=="viewer") enterInv(null); });   // the drawer reopens in the state it was left in
 $("mbUndo").addEventListener("click",undo); $("mbRedo").addEventListener("click",redo);
 $("undoBtn").addEventListener("click",undo); $("redoBtn").addEventListener("click",redo);
 $("mbZoomOut").addEventListener("click",()=>{ if(isNarrow() && zoom/1.2<=Math.max(0.1,fitZoom())*1.01) overview(); else zoomBy(1/1.2); });   // zooming all the way out = back to the overview
@@ -6103,7 +6122,7 @@ function resetPlan(){
   applyStage(); $("stageFloor").value=state.stageMaterial; save(); renderAll();
   toast((cur&&cur.cloudId)?tr("tResetHist"):tr("tReset"),3500);
 }
-function planJSON(){ const cur=currentProfile(); return JSON.stringify({...state, _profileName:cur.name}, null, 2); }
+function planJSON(){ const cur=currentProfile(); return JSON.stringify({...state, _profileName:cur.name, _seatsOnly:undefined}, null, 2); }   // a saved file is an ordinary plan
 function planFilename(){ const cur=currentProfile(); const s=(cur.name||"").replace(/[^\p{L}\p{N}\-]+/gu,"_").replace(/^_+|_+$/g,""); return (s||"wedding")+".wedding.json"; }
 function copyText(ta){
   ta.focus(); ta.select(); try{ ta.setSelectionRange(0,999999); }catch(e){}
@@ -6137,7 +6156,7 @@ function mergePlanInto(src, mode){
   if((mode==="replaceAll" && !PERM_KEYS.every(k=>can(k))) || (mode==="appendAll" && !can("tables"))){ lockedToast(mode==="appendAll"?"tables":"layout"); return; }
   sanitizePlan(src); if(src.layoutVersion!==LAYOUT_VERSION) migrateLayout(src);
   if(mode==="replaceAll"){
-    delete src._profileName; src._uid=Math.max(src._uid||0, uid);
+    delete src._profileName; delete src._seatsOnly; src._uid=Math.max(src._uid||0, uid);
     const cut=labTrim(src);   // a capped plan (lab / this device only): the first 8 guest tables
     restoreSnapshot(JSON.stringify(src)); uid=state._uid||uid; save();   // save() stacks the previous state, so ↶ brings it back
     toast(tr("tMergedPlan",{g:Object.keys(state.guests).length, t:state.tables.length})); if(cut) labCapNote(labCutMsg("labCapCut",cut)); return;
@@ -6325,8 +6344,9 @@ function exportGuestsCsv(){
   if((currentProfile()||{}).support){ toast(tr("tNoCopySupport"),4000); return; }
   const tables=state.tables.map((t,k)=>({t,k})).sort((a,b)=>a.t.label.localeCompare(b.t.label,LANG,{numeric:true,sensitivity:"base"})||a.k-b.k).map(x=>x.t);   // "2" before "10"
   const byName=(a,b)=>rawName(a).localeCompare(rawName(b),LANG,{sensitivity:"base"});
-  const line=(id,label)=>{ const g=guestGroup(id), p=partyOf(id); return [rawName(id), label, g?g.name:"", p?p.name:"", statusWord(id), gNote(id)].map(csvCell).join(";"); };
-  const rows=[[tr("csvName"),tr("csvTable"),tr("csvGroup"),tr("csvParty"),tr("csvStatus"),tr("csvNote")].map(csvCell).join(";")];
+  const bare=ACCESS.role==="viewer";   // a view link's list is names and tables, nothing else
+  const line=(id,label)=>{ const g=guestGroup(id), p=partyOf(id); return (bare?[rawName(id), label]:[rawName(id), label, g?g.name:"", p?p.name:"", statusWord(id), gNote(id)]).map(csvCell).join(";"); };
+  const rows=[(bare?[tr("csvName"),tr("csvTable")]:[tr("csvName"),tr("csvTable"),tr("csvGroup"),tr("csvParty"),tr("csvStatus"),tr("csvNote")]).map(csvCell).join(";")];
   tables.forEach(t=>t.seats.filter(id=>id&&state.guests[id]).sort(byName).forEach(id=>rows.push(line(id,t.label))));
   unseatedIds().sort(byName).forEach(id=>rows.push(line(id,"")));   // unseated at the end
   const name=fileBase()+"-"+tr("csvFile")+".csv";
@@ -6415,7 +6435,8 @@ function exportGuestsXlsx(all){
       rows.push([row.k+(stx?` (${stx})`:""), row.p?caseName(row.p.name):"", row.p?{n:inFile.get(row.p.id)}:"", g?g.name:"",
         seatedSet.has(row.id)?(lbl||"—"):tr("xlsxNoSeat")]); });   // a seated person at an unnamed table gets "—", as in the print
   const label=tr(all?"xlsxAllLbl":"xlsxSeatedLbl"), name=xlsxFileTitle()+" — "+label+".xlsx";
-  downloadBlob(new Blob([buildXlsx(rows,label,[30,28,8,18,14])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), name);
+  const keep=ACCESS.role==="viewer"?[0,4]:[0,1,2,3,4];   // a view link's list is names and tables, nothing else
+  downloadBlob(new Blob([buildXlsx(rows.map(r=>keep.map(i=>r[i])),label,keep.map(i=>[30,28,8,18,14][i]))],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), name);
   toast(tr("tDownloaded",{n:name}));
 }
 // ---- Names from Excel: paste cells or choose a .csv/.tsv/.txt → preview → add (group / invitation / table columns are optional) ----
@@ -6515,12 +6536,12 @@ $("csvModal").addEventListener("click",e=>{ if(e.target.id==="csvModal") e.curre
 $("moreBtn").addEventListener("click",e=>{
   const m=$("moremenu"); m.classList.remove("expanded");
   const primary=[]; if(!IS_LAB) primary.push(["share",tr("mShare")]);
-  const ro=ACCESS.ro;
+  const ro=ACCESS.ro, viewer=ACCESS.role==="viewer";
   if(ACCESS.locked) primary.push(["keepsake",tr("lifePdf")]);
   if(!ro) primary.push(["groups",tr("mGroups")]);
-  primary.push(["inv",tr("mInv")]);   // read only: to look (who is in which invitation, where they sit)
-  primary.push(["vendors",tr("mVendors")+"…"]);   // read only too: to look up a phone number and print the sheet
-  primary.push(["timeline",tr("mTimeline")+"…"]);   // the same: the DJ or the photographer with a view link reads and prints it
+  // A view link's copy holds names and seats only: no invitations, no «Συνεργάτες», no «Πρόγραμμα» (the DJ or the
+  // photographer gets those sheets printed from the couple). Read only for any other reason keeps all three, to look.
+  if(!viewer) primary.push(["inv",tr("mInv")],["vendors",tr("mVendors")+"…"],["timeline",tr("mTimeline")+"…"]);
   primary.push(["print",tr("mPrint")]);
   if(findMenuOk()) primary.push(["find",tr("mFind")]);
   if(doorMenuOk()) primary.push(["door",tr("mDoor")+"…"]);   // «Είσοδος»: company events, whoever works on the plan   // the door-list QR: writers only, never a viewer, never a local-only plan
@@ -6769,7 +6790,7 @@ function startCloudPoll(){ if(cloudPoll) return;
     if(getSyncCode()) await syncFromCode();
     const cur=currentProfile(); if(cur&&cur.cloudId&&!(cur.readonly&&cur._lostShown)&&!(cur.gone&&Date.now()-(cur._goneAt||0)<180000)){   // a trashed wedding: every 3 minutes
       try{ const d=await cloudFetch(cur.cloudId, cur);
-        if(d.updated && (!cur.cloudUpdated||d.updated>cur.cloudUpdated) && !interactionBusy() && !cloudTimer && !cur.phaseDirty && waitPushFor!==cur.id){ applyPulledPlan(cur,d); toast(tr("cUpdated")); }   // a change waiting to go up is not replaced in the background
+        if(d.updated && (!cur.cloudUpdated||d.updated>cur.cloudUpdated||otherCopy(d)) && !interactionBusy() && !cloudTimer && !cur.phaseDirty && waitPushFor!==cur.id){ applyPulledPlan(cur,d); toast(tr("cUpdated")); }   // a change waiting to go up is not replaced in the background
         else if(adoptAccess(cur,d)){ saveProfilesIdx(); applyAccess(); renderAll(); resetHistory(); }   // the venue changed what the couple may do: no undo across it
       }catch(e){ if(e.status===401||e.status===403) accessLost(cur, e.code); else if(e.status===410) planGone(cur); else if(e.status===404) accessLost(cur,"gone"); }
     }
@@ -6895,11 +6916,18 @@ function renderCloudBody(){
     const canRemove=!cur.support && cur.role!=="venue" && cur.owner!=="venue" && !!cur.editKey;
     const linkStyle='style="width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--paper)"';
     const roleHint=cur.support?tr("cSupportNoLinks"):cur.role==="venue"?tr("cVenueLinks"):"";
+    // «For your guests»: two ways side by side, each saying what a guest sees. Both can be on at once, and nothing here
+    // switches either off. The second is the finder's own panel, offered only to who may use it (findMenuOk).
+    const ways=[];
+    if(!cur.support && viewLink) ways.push(`<div class="gway"><div class="gwt">${escapeHtml(tr("cWayAll"))}</div><div class="mhint">${escapeHtml(tr("cWayAllSee"))}</div>`
+      +`<input id="cloudViewLink" readonly value="${escapeHtml(viewLink)}" ${linkStyle}><button class="ibtn" id="cloudCopyView">${escapeHtml(tr("findCopy"))}</button></div>`);
+    if(!cur.support && findMenuOk()) ways.push(`<div class="gway"><div class="gwt">${escapeHtml(tr("cWayOwn"))}</div><div class="mhint">${escapeHtml(tr("cWayOwnSee"))}</div>`
+      +`<div class="mhint"><b>${escapeHtml(tr(findIsOn()?"findSwitch":"cWayOff"))}</b></div><button class="ibtn" id="cloudFind">${escapeHtml(tr("mFind"))}…</button></div>`);
     body.innerHTML=(cur.support?"":codeHtml)+`
       ${roleHint?`<div class="mhint" style="padding:0 0 8px">${escapeHtml(roleHint)}</div>`:""}
       ${editLink?`<div class="mhint" style="padding:0 0 4px;font-weight:600">${escapeHtml(tr("cEditLink"))}</div><input id="cloudLink" readonly value="${escapeHtml(editLink)}" ${linkStyle}>`:""}
-      ${viewLink?`<div class="mhint" style="padding:8px 0 4px;font-weight:600">${escapeHtml(tr("cViewLink"))}</div><input id="cloudViewLink" readonly value="${escapeHtml(viewLink)}" ${linkStyle}>`:""}
-      <div class="mrow">${editLink?`<button class="ibtn primary" id="cloudCopy">${escapeHtml(tr("cCopyEdit"))}</button>`:""}${viewLink?`<button class="ibtn" id="cloudCopyView">${escapeHtml(tr("cCopyView"))}</button>`:""}</div>
+      <div class="mrow">${editLink?`<button class="ibtn primary" id="cloudCopy">${escapeHtml(tr("cCopyEdit"))}</button>`:""}</div>
+      ${ways.length?`<div class="mhint" style="padding:14px 0 6px;font-weight:600">${escapeHtml(tr("cGuestsHead"))}</div><div class="gways">${ways.join("")}</div>`:""}
       <div class="mrow"><button class="ibtn" id="cloudPushNow">${escapeHtml(tr("cPushNow"))}</button><button class="ibtn" id="cloudPullNow">${escapeHtml(tr("cPullNow"))}</button>${canRemove?`<button class="ibtn danger" id="cloudRemove">${escapeHtml(tr("cRemove"))}</button>`:""}</div>
       <div class="mhint" style="padding:8px 0 0">${escapeHtml(tr("cLast",{t:fmtTime(cur.cloudUpdated)}))}${canEdit?"":tr("cViewOnlyHere")}</div>
       ${(cur.legacyOpenUntil>Date.now() && (cur.role==="couple"||cur.role==="venue"))?`<div class="mhint" style="padding:8px 0 0">${escapeHtml(tr("cLegacyNote",{t:fmtTime(cur.legacyOpenUntil)}))} <a href="#" id="cloudLegacyOff">${escapeHtml(tr("cLegacyOff"))}</a></div>`:""}`;
@@ -6907,6 +6935,7 @@ function renderCloudBody(){
     const lo=$("cloudLegacyOff"); if(lo) lo.onclick=async e=>{ e.preventDefault(); try{ const r=await fetch(planPath(cur.cloudId)+"/legacy-off",{method:"POST",headers:authHeaders(cur)}); if(!r.ok) throw 0; cur.legacyOpenUntil=0; saveProfilesIdx(); renderCloudBody(); toast(tr("cLegacyOffDone")); }catch(x){ toast(tr("accFail")); } };
     const cc=$("cloudCopy"); if(cc) cc.onclick=()=>copyText($("cloudLink"));
     const cv=$("cloudCopyView"); if(cv) cv.onclick=()=>copyText($("cloudViewLink"));
+    const cf=$("cloudFind"); if(cf) cf.onclick=()=>{ $("cloudModal").classList.remove("open"); openFind(); };   // ☁ sits above the finder panel: close it first
     $("cloudPushNow").onclick=async()=>{ const c2=currentProfile(); if(!canPush(c2)){ toast(tr("cViewOnly")); return; }
       try{ await cloudPush(snapshotFor(c2)); setCloudDot("ok"); renderCloudBody(); toast(tr("cPushed")); }catch(e){ toast(tr("cPushFail")); } };
     $("cloudPullNow").onclick=async()=>{ if(!confirm(tr("cPullConfirm"))) return;
@@ -7084,7 +7113,7 @@ async function pullIfNewer(force){
   if(cur.readonly && cur._lostShown){ setCloudDot("err"); return; }
   try{ const d=await cloudFetch(cur.cloudId, cur); const wait=!!cur.phaseDirty;   // a change waiting to go up: not replaced here (adoptAccess sends it once the plan opens)
     if(adoptAccess(cur,d)){ saveProfilesIdx(); applyAccess(); }
-    if(!wait && waitPushFor!==cur.id && d.updated && (force || !cur.cloudUpdated || d.updated>cur.cloudUpdated)){
+    if(!wait && waitPushFor!==cur.id && d.updated && (force || otherCopy(d) || !cur.cloudUpdated || d.updated>cur.cloudUpdated)){
       if(interactionBusy()){ clearTimeout(conflictTimer); conflictTimer=setTimeout(()=>pullIfNewer(force),4000); return; }   // never apply under the user's fingers — retry
       applyPulledPlan(cur,d); toast(tr("cUpdated")); }
     setCloudDot("ok");
@@ -7136,7 +7165,8 @@ function applyAccess(){
   const wasRo=!!ACCESS.ro;
   CO_OWNER=!!(cur && cur.company && role==="venue");
   OFFICE=!!(cur && cur.office);
-  ACCESS={role, restricted, venueCouple, preview, perms:perms?{...perms}:null, venueName:(cur&&cur.venueName)||"", template:!!(cur&&cur.template), owner:(cur&&cur.owner)||"couple", locked, gone, phase, waitRo, ro:locked||gone||waitRo||role==="viewer"};
+  const partial=role!=="local" && seatsCopy();   // still holding a view link's copy: nothing is edited until the whole plan is here
+  ACCESS={role, restricted, venueCouple, preview, perms:perms?{...perms}:null, venueName:(cur&&cur.venueName)||"", template:!!(cur&&cur.template), owner:(cur&&cur.owner)||"couple", locked, gone, phase, waitRo, ro:locked||gone||waitRo||role==="viewer"||partial};
   document.body.classList.toggle("ro", ACCESS.ro);
   PERM_KEYS.forEach(k=>document.body.classList.toggle("lock-"+k, !can(k)));
   const fl=$("stageFloor"); if(fl) fl.disabled=!can("floor");
@@ -7724,6 +7754,10 @@ function renderFindBody(){
       +(after?"":`<button class="ibtn" id="findRotBtn">${escapeHtml(tr("findRotate"))}</button>`)+`</div>`
       +(f.at?hint(tr("findSince",{t:fmtTime(f.at)}),"6px 0 0"):"")
       +(after?"":hint(tr("findRotHint"),"8px 0 0"));
+    // one message for everybody, to post once (a group chat, Viber, the invitation page); not after the event
+    if(!after) h+=`<div class="mhint" style="padding:14px 0 4px;font-weight:600">${escapeHtml(tr("findMsgL"))}</div>`
+      +`<textarea id="findMsgIn" readonly rows="3" style="font-family:inherit;font-size:13px;line-height:1.45">${escapeHtml(tr("findMsg",{url:findUrl(f.key)}))}</textarea>`
+      +`<div class="mrow"><button class="ibtn" id="findMsgBtn">${escapeHtml(tr("findMsgCopy"))}</button></div>`;
   }
   if(w) h+=hint(tr("findWindow",{a:fmtDate(w.from), b:fmtDate(w.to)}),"12px 0 0");
   h+=hint(tr("findSees"),"8px 0 0");
@@ -7731,6 +7765,7 @@ function renderFindBody(){
   body.innerHTML=h;
   const sw=$("findSw"); if(sw) sw.onchange=()=>findPut(sw.checked,false);
   const cp=$("findCopyBtn"); if(cp) cp.onclick=()=>copyText($("findLinkIn"));
+  const cm=$("findMsgBtn"); if(cm) cm.onclick=()=>copyText($("findMsgIn"));
   const rt=$("findRotBtn"); if(rt) rt.onclick=()=>{ if(confirm(tr("findRotConfirm"))) findPut(true,true); };
 }
 // PUT /plans/:id/find — {on} or {on:true, rotate:true}. `updated` never moves: this is not a change to the plan, so
@@ -7891,6 +7926,12 @@ function openPrint(){
   let mode=pdfChoice||printListMode(state.printMode);
   if(mode==="keepsake"&&!keep) mode="pdf";
   if(mode==="poster"&&!poster){ pdfChoice=""; mode=printListMode(state.printMode); }   // the finder was switched off since the last print
+  // A view link has no invitations, «Συνεργάτες» or «Πρόγραμμα» (its copy of the plan is names and seats): no such sheets.
+  const seatsOnly=ACCESS.role==="viewer", NEEDS_MORE=["alphainv","parties","vendors","timeline"];
+  NEEDS_MORE.forEach(v=>{ m.querySelector('input[name="pmode"][value="'+v+'"]').closest("label").hidden=seatsOnly; });
+  if(seatsOnly&&NEEDS_MORE.includes(mode)) mode="alpha";
+  const aLab=m.querySelector('input[name="pmode"][value="alpha"]').nextElementSibling, aKey=seatsOnly?"pmAllBare":"pmAll";
+  aLab.setAttribute("data-t",aKey); aLab.textContent=tr(aKey);
   $("pmKeepRow").hidden=!keep;   // the keepsake belongs to a wedding that is over
   $("pmPosterRow").hidden=!poster;   // the entrance poster is nothing but the QR: without the finder there is no poster
   $("pmQrHint").hidden=!poster;      // … and which sheets carry the small QR, since the two server-rendered PDFs do not
@@ -8017,7 +8058,8 @@ function buildAndPrint(mode){
   //   "alphainv"  ΠΡΟΣΚΛΗΤΗΡΙΟ · ΑΤΟΜΑ · ΤΡΑΠΕΖΙ — the same page without the ΟΝΟΜΑ column: each block on ONE row.
   // Nobody without a seat is printed (a door list is for people who have one); a single footnote counts those left out.
   if(mode==="alpha"||mode==="alphainv"){
-    const one=mode==="alphainv", cols=one?3:4;
+    const bare=ACCESS.role==="viewer";   // a view link's list is names and tables: no invitation, no head count
+    const one=mode==="alphainv", cols=bare?2:one?3:4;
     const st=id=>{ const s=STATUS_TXT(gStatus(id)); return s?` <span class="ast">(${escapeHtml(s)})</span>`:""; };
     const {groups, nameOf, seatedIds, tableAt}=alphaGroups(seatedSet);
     const cell=id=>`${escapeHtml(nameOf(id))}${st(id)}`;
@@ -8065,8 +8107,11 @@ function buildAndPrint(mode){
     // singular at exactly 1 («1 άτομο · 1 τραπέζι»), like printHidden1.
     const nPpl=seatedIds.length;
     const sumLine=[nPpl===1?tr("printInvS1"):tr("printInvS",{n:nPpl}), usedTables===1?tr("printInvT1"):tr("printInvT",{n:usedTables})].join(" · ");
-    const thead=`<th class="ci">${escapeHtml(tr("printColInv"))}</th>`+(one?"":`<th class="cn">${escapeHtml(tr("printColName"))}</th>`)
-      +`<th class="cp">${escapeHtml(tr("printColPeople"))}</th><th class="ct">${escapeHtml(tr("printColTable"))}</th>`;
+    const thead=bare
+      ?`<th class="cn">${escapeHtml(tr("printColName"))}</th><th class="ct">${escapeHtml(tr("printColTable"))}</th>`
+      :`<th class="ci">${escapeHtml(tr("printColInv"))}</th>`+(one?"":`<th class="cn">${escapeHtml(tr("printColName"))}</th>`)
+        +`<th class="cp">${escapeHtml(tr("printColPeople"))}</th><th class="ct">${escapeHtml(tr("printColTable"))}</th>`;
+    const bareHtml=(b,last)=>`<tbody class="pg${b.gi%2?" alt":""}"><tr><td class="cs">${cell(b.ids[0])}</td><td class="ct">${tLabel(b.ids[0])}</td></tr>${last?footRow:""}</tbody>`;
     // One block per invitation. A merged cell that crosses a page break prints its text on the first sheet only — the
     // rows on the next sheet would stand there with no invitation and NO TABLE — so every block must fit on one sheet.
     // How tall a block prints depends on how many lines its names and table labels wrap to, which a row count cannot
@@ -8079,11 +8124,11 @@ function buildAndPrint(mode){
     let blocks=groups.map((g,gi)=>({g, gi, ids:g.ids}));
     const render=()=>{ area.innerHTML=head
       +subRow(sumLine)
-      +`<table class="palpha${one?" pone":""}"><thead><tr>${thead}</tr></thead>`
-      +(blocks.length?blocks.map((b,i)=>(one?lineHtml:blockHtml)(b,i===blocks.length-1)).join(""):`<tbody class="pg"><tr><td class="empty" colspan="${cols}">—</td></tr>${footRow}</tbody>`)
+      +`<table class="palpha${bare?" pbare":one?" pone":""}"><thead><tr>${thead}</tr></thead>`
+      +(blocks.length?blocks.map((b,i)=>(bare?bareHtml:one?lineHtml:blockHtml)(b,i===blocks.length-1)).join(""):`<tbody class="pg"><tr><td class="empty" colspan="${cols}">—</td></tr>${footRow}</tbody>`)
       +`</table>`; };
     render();
-    if(one){ window.print(); return; }
+    if(one||bare){ window.print(); return; }   // a row never splits, so there is nothing to measure and cut
     const PAGE_PX=225*96/25.4;
     area.classList.add("pmeasure");
     try{

@@ -2579,7 +2579,8 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
     ok(/list\.sort\(\(a,b\)=>\(a\.time\|\|"99:99"\)\.localeCompare\(b\.time\|\|"99:99"\)/.test(pv) && /filter\(vendFilled\)/.test(pv), 'vendors: by arrival time, the ones without a time last, empty rows never printed');
     ok(/if\(s\.vendors!=null\) s\.vendors=/.test(san) && /\^\(\[01\]\\d\|2\[0-3\]\):\[0-5\]\\d\$/.test(san), 'vendors: a loaded plan is cleaned only when it has the list, and a time is HH:MM or nothing');
     ok(!/vendors/.test(/const PERM_KEYS=\[[^\]]*\]/.exec(src)[0]), 'vendors: not one of the parts a venue can lock');
-    ok(/primary\.push\(\["vendors",tr\("mVendors"\)\+"…"\]\);/.test(src) && !/if\(!ro\) primary\.push\(\["vendors"/.test(src), 'vendors: in the ⋯ menu for everyone, a viewer included (to read and print)');
+    const menu = /const ro=ACCESS\.ro, viewer=ACCESS\.role==="viewer";[\s\S]{0,900}?if\(!viewer\) primary\.push\(\["inv",tr\("mInv"\)\],\["vendors",tr\("mVendors"\)\+"…"\],\["timeline",tr\("mTimeline"\)\+"…"\]\);/.test(src);
+    ok(menu && !/if\(!ro\) primary\.push\(\["vendors"/.test(src), 'vendors: in the ⋯ menu for whoever holds the plan, read only too; never for a view link, whose copy has none');
     const da = src.indexOf('const T_ALL='), db = src.indexOf('const T=T_ALL[LANG]');
     const T_ALL = new Function('return (' + src.slice(da + 'const T_ALL='.length, db).trim().replace(/;$/, '') + ')')();
     const keys = ['mVendors', 'c_mVendors', 'vHint', 'vHintRo', 'vRole', 'vName', 'vPhone', 'vTime', 'vWhere', 'vWherePh', 'c_vWherePh', 'vAdd', 'vPrint', 'vDel', 'vDelAsk', 'vNone', 'vNoneRo', 'vNonePrint', 'vMax', 'vTotal', 'pmVendors', 'c_pmVendors'];
@@ -2594,7 +2595,7 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
     ok(pt && !/qrSvg/.test(pt) && /printBrandOn\(\)\?/.test(pt) && /remove\("haspqr","pposter","pmeasure","pcards"\)/.test(pt) && /tlnSorted\(\(state\.timeline\|\|\[\]\)\.filter\(tlnFilled\)\)/.test(pt), 'timeline: no QR, the credit follows the print switch, no other layout leaks in, empty lines never printed');
     ok(/if\(s\.timeline!=null\) s\.timeline=/.test(san) && /\["features","groups","parties","vendors","timeline"\]/.test(san), 'timeline: a loaded plan is cleaned only when it has one, and its ids count for nextId');
     ok(!/timeline/.test(/const PERM_KEYS=\[[^\]]*\]/.exec(src)[0]), 'timeline: not one of the parts a venue can lock');
-    ok(/primary\.push\(\["timeline",tr\("mTimeline"\)\+"…"\]\);/.test(src) && !/if\(!ro\) primary\.push\(\["timeline"/.test(src), 'timeline: in the ⋯ menu for everyone, a viewer included (to read and print)');
+    ok(menu && !/if\(!ro\) primary\.push\(\["timeline"/.test(src), 'timeline: in the ⋯ menu for whoever holds the plan, read only too; never for a view link');
     // The order of the night, run on the real functions: evening first, after midnight next, no time last, ties as added.
     {
       const grab = re => re.exec(src)[0];
@@ -6129,6 +6130,149 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
     if (mail0) env.MAIL = mail0; else delete env.MAIL;
     m.clear(); for (const [k, v] of saved) m.set(k, v);
   }
+}
+
+// ---------- 32. a view link carries the room, the names and the seats; the finder stays silent for «ακυρώθηκε» ----------
+{
+  const saved = new Map(m), pdf0 = env.PDF, day = athensDay;
+  const rendered = [];
+  env.PDF = { render: async (plan, meta) => { rendered.push({ plan, meta }); return new TextEncoder().encode('%PDF-1.4 fake'); } };
+  try {
+    // made-up guests; every word that must never reach a view link is one a search can find
+    const guests = {
+      g_eleni: { name: 'Ελένη Δοκιμάκη', groupId: 'grp1', partyId: 'p1', status: 'confirmed', note: 'ΣΗΜΕΙΩΣΗ-ΜΟΝΟ-ΓΙΑ-ΖΕΥΓΑΡΙ', srcId: 'amelie:ΠΗΓΗ:1', srcName: 'Ε.Δ.ΑΠΟ-AMELIE', statusHand: true },
+      g_maybe: { name: 'Γιώργος Ίσως', groupId: 'grp1', status: 'probable' },
+      g_cut: { name: 'Νίκος Ακυρωμένος', groupId: 'grp1', status: 'cut', note: 'ΔΕΥΤΕΡΗ-ΣΗΜΕΙΩΣΗ' },
+      g_cutfree: { name: 'Νίκος Χωρίςθέση', status: 'cut' },
+      g_nikos: { name: 'Νίκος Βέβαιος', partyId: 'p1' },
+      g_free: { name: 'Άννα Όρθια' },
+    };
+    const plan = () => {
+      const p = layout({ guests: JSON.parse(JSON.stringify(guests)), parties: [{ id: 'p1', name: 'ΠΡΟΣΚΛΗΤΗΡΙΟ-ΔΟΚΙΜΑΚΗ' }],
+        vendors: [{ id: 'v1', role: 'DJ', name: 'ΣΥΝΕΡΓΑΤΗΣ-ΔΟΚΙΜΗΣ', phone: '6900000000', time: '19:00', where: 'πίστα' }],
+        timeline: [{ id: 't1', time: '20:30', what: 'ΒΗΜΑ-ΠΡΟΓΡΑΜΜΑΤΟΣ', who: 'DJ', note: 'ΟΔΗΓΙΑ-ΒΗΜΑΤΟΣ' }],
+        activeGroupId: 'grp1', amelieVer: 'εκδοχή-amelie', seatFontScale: 1.2, nameMode: 'short', somethingNew: 'ΜΕΛΛΟΝΤΙΚΟ-ΠΕΔΙΟ' });
+      p.tables[0].seats[0] = 'g_eleni'; p.tables[0].seats[1] = 'g_cut'; p.tables[0].seats[2] = 'g_maybe';
+      p.tables[1].seats[0] = 'g_nikos'; p.tables[1].label = 'Τραπέζι Β'; p.tables[1].rot = 30;
+      p.features[0].by = 'couple';
+      return p;
+    };
+    const HIDDEN = ['ΣΗΜΕΙΩΣΗ-ΜΟΝΟ-ΓΙΑ-ΖΕΥΓΑΡΙ', 'ΔΕΥΤΕΡΗ-ΣΗΜΕΙΩΣΗ', 'ΠΡΟΣΚΛΗΤΗΡΙΟ-ΔΟΚΙΜΑΚΗ', 'ΣΥΝΕΡΓΑΤΗΣ-ΔΟΚΙΜΗΣ', '6900000000', 'ΒΗΜΑ-ΠΡΟΓΡΑΜΜΑΤΟΣ', 'ΟΔΗΓΙΑ-ΒΗΜΑΤΟΣ', 'ΜΕΛΛΟΝΤΙΚΟ-ΠΕΔΙΟ',
+      'ΠΗΓΗ', 'AMELIE', 'εκδοχή-amelie', 'probable', 'Ακυρωμένος', 'Χωρίςθέση', 'g_cut', '"note"', '"status"', '"statusHand"', '"srcId"', '"srcName"', '"partyId"', '"parties"', '"vendors"', '"timeline"', '"activeGroupId"', '"amelieVer"', '"by"'];
+    const spills = o => { const t = JSON.stringify(o); return HIDDEN.filter(w => t.includes(w)); };
+    const C = (await call('POST', '/plans', { name: 'Δοκιμή προβολής', plan: plan() }, OWN)).d;
+    const HW = { 'X-Edit-Key': C.editKey }, HR = { 'X-View-Key': C.readKey };
+
+    // ---- what the view link reads ----
+    r = await call('GET', '/plans/' + C.id, undefined, HR);
+    ok(r.status === 200 && r.d.role === 'viewer' && spills(r.d).length === 0, 'view link: no note, «πιθανή», invitation, partner, programme, source or cancelled guest in the answer', spills(r.d));
+    ok(r.d.plan._seatsOnly === true && JSON.stringify(Object.keys(r.d.plan.guests).sort()) === '["g_eleni","g_free","g_maybe","g_nikos"]'
+      && Object.values(r.d.plan.guests).every(g => Object.keys(g).every(k => k === 'name' || k === 'groupId')), 'view link: the guests are everyone but the cancelled, each a name and a group colour only', r.d.plan.guests);
+    ok(JSON.stringify(r.d.plan.tables.map(t => [t.id, t.label, t.shape, t.x, t.y, t.capacity])) === JSON.stringify(plan().tables.map(t => [t.id, t.label, t.shape, t.x, t.y, t.capacity]))
+      && r.d.plan.tables[1].rot === 30 && r.d.plan.tables[0].seats.length === 8 && r.d.plan.tables[0].seats[0] === 'g_eleni' && r.d.plan.tables[0].seats[1] === null && r.d.plan.tables[0].seats[2] === 'g_maybe' && r.d.plan.tables[1].seats[0] === 'g_nikos',
+      'view link: the room, the tables and every seat as they are; the cancelled guest’s chair is empty', r.d.plan.tables);
+    ok(r.d.plan.features[0].label === 'Πίστα' && r.d.plan.features[0].kind === 'zone' && r.d.plan.features[0].w === 200 && r.d.plan.groups[0].color === '#e26d8a' && r.d.plan.stage.w === 2000 && r.d.plan.stageMaterial === 'grass'
+      && r.d.plan.layoutVersion === 5 && r.d.plan._uid === 50 && r.d.plan.seatFontScale === 1.2 && r.d.plan.nameMode === 'short', 'view link: the decor, the group colours, the floor and how names are shown come along', r.d.plan);
+    ok(raw('plan:' + C.id).plan.guests.g_cut.note === 'ΔΕΥΤΕΡΗ-ΣΗΜΕΙΩΣΗ' && !raw('plan:' + C.id).plan._seatsOnly, 'view link: reading it changes nothing stored');
+    const w = (await call('GET', '/plans/' + C.id, undefined, HW)).d;
+    ok(w.plan.guests.g_cut.status === 'cut' && w.plan.vendors.length === 1 && w.plan.timeline.length === 1 && w.plan.parties.length === 1 && !w.plan._seatsOnly, 'view link: the couple’s own link still gets everything', Object.keys(w.plan));
+
+    // ---- the old id-only reading of plans made before access keys ----
+    patchRaw('plan:' + C.id, o => { o.legacyOpenUntil = Date.now() + 86400000; });
+    r = await call('GET', '/plans/' + C.id);
+    ok(r.status === 200 && r.d.role === 'viewer' && r.d.legacy && spills(r.d).length === 0 && r.d.plan._seatsOnly, 'view link: the old keyless reading gets the same, no more', spills(r.d));
+    patchRaw('plan:' + C.id, o => { o.legacyOpenUntil = null; });
+
+    // ---- the PDF ----
+    let pr = await worker.fetch(new Request('http://t/plans/' + C.id + '/pdf', { headers: { ...NEW, ...HR } }), env);
+    ok(pr.status === 200 && rendered.length === 1 && spills(rendered[0].plan).length === 0 && !rendered[0].plan.guests.g_cut && rendered[0].plan.tables[0].seats[1] === null, 'view link: its PDF is drawn from the same copy — no «(ακυρώθηκε)», nothing more', spills(rendered.at(-1).plan));
+    pr = await worker.fetch(new Request('http://t/plans/' + C.id + '/pdf?mode=keepsake', { headers: { ...NEW, ...HR } }), env);
+    ok(pr.status === 200 && spills(rendered.at(-1).plan).length === 0, 'view link: the keepsake PDF too', spills(rendered.at(-1).plan));
+    pr = await worker.fetch(new Request('http://t/plans/' + C.id + '/pdf', { headers: { ...NEW, ...HW } }), env);
+    ok(pr.status === 200 && rendered.at(-1).plan.guests.g_cut.status === 'cut', 'view link: the couple’s own PDF still marks the cancelled');
+    ok((await call('GET', '/plans/' + C.id + '/history', undefined, HR)).status === 403, 'view link: no older versions');
+    ok((await call('GET', '/plans/' + C.id + '/arrivals', undefined, HR)).status !== 200, 'view link: no arrivals list');
+
+    // ---- a seats-only copy is never saved back over the real plan ----
+    const view = (await call('GET', '/plans/' + C.id, undefined, HR)).d;
+    const stored = raw('plan:' + C.id).updated;
+    r = await call('PUT', '/plans/' + C.id, { plan: view.plan, baseUpdated: stored }, HW);
+    ok(r.status === 409 && r.d.error === 'conflict' && r.d.plan && r.d.plan.guests.g_cut.note === 'ΔΕΥΤΕΡΗ-ΣΗΜΕΙΩΣΗ' && raw('plan:' + C.id).updated === stored && raw('plan:' + C.id).plan.vendors.length === 1,
+      'seats only: the couple saving such a copy is refused, gets the full plan back, and nothing stored changes', { status: r.status, keys: r.d && r.d.plan && Object.keys(r.d.plan) });
+    r = await call('PUT', '/plans/' + C.id, { plan: view.plan }, HW);
+    ok(r.status === 409 && raw('plan:' + C.id).plan.timeline.length === 1, 'seats only: … also without a base time', r.status);
+    r = await call('PUT', '/plans/' + C.id, { plan: w.plan, baseUpdated: raw('plan:' + C.id).updated }, HW);
+    ok(r.status === 200 && raw('plan:' + C.id).plan.guests.g_eleni.note === 'ΣΗΜΕΙΩΣΗ-ΜΟΝΟ-ΓΙΑ-ΖΕΥΓΑΡΙ', 'seats only: the full plan saves as before', r.status);
+    r = await call('POST', '/plans', { name: 'αντίγραφο', plan: view.plan, parentId: C.id }, HW);
+    ok(r.status === 200 && !('_seatsOnly' in raw('plan:' + r.d.id).plan), 'seats only: a NEW plan made from such a copy is an ordinary plan', r.d);
+
+    // ---- a plan not drawn yet ----
+    const E = (await call('POST', '/plans', { name: 'άδειο' }, OWN)).d;
+    r = await call('GET', '/plans/' + E.id, undefined, { 'X-View-Key': E.readKey });
+    ok(r.status === 200 && r.d.plan === null, 'view link: a plan not drawn yet stays empty', r.d.plan);
+
+    // ---- the venue’s event: the client’s view link, the same ----
+    const VV = (await call('POST', '/admin/venues', { name: 'Κτήμα προβολής', license: { type: 'seasonal' } }, OWN)).d;
+    const VW = (await call('POST', '/venues/' + VV.id + '/weddings', { label: 'Γάμος προβολής', date: day(5) }, { 'X-Venue-Key': VV.key })).d;
+    patchRaw('plan:' + VW.planId, o => { o.plan = plan(); });
+    r = await call('GET', '/plans/' + VW.planId, undefined, { 'X-View-Key': raw('plan:' + VW.planId).readKey });
+    ok(r.status === 200 && spills(r.d.plan).length === 0 && r.d.plan.guests.g_eleni.name === 'Ελένη Δοκιμάκη', 'view link: a venue’s event too', spills(r.d.plan));
+    ok((await call('GET', '/plans/' + VW.planId, undefined, { 'X-Venue-Key': VV.key })).d.plan.guests.g_cut.status === 'cut', 'view link: the venue itself still sees everything');
+
+    // ---- the finder: a guest marked «ακυρώθηκε» is not answered ----
+    patchRaw('plan:' + C.id, o => { o.weddingDate = day(3); o.lockedAt = null; o.plan = plan(); });
+    const K = (await call('PUT', '/plans/' + C.id + '/find', { on: true }, HW)).d.find.key;
+    const look = q => call('POST', '/find', { token: K, q });
+    r = await look('ακυρωμ');
+    ok(r.status === 200 && r.d.matches.length === 0, 'finder: a cancelled guest holding a seat gets no line', r.d.matches);
+    ok((await look('χωρισθεση')).d.matches.length === 0, 'finder: a cancelled guest without a seat neither');
+    r = await look('νικος');
+    ok(r.d.matches.length === 1 && r.d.matches[0].name === 'Νίκος Βέβαιος' && r.d.matches[0].table === 'Τραπέζι Β', 'finder: the others of the same first name are still answered', r.d.matches);
+    ok((await look('ισως')).d.matches.length === 1, 'finder: a «πιθανή» guest is answered like anyone else');
+    r = await call('POST', '/admin/find-test', { token: K, q: 'ακυρωμ' }, OWN);
+    ok(r.status === 200 && JSON.stringify(r.d).includes('no_match'), 'finder: the owner’s tester sees what a guest sees', r.d);
+    patchRaw('plan:' + C.id, o => { for (let i = 0; i < 6; i++) o.plan.guests['g_x' + i] = { name: 'Πλήθος Ένας ' + i, status: 'cut' };
+      for (let i = 0; i < 5; i++) o.plan.guests['g_y' + i] = { name: 'Πλήθος Δύο ' + i }; });
+    r = await look('πληθος');
+    ok(r.d.matches && r.d.matches.length === 5 && !r.d.tooMany, 'finder: the cancelled do not count towards «too many»', r.d);
+  } finally {
+    env.PDF = pdf0; if (!pdf0) delete env.PDF;
+    m.clear(); for (const [k, v] of saved) m.set(k, v);
+  }
+}
+
+// ---------- 33. the two ways for guests, as the planner and the guest page word and wire them (source text: the suite never runs them) ----------
+{
+  const fs = await import('node:fs');
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const src = read('planner.src.html'), tz = read('trapezi.html');
+  const a = src.indexOf('const T_ALL='), b = src.indexOf('const T=T_ALL[LANG]');
+  const T_ALL = new Function('return (' + src.slice(a + 'const T_ALL='.length, b).trim().replace(/;$/, '') + ')')();
+  const LANGS = ['el', 'en', 'de'], KINDS = ['', 'b_', 'p_', 'c_'];
+  ok(LANGS.every(l => KINDS.every(p => (T_ALL[l][p + 'findMsg'] || '').includes('{url}'))) && LANGS.every(l => T_ALL[l].findMsgL && T_ALL[l].findMsgCopy),
+    'finder message: a ready message with the link, for every kind, in el, en and de');
+  ok(LANGS.every(l => new Set(KINDS.map(p => T_ALL[l][p + 'findMsg'])).size === 4), 'finder message: each kind has its own words');
+  ok(/id="findMsgIn" readonly[^>]*>\$\{escapeHtml\(tr\("findMsg",\{url:findUrl\(f\.key\)\}\)\)\}/.test(src) && src.includes('copyText($("findMsgIn"))') && /if\(!after\) h\+=`<div class="mhint"/.test(src),
+    'finder message: the panel shows it next to the link and copies it, not after the event');
+  const link = { el: /σύνδεσμο/, en: /link/i, de: /Link/ };
+  const WHERE = ['findWhat', 'findNoDate', 'b_findNoDate', 'p_findNoDate', 'c_findNoDate', 'findRotHint', 'findRotConfirm', 'findAfter', 'b_findAfter', 'p_findAfter', 'c_findAfter', 'findLockedMsg', 'b_findLockedMsg', 'p_findLockedMsg', 'c_findLockedMsg'];
+  ok(LANGS.every(l => WHERE.every(k => link[l].test(T_ALL[l][k]))) && !LANGS.some(l => /QR/.test(T_ALL[l].mFind)), 'finder panel: it speaks of the link as well as the QR',
+    LANGS.map(l => WHERE.filter(k => !link[l].test(T_ALL[l][k]))));
+  ok(T_ALL.el.findSees.includes('«ακυρώθηκε»') && T_ALL.en.findSees.includes('cancelled') && T_ALL.de.findSees.includes('abgesagt'), 'finder panel: it says a cancelled guest is not found');
+  ok((tz.match(/noTokSub: "[^"]*(σύνδεσμο|link|Link)[^"]*"/g) || []).length === 3 && (tz.match(/goneSub: "[^"]*(σύνδεσμο|link|Link)[^"]*"/g) || []).length === 3,
+    'guest page: with no token, or a link that no longer works, it speaks of the link in el, en and de');
+  // ---- a view link's copy of a plan is names and seats; the planner must neither save it back nor offer what it lacks ----
+  ok(/const partial=role!=="local" && seatsCopy\(\);/.test(src) && /ro:locked\|\|gone\|\|waitRo\|\|role==="viewer"\|\|partial\}/.test(src),
+    'view copy: whoever still holds it edits nothing until the whole plan is here');
+  ok(/\(force \|\| otherCopy\(d\) \|\| !cur\.cloudUpdated/.test(src) && /d\.updated>cur\.cloudUpdated\|\|otherCopy\(d\)\)/.test(src), 'view copy: the server’s plan replaces it whatever the times say (and the other way round)');
+  ok(/_seatsOnly:undefined\}/.test(src) && /delete copy\._seatsOnly/.test(src) && /delete s\._seatsOnly/.test(src) && /delete src\._seatsOnly/.test(src), 'view copy: a saved file, a duplicate or an import is an ordinary plan');
+  ok(/const seatsOnly=ACCESS\.role==="viewer", NEEDS_MORE=\["alphainv","parties","vendors","timeline"\];/.test(src), 'view copy: no sheet for what it does not hold');
+  ok((src.match(/const bare=ACCESS\.role==="viewer";/g) || []).length >= 2 && /const keep=ACCESS\.role==="viewer"\?\[0,4\]:\[0,1,2,3,4\];/.test(src), 'view copy: its CSV, Excel and A–Z lists carry names and tables only');
+  // ---- ☁ «For your guests»: the two ways in one place ----
+  ok(LANGS.every(l => ['cGuestsHead', 'cWayAll', 'cWayAllSee', 'cWayOwn', 'cWayOwnSee', 'cWayOff'].every(k => T_ALL[l][k]) && !T_ALL[l].cViewLink && !T_ALL[l].cCopyView),
+    '☁ guests: the block has its words in el, en and de, and the old view-link row is gone');
+  ok(/if\(!cur\.support && viewLink\) ways\.push\(/.test(src) && /if\(!cur\.support && findMenuOk\(\)\) ways\.push\(/.test(src) && /id="cloudFind"/.test(src) && /cf\.onclick=\(\)=>\{ \$\("cloudModal"\)\.classList\.remove\("open"\); openFind\(\); \}/.test(src),
+    '☁ guests: two ways side by side, the own-table one only for who may use the finder, and it opens the finder’s own panel');
 }
 
 console.log(`\nall ${n} checks passed`);
