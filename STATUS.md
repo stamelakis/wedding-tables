@@ -3,22 +3,21 @@
 Updated: 2026-12-27
 
 **Status:** Live runs `4c19b87` (deployed 2026-12-17, pre-deploy backup
-`/opt/backups/takeaseat-20261217-200632.db.gz.age`), healthy. **A full review was done on 2026-12-26** (nothing
-fixed, no product file changed): the report is on this PC only, `REVIEW-2026-12-26.local.md`, and its fix batches
-are items 1–4 under Next. New on live since November, each in History: the unseated-guests reminder mail, admin.html
-installing on a phone, «we draw your hall from a photo», the day-after questions, the English page for weddings in
-Greece, «Άμεση έναρξη» for any date, «Είσοδος (αφίξεις)» (door check-in for company events). Also live since
-2026-11-09: «Πρόγραμμα» (the event's timeline, ⋯ menu; not yet seen on a real online plan or on paper), «Συνεργάτες»
-(`743fa73`) and place and table cards in «Εκτύπωση» (fold not yet seen on a real printer). **Phase 3 of
-`COMPANIES-PLAN.md` is live:** a company's console, saved rooms, old designs, the 1–5 year choice. Phase 4 (γραφείο)
-and operations phases 1–6 are live.
+`/opt/backups/takeaseat-20261217-200632.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is built and
+committed on this PC only** (2026-12-27; references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11 of the report, which
+stays on this PC): **not pushed, not deployed; the deploy waits on Andreas.** Reference 1.02 waits on D1; the
+other batches are items 2–4 under Next. New on live since November, each in History: the unseated-guests reminder
+mail, admin.html on a phone, «we draw your hall from a photo», the day-after questions, the English page for
+weddings in Greece, «Άμεση έναρξη» for any date, «Είσοδος (αφίξεις)». Live since 2026-11-09: «Πρόγραμμα» (not seen
+on a real online plan or on paper), «Συνεργάτες», and place and table cards in «Εκτύπωση» (fold not seen on a real
+printer). Phases 3 and 4 of `COMPANIES-PLAN.md` and operations phases 1–6 are live.
 
 **The free online plan is live** (2026-11-08; HANDOFF §1l). Anyone signs up alone at `epikoinonia.html?q=free` and
 gets the link by mail; 8 guest tables until «Ξεκλείδωμα (25 €)…» on the admin card; idle cleanup after 30 days / 6
 months. Price: 25 € with ΦΠΑ for everyone, companies included. Checked on live, including one real sign-up with
 Andreas's own email (since forgotten; details in History). Not seen live: the 9th table stopped, and an unlock.
 
-**Not checked live:** the signed-in screens (a company's console and planner were seen on the local copy only; we do not type live keys into pages); the one real venue's console (needs its own key). Also not seen live: a company plan used for real, its PDF, an iPhone tapping the demo's kind picker, a form sent as a company, a new due on «Πληρωμές», a morning mail.
+**Not checked live:** the signed-in screens (a company's console and planner were seen on the local copy only; we do not type live keys into pages); the one real venue's console (needs its own key; if the venue says anything about its new screen, pass it on). Also not seen live: a company plan used for real, its PDF, an iPhone tapping the demo's kind picker, a form sent as a company, a new due on «Πληρωμές», a morning mail.
 
 ## In progress / unfinished
 
@@ -31,8 +30,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 Items 1–4 come from the review; their references are in the report's «A suggested order of work» (lines 1–10).
 Read the note under that list before the first commit.
 
-1. [you: approve] **Review batch 1: the urgent items** (line 1). Done when: each reference has a test or a check on
-   screen that fails before and passes after, and the closing check the report names for the batch passes.
+1. [you: say «deploy»] **Deploy review batch 1** (the local commits after `9f60e01`). On his yes: push and deploy in
+   one step. Done when: the health check passes, the start log shows `migration` with `cleaned`, and the public
+   pages answer. Then reference 1.02, once D1 has its letter.
 2. [you: approve] **Review batch 2: the planner never loses a change silently** (line 2). Done when: each case is
    reproduced first, then seen fixed in the preview.
 3. [you: approve] **Review batch 3: admin, money first** (line 3). Done when: a test for each money path, and
@@ -48,6 +48,15 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
+- **Deploy review batch 1: yes or no?** It is built, tested and committed on this PC; nothing is pushed. On your
+  «ναι» a session pushes and deploys in one step (the deploy backs up first, runs the suite, checks health and rolls
+  back by itself on failure).
+- **Decision D1 holds back reference 1.02** of that batch: answer with its letter and a session does it.
+- **Read one new Greek sentence** (the planner says it when a customer has the most extra plans online): «Έχετε ήδη
+  {n} επιπλέον σχέδια online. Για να ανεβάσετε άλλο, αφαιρέστε πρώτα ένα από το cloud.» The numbers are 20, and 5 on a
+  free plan: say if they suit you.
+- **Reference 1.06, one more choice:** it is done the way the report's check says. The report's other way (no name
+  in a mail that goes out before its address is confirmed) is still open: say if you want it too.
 - **Read the review of 2026-12-26 and answer it.** Open `REVIEW-2026-12-26.local.md` in this folder (the full list,
   with filters, is `REVIEW-2026-12-26-all.local.html`). Reply with a letter for each decision D1–D14, or «all as
   recommended»; say which batches under Next to start; tick the Greek suggestions of section 3 you accept. Both
@@ -98,8 +107,6 @@ Read the note under that list before the first commit.
   reply asks for it, because a bank abroad needs it; put them in chat; they are not secret, they go on every payment
   message). Until then the live payment reply shows «[ΣΥΜΠΛΗΡΩΣΕ…]» and warns on
   copy. Then fill `REPLY_PAY` in admin.html and deploy.
-- **Phase 3, nothing to do:** the one real venue's console was not seen after the deploy (it needs the venue's own
-  key; the same code was checked on the local copy). If the venue says anything about the new screen, pass it on.
 - **Next time a customer is waiting on a link,** paste «Αντιγραφή μηνύματος» to yourself first: the βάπτιση/γιορτή
   endings and the English and German texts (`CLAIM_MSG` in admin.html) have not been read by a native speaker.
 - **The design question about the owner key and a venue's key** (the admin box shows a venue's key until the venue
@@ -112,9 +119,8 @@ Read the note under that list before the first commit.
 
 ## Known problems
 
-- **Shared-box disk.** On 2026-10-06 Docker build cache (edu-admin's builds, 40 GB of 53 GB) filled the
-  disk to 85 %. Cleared — 28 % on 2026-10-17. Recurs unless edu-admin's Dockerfile stops rebuilding
-  node_modules every time. TakeaSeat's own share was 0.1 GB.
+- **Shared-box disk:** edu-admin's Docker build cache filled it to 85 % on 2026-10-06 (cleared). It recurs unless
+  edu-admin's Dockerfile stops rebuilding node_modules every time; TakeaSeat's own share was 0.1 GB.
 - **Hermes's registration file can go stale** (twice now: 2026-09-22 and 2026-10-19 to 2026-10-23): it names a dead
   port while the shim serves on another, so Hermes says TakeaSeat is "not answering". Fix: restart through
   `TakeaSeatHermes.lnk` and check the file (HANDOFF). The cause is in Hermes's `hermes_control.py`, another project.
@@ -125,6 +131,11 @@ Read the note under that list before the first commit.
 
 ## History
 
+- 2026-12-27: **Review batch 1 built, not deployed.** References 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 left out
+  (waits on D1). 56 new checks (2124 in all, section 31 of the suite); run on the previous commit, 39 of them fail,
+  all in that section. Each planner case was reproduced on the local copy first and seen fixed there, and the host's
+  new limits were measured against the old code. Security review of the change: nothing open. Planner outputs up to
+  date. The new rules are in `CLAUDE.md` and HANDOFF §10; schema step 3 runs once at the next start.
 - 2026-12-26: **Full review of the platform** on Andreas's eight points (security, bugs, wording, screens at four sizes,
   practicality, speed, unfinished, anything else). 55 helper reviewers in three rounds on two local copies; the live
   site was only read. 520 findings stand, each rated and double-checked where it mattered; 17 were dismissed. Nothing
