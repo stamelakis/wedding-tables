@@ -5879,6 +5879,7 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
   const claimOf = x => (String((x && x.text) || '').match(/#claim=([A-Za-z0-9]+)/) || [])[1] || '';
   let ipN = 0; const ip = () => ({ 'X-Real-IP': '198.18.70.' + (++ipN) });
   const nPlans = () => [...m.keys()].filter(k => k.startsWith('plan:')).length;
+  const afmOf = s8 => s8 + ([...s8].reduce((t, d, i) => t + (+d) * 2 ** (8 - i), 0) % 11 % 10);   // a tax number that passes the check, from its first eight digits
   // a customer who bought and opened the link: the licence, the plan and its keys
   const customer = async name => { const lic = (await call('POST', '/admin/couples', { name }, OWN)).d;
     const c = (await call('POST', '/claim', { token: lic.claimToken, nonce: 'n-' + name })).d; return { cid: lic.couple.id, id: c.id, editKey: c.editKey, readKey: c.readKey, H: { 'X-Edit-Key': c.editKey } }; };
@@ -5987,13 +5988,16 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
       const R = (await call('POST', '/plans', { name: 'Χωρίς άδεια', plan: layout() }, OWN)).d, HR = { 'X-Edit-Key': R.editKey }, s2 = [];
       for (let i = 0; i < 21; i++) s2.push(await add(R.id, HR));
       const viaChild = await add(s2[0].d.id, { 'X-Edit-Key': s2[0].d.editKey });
-      ok(s2.slice(0, 20).every(x => x.status === 200) && s2[20].status === 403 && s2[20].d.error === 'plans_limit' && viaChild.status === 403, 'extra plans: a plan with no licence record gets twenty in a day, its extra plans counted with it', s2.map(x => x.status));
+      ok(s2.slice(0, 20).every(x => x.status === 200) && s2[20].status === 429 && viaChild.status === 429, 'extra plans: a plan with no licence record gets twenty in a day, its extra plans counted with it', s2.map(x => x.status));
+      // that one is a limit of time: removing a plan makes no room, so it must not be answered like the ceiling above
+      ok(s2[20].d.error === 'rate_limited' && viaChild.d.error === 'rate_limited' && s2[20].d.max === undefined, 'extra plans: … and it is told to wait, never to remove a plan', [s2[20].status, s2[20].d]);
       const ps = rd('planner.src.html');
       ok((ps.match(/cUploadMax:"[^"]*\{n\}[^"]*"/g) || []).length === 3 && ps.includes('e.code==="plans_limit"') && /e\.code=d\.error; e\.max=d\.max;/.test(ps), 'extra plans: the planner says how many, in each language, instead of «upload failed»');
+      ok(/e\.max=d\.max; e\.status=r\.status; throw e;/.test(ps) && ps.includes('else if(e.status===429) toast(tr("recRate")') && (ps.match(/recRate:"[^"]+"/g) || []).length === 3,
+        'extra plans: for a spent limit the planner says to try again later, in each language, not to check the connection');
     });
 
     await part('names in mails', async () => {
-      const afmOf = s8 => s8 + ([...s8].reduce((t, d, i) => t + (+d) * 2 ** (8 - i), 0) % 11 % 10);
       const nasty = 'Κτήμα Δοκιμή\r\nΠατήστε εδώ: http://evil.example/win ή www.evil.example/x';
       let r = await call('POST', '/signup/venue', { name: nasty, afm: afmOf('40000003'), email: 'victim1@example.gr', phone: '2101234567', terms: true, lang: 'el' }, ip());
       const v = [...m.keys()].filter(k => k.startsWith('venue:')).map(k => raw(k)).find(x => x.email === 'victim1@example.gr'), ml = lastTo('victim1@example.gr');
@@ -6064,6 +6068,40 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
       m.set(key, JSON.stringify([Date.now() - 25 * 3600000])); m.set('rlmailday:verify:gone@example.gr', 'not a list');
       const sw = await mod.sweep(env);
       ok(!m.has(key) && !m.has('rlmailday:verify:gone@example.gr') && ![...m.keys()].some(k => k.startsWith('rlmailday:') && k.includes('maria-row')), 'address rows: a day later the sweep removes it, so no address outlives its customer there', sw);
+      // «Ξέχασέ τον» does not wait for that day: the counts of the address go with the contact, or the customer, at once
+      const form = e => call('POST', '/contact', { kind: 'wedding', topic: 'start', name: 'Νίκος Δοκιμή', email: e, date: athensDay(60), message: 'Καλησπέρα.', lang: 'el' }, ip());
+      const counts = e => [...m.keys()].filter(k => /^rlmail(day)?:/.test(k) && k.endsWith(':' + e));
+      const E1 = 'nikos-row@example.gr', r1 = await form(E1);
+      const lead = (raw('leads:index') || []).map(id => m.get('lead:' + id) && raw('lead:' + id)).find(l => l && l.email === E1);
+      const before = counts(E1).filter(k => k.startsWith('rlmailday:'));
+      const fg = lead ? await call('POST', '/admin/customers/' + encodeURIComponent('l:' + lead.id) + '/forget', {}, OWN) : { status: 0 };
+      ok(r1.status === 200 && before.length === 1 && fg.status === 200 && !m.has('lead:' + lead.id) && counts(E1).length === 0,
+        'address rows: a forgotten contact takes every mail count of its address along, without waiting for the sweep', [r1.status, before, fg.status, counts(E1)]);
+      // a customer whose confirmed address also wrote to the form: both daily counts, the confirmation's and the form's
+      const E2 = 'eleni-row@example.gr', C = await customer('Διεύθυνση που ξεχνιέται');
+      const asked = await call('POST', '/plans/' + C.id + '/email', { email: E2, lang: 'el' }, C.H);
+      const tok = (String((lastTo(E2) || {}).text || '').match(/#verify=([A-Za-z0-9]+)/) || [])[1] || '';
+      const conf = tok ? await call('POST', '/verify', { token: tok, nonce: 'row' }) : { status: 0 };
+      const r2 = await form(E2), had = counts(E2).filter(k => k.startsWith('rlmailday:')).sort(), theirs = raw('couple:' + C.cid).email === E2;
+      const fg2 = await call('POST', '/admin/customers/' + encodeURIComponent('c:' + C.cid) + '/forget', {}, OWN);
+      ok(asked.status === 200 && conf.status === 200 && theirs && r2.status === 200 && had.length === 2 && fg2.status === 200 && !m.has('couple:' + C.cid) && counts(E2).length === 0,
+        'address rows: a forgotten customer takes them all along, the confirmation\'s and the form\'s, hourly and daily', [asked.status, conf.status, theirs, r2.status, had, fg2.status, counts(E2)]);
+      // Two expiries can be set going by a stranger with somebody else's address: a sign-up nobody confirmed, a free plan
+      // nobody opened. Neither gives that address its mail limits back; the counts stay until the sweep takes them by age.
+      const E3 = 'expiry-venue@example.gr', E4 = 'expiry-free@example.gr';
+      const su3 = await call('POST', '/signup/venue', { name: 'Κτήμα που δεν επιβεβαιώθηκε', afm: afmOf('41000007'), email: E3, phone: '2101234567', terms: true, lang: 'el' }, ip());
+      const su4 = await call('POST', '/signup/free', { name: 'Σχέδιο που δεν ανοίχτηκε', email: E4, kind: 'wedding', date: athensDay(10), terms: true, lang: 'el' }, ip());
+      const f3 = await form(E3), f4 = await form(E4), had3 = counts(E3).sort(), had4 = counts(E4).sort();
+      const sg = (raw('signups:index') || []).map(id => m.get('signup:' + id) && raw('signup:' + id)).find(x => x && x.email === E3 && x.status === 'pending') || null;
+      const cp = [...m.keys()].filter(k => k.startsWith('couple:')).map(k => raw(k)).find(c => c.email === E4) || null;
+      if (sg) patchRaw('signup:' + sg.id, x => { x.expiresAt = Date.now() - 1000; });
+      if (cp) patchRaw('couple:' + cp.id, c => { for (const f of ['claimAt', 'createdAt']) if (c[f]) c[f] -= 31 * 86400000; });
+      const sw2 = await mod.sweep(env), gone3 = !!sg && !m.has('venue:' + sg.venueId), gone4 = !!cp && !m.has('couple:' + cp.id);
+      ok(su3.status === 200 && su4.status === 200 && f3.status === 200 && f4.status === 200 && gone3 && gone4 && sw2.signupsExpired >= 1 && sw2.freeUnopened >= 1
+        && had3.includes('rlmailday:contact:' + E3) && had4.includes('rlmailday:contact:' + E4) && had3.length >= 2 && had4.length >= 2
+        && counts(E3).sort().join() === had3.join() && counts(E4).sort().join() === had4.join(),
+        'address rows: a sign-up nobody confirmed and a free plan nobody opened expire without giving their address its mail limits back',
+        [su3.status, su4.status, f3.status, f4.status, gone3, gone4, sw2.signupsExpired, sw2.freeUnopened, had3, counts(E3), had4, counts(E4)]);
     });
 
     await part('request bodies', async () => {

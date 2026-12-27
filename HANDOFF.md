@@ -1004,8 +1004,10 @@ Moved word for word from `CLAUDE.md` on 2026-11-05; `CLAUDE.md` keeps one line p
   2026-12-27). Each may be as large as a plan gets, so without a ceiling one link could store without end. Only
   plans that still exist count, so removing one from the cloud makes room, and the licence's list drops the removed
   ids at the next upload. The answer is `403 plans_limit` with `max`, which the planner says in words (`cUploadMax`).
-  A plan with no licence record (made with the admin key) has no list to count: 20 a day through its links instead.
-  Rejected: counting every plan ever made (a deleted one would hold its place for ever).
+  A plan with no licence record (made with the admin key) has no list to count: 20 a day through its links instead,
+  answered `429 rate_limited` like any spent limit, because removing a plan makes no room there (the planner says
+  «try again in a while», `recRate`). Rejected: counting every plan ever made (a deleted one would hold its place
+  for ever).
 - **«Νέοι σύνδεσμοι» renews every plan the customer has, and the one claim link brings them all back**
   (2026-12-27). A leaked link may be to any of the customer's plans, so the reset gives new keys to the extra ones
   too, ends their support access and writes `admin/reset` in each audit. The customer is sent one link; `POST /claim`
@@ -1019,4 +1021,9 @@ Moved word for word from `CLAUDE.md` on 2026-11-05; `CLAUDE.md` keeps one line p
   except a venue's sign-up name, which is stored on one line. It removes `scheme://…` and `www.…` and nothing
   else, because a real business name may have a dot in it. «Επιβεβαίωση email» is also limited to five a day per
   customer and five a day per address (`VERIFY_PER_DAY`), counted in `rl:` and `rlmailday:` rows that the sweep
-  removes a day later and `forgetEmail` removes at once.
+  removes a day later. `forgetEmail` removes at once every mail count kept under a forgotten address, hourly and
+  daily (`MAIL_COUNTS`: recover, verify, signup, contact), and a forgotten contact's address goes the same way
+  (`eraseLead`). Only the owner's actions and the clocks of a real customer or contact forget. The two expiries a
+  stranger can set going with somebody else's address, a sign-up nobody confirmed (`dropSignupVenue`) and a free
+  plan nobody opened (`free_unopened`), never call it: their counts wait for the sweep, so an expiry never gives
+  an address its mail limits back. Do not add the call there «to tidy up».

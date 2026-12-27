@@ -6631,7 +6631,7 @@ async function cloudCreate(){
   const r=await fetch(SYNC_URL+"/plans",{method:"POST",headers:{"Content-Type":"application/json","X-Client":"2","X-Edit-Key":par.editKey},body:JSON.stringify({...planPayload(), parentId:par.cloudId})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.id){ if(d.life) par.life={...(par.life||{}), ...d.life}; if(d.error==="wedding_over") par.life={...(par.life||{}), over:true}; if(d.life||d.error==="wedding_over") saveProfilesIdx();
-    const e=new Error(d.error||"upload failed"); e.code=d.error; e.max=d.max; throw e; }
+    const e=new Error(d.error||"upload failed"); e.code=d.error; e.max=d.max; e.status=r.status; throw e; }
   const cur=currentProfile(); cur.cloudId=d.id; cur.editKey=d.editKey; cur.viewKey=d.readKey||""; cur.role="couple"; cur.owner="couple"; cur.perms=null;
   cur.cloudUpdated=d.updated; cur.readonly=false; saveProfilesIdx(); registerUnderCode(cur); applyAccess();
   await refreshAccess(); applyAccess();   // its life and perms (it follows the wedding's plan) before anyone edits it
@@ -6916,6 +6916,7 @@ function renderCloudBody(){
       catch(e){ b.disabled=false; b.textContent=tr("cUpload");
         if(e.code==="not_open"||e.code==="wedding_over"){ toast(uploadBlock(par)||tr("cUploadWait0"),7000); renderCloudBody(); }
         else if(e.code==="plans_limit") toast(tr("cUploadMax",{n:+e.max||0}),8000);   // the server keeps a ceiling on extra plans online; removing one makes room
+        else if(e.status===429) toast(tr("recRate"),6000);   // a spent limit: waiting helps, the connection is fine
         else toast(tr("cUploadFail")); } };
   } else {
     const editLink=shareLink(cur,false), viewLink=shareLink(cur,true), canEdit=canPush(cur);

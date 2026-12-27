@@ -852,7 +852,13 @@ async function renewSweep(env, now) {
   }
   return out;
 }
-async function forgetEmail(env, email) { if (email) { await env.PLANS.delete("rlmail:recover:" + email); await env.PLANS.delete("rlmail:verify:" + email); await env.PLANS.delete("rlmailday:verify:" + email); } }
+// Every mail count kept under an address goes with whoever it belonged to, at once: the sweep would leave the hourly
+// ones for an hour and the daily ones for a day. MAIL_COUNTS are the mailAllowed buckets that take a customer's address
+// (the owner's own buckets hold his). Nobody resets a count this way: the owner forgets, or a clock of somebody who
+// really was a customer or a contact. The two expiries a stranger can set going with somebody else's address, a sign-up
+// nobody confirmed and a free plan nobody opened, never come here: their counts wait for the sweep.
+const MAIL_COUNTS = ["recover", "verify", "signup", "contact"];
+async function forgetEmail(env, email) { if (email) for (const b of MAIL_COUNTS) { await env.PLANS.delete("rlmail:" + b + ":" + email); await env.PLANS.delete("rlmailday:" + b + ":" + email); } }
 // ---- venue self-signup ----
 // Three rows per signup: `signup:<id>` (what Andreas sees), `afm:<ΑΦΜ>` (the one claim per business — "pending" while
 // the setup link is unopened, "trial" once it has been used, and that is for ever) and the venue itself, created at
@@ -906,8 +912,7 @@ async function dropSignupVenue(env, s) {
   if (v && !(v.weddings || []).length && !roomsOf(v).length && !(v.trial && v.trial.verifiedAt)) {
     await env.PLANS.delete("venue:" + v.id);
     await removeIndex(env, "venues:index", v.id);
-    await indexEmail(env, v.email, "venue", v.id, false);
-    await forgetEmail(env, v.email);
+    await indexEmail(env, v.email, "venue", v.id, false);   // its mail counts stay for the sweep (see forgetEmail): nobody proved the address was theirs
   }
   if (s.afm) await kvUpdate(env, "afm:" + s.afm, c => (c && c.signupId === s.id && c.status === "pending") ? { __del: true } : null);
 }
@@ -2046,7 +2051,9 @@ function leadCustomer(l) {
   return { row, card: { lead: leadOut(l), events: [] } };
 }
 async function eraseLead(env, id, why) {
-  if (await env.PLANS.get("lead:" + id)) console.log("admin: erased a contact (" + why + ")");
+  const row = await env.PLANS.get("lead:" + id), l = safeParse(row);
+  if (row) console.log("admin: erased a contact (" + why + ")");
+  if (l) await forgetEmail(env, l.email);   // the contact form counted its mails under this address
   await env.PLANS.delete("lead:" + id);
   await env.PLANS.delete("act:l:" + id);
   await removeIndex(env, "leads:index", id);
@@ -2284,7 +2291,8 @@ async function eraseCouple(env, id, why) {   // «Ξέχασέ τον», the old
     console.log("admin: erased couple " + c.id + " (" + why + ")");
     for (const pid of [c.planId, ...(c.plans || [])]) { const pr = safeParse(await env.PLANS.get("plan:" + pid)); if (pr && pr.coupleId === c.id) await purgePlan(env, pid); }
     if (c.claimToken) await env.PLANS.delete("claim:" + c.claimToken);
-    await indexEmail(env, c.email, "couple", c.id, false); await forgetEmail(env, c.email);
+    await indexEmail(env, c.email, "couple", c.id, false);
+    if (why !== "free_unopened") await forgetEmail(env, c.email);   // a link nobody opened: the counts of that address wait for the sweep
     await keepBooks(env, "c:" + c.id, freeCapped(c) ? null : coupleBooks(c), why);   // a free plan bought nothing: the books keep nothing
   }
   await env.PLANS.delete("couple:" + id);
@@ -2763,7 +2771,7 @@ export default {
             const max = freeCapped(holder) ? EXTRA_PLANS_FREE : EXTRA_PLANS; let live = 0;
             for (const pid of new Set((holder && holder.plans) || [])) { if (await env.PLANS.get("plan:" + pid)) live++; else gone.push(pid); }
             if (live >= max) return json({ error: "plans_limit", max }, 403);
-          } else if (rootId && !(await rateTake(env, "extraplans", rootId, EXTRA_PLANS, DAY))) return json({ error: "plans_limit", max: EXTRA_PLANS }, 403);   // no licence record, so no list to count (only a plan made with the admin key): the same number, per day
+          } else if (rootId && !(await rateTake(env, "extraplans", rootId, EXTRA_PLANS, DAY))) return json({ error: "rate_limited" }, 429, { "Retry-After": "3600" });   // no licence record, so no list to count (only a plan made with the admin key): the same number, per day. A limit of time, so the answer of a spent limit: removing a plan would not make room
           const id = rnd(22), editKey = rnd(28), readKey = rnd(24);
           const rec = { name: String(body.name || "Untitled").slice(0, 120), plan: body.plan ?? null, editKey, readKey, owner: { type: "couple" }, coupleId, ...(rootId ? { rootId } : {}), kind: parentKind || normKind(body.kind), keyGen: 0, createdAt: Date.now(), updated: Date.now() };
           if (coupleId) {   // an extra plan of a couple who bought TakeaSeat: recorded on the licence (erased with it)
