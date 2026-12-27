@@ -62,7 +62,7 @@ const SUPPORT_MAX_H = 168, SUPPORT_DEFAULT_H = 72;
 const AUDIT_MAX = 50;
 const CLAIM_TTL = 30 * 86400000, CLAIM_RETRY = 15 * 60000;
 const LEGACY_GRACE = 14 * 86400000;
-const SCHEMA = 2;
+const SCHEMA = 3;
 
 // ---- couple permissions on venue-owned plans (true = the couple may change it; maxSeats 0 = no limit) ----
 const PERM_KEYS = ["floor", "decor", "layout", "tables", "seats", "labels"];
@@ -99,6 +99,9 @@ const baseUrl = env => String(env.PUBLIC_URL || "https://takeaseat.gr").replace(
 const plannerUrl = (env, lang) => baseUrl(env) + "/" + PLANNER_FILE[langOf(lang)];
 const RECOVER_TTL = 3600000, SETUP_TTL = 7 * 86400000, VERIFY_TTL = 86400000, TOKEN_RETRY = 15 * 60000;
 const MAILS_PER_HOUR = 3, OWNER_MAILS_PER_DAY = 8;   // an admin mailbox should never be usable as a bullhorn
+// «Επιβεβαίωση email» goes to an address its sender only typed, and carries the customer's name. In a day, one customer
+// asks for at most this many and one address gets at most this many: a wrong letter and a second thought fit, a mailing does not.
+const VERIFY_PER_DAY = 5;
 // ---- venue self-signup (the public write) ----
 // A signup is PENDING until its setup link is opened: that is the email verification, and only then is the free year
 // spent for this ΑΦΜ. A link that is never opened expires with itself and gives the business its chance back.
@@ -174,6 +177,10 @@ const STARTER_GUEST_TABLES = 8;   // a new plan starts with 8 guest tables + the
 // FREE_IDLE_DAYS is erased FREE_IDLE_WARN_DAYS after a warning mail. The books keep nothing of a free customer.
 const FREE_TABLES = STARTER_GUEST_TABLES, FREE_PER_IP_DAY = 3, FREE_DAY_MAX = 100, FREE_IDLE_DAYS = 180, FREE_IDLE_WARN_DAYS = 14;
 const freeCapped = c => !!(c && c.free && !c.unlockedAt);
+// Plans one customer may keep online beside the first (POST /plans with parentId): more than anyone arranging one event
+// needs, and a ceiling on what one link can store here, since each may be as large as a plan gets. Only plans that
+// still exist count, so removing one makes room. The planner says so in words (cUploadMax).
+const EXTRA_PLANS = 20, EXTRA_PLANS_FREE = 5;
 const guestTables = p => { const t = (p && Array.isArray(p.tables)) ? p.tables : []; return t.length - Math.min(1, t.filter(x => x && x.shape === "head").length); };   // = the planner's guestTableCount
 const andPerms = (p, q) => { const o = {}; for (const k of PERM_KEYS) o[k] = !!(p[k] && q[k]); o.maxSeats = p.maxSeats || 0; return o; };
 const ymdOk = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && (d => !isNaN(d) && d.toISOString().slice(0, 10) === s)(new Date(s + "T00:00:00Z"));
@@ -460,7 +467,11 @@ const KEEPSAKE_ASK = {
   en: "Two quick questions, if you have a minute: how did you find TakeaSeat, from 1 to 5? And may we quote what you think on our website? Just reply to this email.\n\n",
   de: "Zwei kurze Fragen, wenn Sie eine Minute haben: Wie hat Ihnen TakeaSeat gefallen, von 1 bis 5? Und dürfen wir Ihre Meinung auf unserer Website zitieren? Antworten Sie einfach auf diese E-Mail.\n\n" };
 const REPLY_ADDR = "info@takeaseat.gr";
-const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? String(v[k]) : m));
+// {name} is whatever somebody typed (a plan, a venue, a sign-up form), and several of these mails go to an address
+// nobody has confirmed yet. So in a mail it stands on one line and without a web address, which a mail app would
+// turn into a link under our name. Only the mail: the stored name stays what was typed.
+const mailName = x => oneLine(String(x), 200).replace(/(?:\b[a-z][a-z0-9+.-]*:\/\/|\bwww\.)\S*/gi, " ").replace(/\s+/g, " ").trim() || "\u2014";
+const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] == null ? m : k === "name" ? mailName(v[k]) : String(v[k])));
 // `ev` is the event kind: a mail whose words name the event has a `b_` twin for baptisms (see b_keepsake); every other
 // mail has one text and ignores it. One lookup, so a new type-aware mail is a dictionary entry, never a conditional.
 function mailMsg(lang, kind, v, ev) { const L = MAILS[langOf(lang)]; const p = KIND_PFX[normKind(ev)]; const m = (p && L[p + kind]) || L[kind]; return { subject: fill(m[0], v), text: fill(m[1], v) }; }
@@ -580,6 +591,12 @@ export async function sweep(env) {
   for (const k of (await env.PLANS.list("rlmail:")) || []) {
     const a = safeParse(await env.PLANS.get(k));
     if (!Array.isArray(a) || a.every(x => now - x > 3600000)) { await env.PLANS.delete(k); out.rlmail++; }
+  }
+  // `rlmailday:` — the daily count beside the hourly one (mailAllowed). Its key holds a plain address, so it goes as
+  // soon as its day has passed: nothing of an address may outlive the customer it belonged to.
+  for (const k of (await env.PLANS.list("rlmailday:")) || []) {
+    const a = safeParse(await env.PLANS.get(k));
+    if (!Array.isArray(a) || a.every(x => now - x > 86400000)) { await env.PLANS.delete(k); out.rlmail++; }
   }
   // `rl:` — the counters that must outlive a restart (signups). The longest window here is a day.
   for (const k of (await env.PLANS.list("rl:")) || []) {
@@ -835,7 +852,7 @@ async function renewSweep(env, now) {
   }
   return out;
 }
-async function forgetEmail(env, email) { if (email) { await env.PLANS.delete("rlmail:recover:" + email); await env.PLANS.delete("rlmail:verify:" + email); } }
+async function forgetEmail(env, email) { if (email) { await env.PLANS.delete("rlmail:recover:" + email); await env.PLANS.delete("rlmail:verify:" + email); await env.PLANS.delete("rlmailday:verify:" + email); } }
 // ---- venue self-signup ----
 // Three rows per signup: `signup:<id>` (what Andreas sees), `afm:<ΑΦΜ>` (the one claim per business — "pending" while
 // the setup link is unopened, "trial" once it has been used, and that is for ever) and the venue itself, created at
@@ -1144,6 +1161,33 @@ function pinCounters(cur, next) {
   const lv = Math.max(cnt(c.layoutVersion), cnt(next.layoutVersion)), uid = Math.max(cnt(c._uid), cnt(next._uid));
   if (next.layoutVersion === lv && next._uid === uid) return next;
   const out = { ...next }; if (lv) out.layoutVersion = lv; else delete out.layoutVersion; if (uid) out._uid = uid; else delete out._uid; return out;
+}
+// A plan is whatever its writer sent. Two things are put right before one is stored (a new plan, a save, a version
+// brought back) and once for every plan already stored (migrate, step 3); the planner does the same to a plan it opens
+// (sanitizePlan in planner.src.html):
+//  · A table id is a number. The planner writes nothing else there, and the id goes into the page and into selectors,
+//    so anything else gets a fresh number above every number in use, and the id counter follows it.
+//  · Nothing in it has a key named toString. String(v), +v and a template all throw on such a value, in this file and
+//    in the planner, and a plan that throws is one nobody can open or save. Only the key goes, the rest stays.
+// Changes the plan in place and says whether it changed anything. Tables are matched by id between a save and the
+// stored plan (enforcePerms), so this runs before any of that.
+function cleanPlan(plan) {
+  if (!isPlan(plan)) return false;
+  let changed = false;
+  for (const todo = [plan]; todo.length;) {   // a list, not recursion: a plan can be nested as deep as its size allows
+    const o = todo.pop();
+    if (Object.prototype.hasOwnProperty.call(o, "toString")) { delete o.toString; changed = true; }
+    for (const k of Object.keys(o)) { const v = o[k]; if (v && typeof v === "object") todo.push(v); }
+  }
+  const num = v => typeof v === "number" && isFinite(v);
+  const tables = plan.tables.filter(t => t && typeof t === "object");
+  if (tables.some(t => !num(t.id))) {
+    const used = new Set(); let mx = Math.max(2001, cnt(plan._uid));
+    for (const t of tables) if (num(t.id)) { used.add(t.id); if (Number.isSafeInteger(t.id) && t.id <= 1e9) mx = Math.max(mx, t.id); }
+    for (const t of tables) if (!num(t.id)) { do { mx++; } while (used.has(mx)); used.add(mx); t.id = mx; }
+    plan._uid = mx; changed = true;
+  }
+  return changed;
 }
 // A venue save: items the venue adds become the venue's; the authorship of existing items is kept.
 function stampVenue(cur, next) {
@@ -2712,11 +2756,18 @@ export default {
             }
           }
           if (!ok) return json({ error: "not_allowed" }, 403);
-          if (coupleId && guestTables(body.plan) > FREE_TABLES && freeCapped(safeParse(await env.PLANS.get("couple:" + coupleId)))) return json({ error: "free_limit", max: FREE_TABLES }, 403);   // a free plan's extra plans hold no more than it does
+          cleanPlan(body.plan);
+          const holder = coupleId ? safeParse(await env.PLANS.get("couple:" + coupleId)) : null, gone = [];
+          if (coupleId && guestTables(body.plan) > FREE_TABLES && freeCapped(holder)) return json({ error: "free_limit", max: FREE_TABLES }, 403);   // a free plan's extra plans hold no more than it does
+          if (coupleId) {   // the ceiling on extra plans: the licence lists them; one that was removed since makes room, and leaves the list below
+            const max = freeCapped(holder) ? EXTRA_PLANS_FREE : EXTRA_PLANS; let live = 0;
+            for (const pid of new Set((holder && holder.plans) || [])) { if (await env.PLANS.get("plan:" + pid)) live++; else gone.push(pid); }
+            if (live >= max) return json({ error: "plans_limit", max }, 403);
+          } else if (rootId && !(await rateTake(env, "extraplans", rootId, EXTRA_PLANS, DAY))) return json({ error: "plans_limit", max: EXTRA_PLANS }, 403);   // no licence record, so no list to count (only a plan made with the admin key): the same number, per day
           const id = rnd(22), editKey = rnd(28), readKey = rnd(24);
           const rec = { name: String(body.name || "Untitled").slice(0, 120), plan: body.plan ?? null, editKey, readKey, owner: { type: "couple" }, coupleId, ...(rootId ? { rootId } : {}), kind: parentKind || normKind(body.kind), keyGen: 0, createdAt: Date.now(), updated: Date.now() };
           if (coupleId) {   // an extra plan of a couple who bought TakeaSeat: recorded on the licence (erased with it)
-            const lic = await kvUpdate(env, "couple:" + coupleId, cp => { if (!cp || cp.deletedAt) return null; cp.plans = [...(cp.plans || []), id]; return cp; });
+            const lic = await kvUpdate(env, "couple:" + coupleId, cp => { if (!cp || cp.deletedAt) return null; cp.plans = [...(cp.plans || []).filter(x => !gone.includes(x)), id]; return cp; });
             if (!lic.obj || lic.obj.deletedAt) return json({ error: "not_allowed" }, 403);
           }
           await env.PLANS.put("plan:" + id, JSON.stringify(rec));
@@ -2790,6 +2841,7 @@ export default {
           if (body.plan !== undefined) {
             if (!isPlan(body.plan)) return json({ error: "bad_plan" }, 422);
             if (tooBig(body.plan)) return json({ error: "plan too large" }, 413);
+            cleanPlan(body.plan);
             plan = pinCounters(rec.plan, body.plan);
             if (rec.plan && Array.isArray(rec.plan.tables)) {
               const longs = new Set(rec.plan.tables.filter(t => t && t.shape === "rect").map(t => String(t.id)));
@@ -2866,6 +2918,7 @@ export default {
           const h = safeParse(await env.PLANS.get("hist:" + id)) || [];
           const v = h.find(x => x.updated === Number(body.updated));
           if (!v || !isPlan(v.plan)) return json({ error: "version not found" }, 404);
+          cleanPlan(v.plan);   // a version kept from before plans were cleaned on the way in
           let plan = pinCounters(rec.plan, v.plan), enforced = false;
           if (rPerms && RL.phase === "names") { const e = enforcePerms(rec.plan, plan, rPerms, a.owner.type === "venue"); enforced = reverted(e, plan); plan = e; }
           else if (a.restricted && a.layoutSet) { const e = enforcePerms(rec.plan, plan, a.perms, true); enforced = reverted(e, plan); plan = e; }   // an old version never undoes the venue's locks
@@ -2913,7 +2966,7 @@ export default {
           if (!mailOn(env)) return json({ error: "mail_off" }, 503);
           const b = await readBody(request);
           const email = normEmail(b.email); if (!email) return json({ error: "bad_email" }, 400);
-          if (!(await mailAllowed(env, email, "verify"))) return json({ error: "rate_limited" }, 429);
+          if (!(await rateTake(env, "verify", "c:" + c.id, VERIFY_PER_DAY, DAY)) || !(await mailAllowed(env, email, "verify", VERIFY_PER_DAY))) return json({ error: "rate_limited" }, 429);
           const t = await mintToken(env, { kind: "verify-couple", cid: c.id, email }, VERIFY_TTL);
           await kvUpdate(env, "couple:" + c.id, cp => { if (!cp) return null; cp.pendingVerify = t; return cp; });
           if (!send(env, email, mailMsg(b.lang || c.lang, "verify", { name: c.name, link: plannerUrl(env, b.lang || c.lang) + "#verify=" + t }))) return json({ error: "mail_failed" }, 503);
@@ -3114,8 +3167,19 @@ export default {
           if (res.first) { addAudit(cur, "couple", c.reset ? "claim_reset" : "claim", 0, { d: device(request) }); return { __obj: cur, __res: out }; }
           return { __res: out }; });
         if (!done.res) return json({ error: "claim_used", at: c.usedAt || null }, 410);
+        // The customer's other plans come with the same link (`more`): when TakeaSeat renews the links, theirs are
+        // renewed too, and this is the one link the customer is sent. The planner adds them to its list (doClaim).
+        const lic = c.cid ? safeParse(await env.PLANS.get("couple:" + c.cid)) : null, more = [];
+        for (const pid of new Set((lic && lic.plans) || [])) {
+          if (pid === c.planId) continue;
+          const x = await kvUpdate(env, "plan:" + pid, cur => { if (!cur || cur.coupleId !== c.cid) return null;
+            const out = { id: pid, editKey: cur.editKey, readKey: cur.readKey, name: cur.name, updated: cur.updated };
+            if (res.first) { addAudit(cur, "couple", c.reset ? "claim_reset" : "claim", 0, { d: device(request) }); return { __obj: cur, __res: out }; }
+            return { __res: out }; });
+          if (x.res) more.push(x.res);
+        }
         if (res.first && c.cid) await kvUpdate(env, "couple:" + c.cid, cp => { if (!cp) return null; cp.claimedAt = Date.now(); cp.claimToken = null; if (cp.mailed && cp.mailedTo && cp.mailedTo === cp.email) cp.emailVerified = true; return cp; });
-        return json(done.res);
+        return json(more.length ? { ...done.res, more } : done.res);
       }
       // ---------------- email: self-service recovery and verified changes ----------------
       if (parts[0] === "recover" && parts.length === 1 && request.method === "POST") {
@@ -3189,7 +3253,7 @@ export default {
       if (parts[0] === "signup" && parts[1] === "venue" && parts.length === 2 && request.method === "POST") {
         if (!mailOn(env)) return json({ error: "mail_off" }, 503);   // the setup link IS the signup — there is no other way in
         const b = await readBody(request);
-        const name = String(b.name == null ? "" : b.name).trim().slice(0, 120);
+        const name = oneLine(b.name, 120);   // one line: it is shown in lists and goes into mails
         const afm = validAfm(b.afm), email = normEmail(b.email), phone = normPhone(b.phone), lang = langOf(b.lang);
         if (!name) return json({ error: "bad_name" }, 400);
         if (!afm) return json({ error: "bad_afm" }, 400);
@@ -3850,17 +3914,24 @@ export default {
           }
           // New keys (a leaked link the couple cannot fix themselves): every old key, view link and linked device stops
           // working, open support access ends; the new link goes to the couple's email (to the admin only without mail).
+          // That is every plan the customer has, the extra ones too (`c.plans`): a leaked link may be to any of them.
+          // The one link we send brings them all back (POST /claim, `more`).
           if (parts.length === 4 && parts[3] === "reset" && request.method === "POST") {
             const c = safeParse(await env.PLANS.get("couple:" + parts[2])); if (!c) return json({ error: "not found" }, 404);
             const token = rnd(32), now = Date.now();
-            const r = await kvUpdate(env, "plan:" + c.planId, cur => { if (!cur || cur.coupleId !== c.id) return null;
-              cur.editKey = rnd(28); cur.readKey = rnd(24); cur.keyGen = (cur.keyGen || 0) + 1; cur.support = null; cur.legacyOpenUntil = null; cur.resetAt = now;
-              addAudit(cur, "admin", "reset"); amelieDropFor(cur, null, "admin"); return cur; });   // whoever held the old key may have connected an invitation of their own
-            if (!r.obj || r.obj.resetAt !== now) return json({ error: "plan_gone" }, 410);
-            AMELIE_MEM.delete(c.planId);
-            await removeIndex(env, "support:index", c.planId);
+            const renew = async pid => {
+              const r = await kvUpdate(env, "plan:" + pid, cur => { if (!cur || cur.coupleId !== c.id) return null;
+                cur.editKey = rnd(28); cur.readKey = rnd(24); cur.keyGen = (cur.keyGen || 0) + 1; cur.support = null; cur.legacyOpenUntil = null; cur.resetAt = now;
+                addAudit(cur, "admin", "reset"); amelieDropFor(cur, null, "admin"); return cur; });   // whoever held the old key may have connected an invitation of their own
+              if (!r.obj || r.obj.resetAt !== now) return null;
+              AMELIE_MEM.delete(pid);
+              await removeIndex(env, "support:index", pid);
+              return r.obj; };
+            const main = await renew(c.planId);
+            if (!main) return json({ error: "plan_gone" }, 410);
+            for (const pid of new Set(c.plans || [])) if (pid !== c.planId) await renew(pid);
             if (c.claimToken) await env.PLANS.delete("claim:" + c.claimToken);
-            await env.PLANS.put("claim:" + token, JSON.stringify({ cid: c.id, planId: c.planId, createdAt: now, gen: r.obj.keyGen || 0, reset: true }));
+            await env.PLANS.put("claim:" + token, JSON.stringify({ cid: c.id, planId: c.planId, createdAt: now, gen: main.keyGen || 0, reset: true }));
             const mailed = !!(c.email && mailOn(env)) && mailClaim(c, token);
             await kvUpdate(env, "couple:" + c.id, cp => { if (!cp) return null; cp.claimToken = token; cp.claimedAt = null; cp.resetAt = now; cp.claimAt = now; cp.mailed = mailed; cp.mailedTo = mailed ? c.email : null; nextGen(cp); return cp; });
             return json(mailed ? { ok: true, mailed: true, to: maskEmail(c.email) } : { ok: true, claimToken: token, mailed: false });
@@ -4421,7 +4492,7 @@ export default {
           if (!mailOn(env)) return json({ error: "mail_off" }, 503);
           const b = await readBody(request);
           const email = normEmail(b.email); if (!email) return json({ error: "bad_email" }, 400);
-          if (!(await mailAllowed(env, email, "verify"))) return json({ error: "rate_limited" }, 429);
+          if (!(await rateTake(env, "verify", "v:" + v.id, VERIFY_PER_DAY, DAY)) || !(await mailAllowed(env, email, "verify", VERIFY_PER_DAY))) return json({ error: "rate_limited" }, 429);
           const t = await mintToken(env, { kind: "verify-venue", vid: v.id, email }, VERIFY_TTL);
           await kvUpdate(env, vkey, cur => { if (!cur) return null; cur.pendingVerify = t; return cur; });
           if (!send(env, email, mailMsg(b.lang || v.lang, "verify", { name: v.name, link: baseUrl(env) + consolePath(v) + "#verify=" + t }))) return json({ error: "mail_failed" }, 503);
@@ -4696,36 +4767,48 @@ export async function migrate(env) {
   if (typeof env.PLANS.list !== "function") return { skipped: "no list()" };
   const meta = safeParse(await env.PLANS.get("meta:schema")) || {};
   if (meta.v >= SCHEMA) return { skipped: "done", v: meta.v };
-  const now = Date.now(), stats = { plans: 0, venues: 0, codes: 0 };
-  const venueIds = new Set();
-  for (const k of await env.PLANS.list("venue:")) venueIds.add(k.slice(6));
-  for (const k of await env.PLANS.list("plan:")) {
-    await kvUpdate(env, k, rec => {
-      if (!rec) return null;
-      if (!rec.owner) rec.owner = (rec.venueId && venueIds.has(rec.venueId)) ? { type: "venue", venueId: rec.venueId } : { type: "couple" };   // an orphan (venue gone) belongs to its couple
-      if (!rec.readKey) rec.readKey = rnd(24);
-      if (rec.keyGen == null) rec.keyGen = 0;
-      if (rec.owner.type === "venue") {
-        if (!rec.venueKey) rec.venueKey = rnd(28);
-        if (!rec.perms) rec.perms = { ...ALL_OPEN };                        // existing couples keep every freedom they had
-        if (rec.venueGen == null) rec.venueGen = 0;
-        if (rec.layoutAt === undefined) rec.layoutAt = isPlan(rec.plan) ? (rec.updated || now) : null;
-      }
-      if (rec.legacyOpenUntil === undefined) rec.legacyOpenUntil = now + LEGACY_GRACE;   // old tabs / links keep reading for 14 days
-      stats.plans++; return rec;
-    });
-  }
-  for (const vid of venueIds) {
-    const v = safeParse(await env.PLANS.get("venue:" + vid)); if (!v) continue;
-    for (const w of (v.weddings || [])) {
-      const rec = safeParse(await env.PLANS.get("plan:" + w.planId));
-      if (rec && ownerOf(rec).type === "venue" && ownerOf(rec).venueId === vid) { w.venueKey = rec.venueKey; w.perms = normPerms(rec.perms, ALL_OPEN); w.layoutSet = !!rec.layoutAt; }
+  // Each step runs only on a store that has not had it: a store on version 2 gets step 3 alone.
+  const from = meta.v || 0, now = Date.now(), stats = {};
+  if (from < 2) {   // roles and access: owner, keys and rights on every plan, mirrored on its venue
+    Object.assign(stats, { plans: 0, venues: 0, codes: 0 });
+    const venueIds = new Set();
+    for (const k of await env.PLANS.list("venue:")) venueIds.add(k.slice(6));
+    for (const k of await env.PLANS.list("plan:")) {
+      await kvUpdate(env, k, rec => {
+        if (!rec) return null;
+        if (!rec.owner) rec.owner = (rec.venueId && venueIds.has(rec.venueId)) ? { type: "venue", venueId: rec.venueId } : { type: "couple" };   // an orphan (venue gone) belongs to its couple
+        if (!rec.readKey) rec.readKey = rnd(24);
+        if (rec.keyGen == null) rec.keyGen = 0;
+        if (rec.owner.type === "venue") {
+          if (!rec.venueKey) rec.venueKey = rnd(28);
+          if (!rec.perms) rec.perms = { ...ALL_OPEN };                        // existing couples keep every freedom they had
+          if (rec.venueGen == null) rec.venueGen = 0;
+          if (rec.layoutAt === undefined) rec.layoutAt = isPlan(rec.plan) ? (rec.updated || now) : null;
+        }
+        if (rec.legacyOpenUntil === undefined) rec.legacyOpenUntil = now + LEGACY_GRACE;   // old tabs / links keep reading for 14 days
+        stats.plans++; return rec;
+      });
     }
-    if (v.keyRotated === undefined) v.keyRotated = false;
-    await env.PLANS.put("venue:" + vid, JSON.stringify(v)); stats.venues++;
+    for (const vid of venueIds) {
+      const v = safeParse(await env.PLANS.get("venue:" + vid)); if (!v) continue;
+      for (const w of (v.weddings || [])) {
+        const rec = safeParse(await env.PLANS.get("plan:" + w.planId));
+        if (rec && ownerOf(rec).type === "venue" && ownerOf(rec).venueId === vid) { w.venueKey = rec.venueKey; w.perms = normPerms(rec.perms, ALL_OPEN); w.layoutSet = !!rec.layoutAt; }
+      }
+      if (v.keyRotated === undefined) v.keyRotated = false;
+      await env.PLANS.put("venue:" + vid, JSON.stringify(v)); stats.venues++;
+    }
+    for (const k of await env.PLANS.list("code:")) {
+      await kvUpdate(env, k, ix => { if (!ix || !Array.isArray(ix.plans)) return null; ix.plans = ix.plans.filter(Boolean).map(p => ({ ...p, role: p.role || "couple", gen: p.gen || 0 })); stats.codes++; return ix; });
+    }
   }
-  for (const k of await env.PLANS.list("code:")) {
-    await kvUpdate(env, k, ix => { if (!ix || !Array.isArray(ix.plans)) return null; ix.plans = ix.plans.filter(Boolean).map(p => ({ ...p, role: p.role || "couple", gen: p.gen || 0 })); stats.codes++; return ix; });
+  if (from < 3) {   // every stored plan through cleanPlan, once: plans are cleaned on the way in only from this version on
+    // Its version stamp stays (as in step 2): nothing a planner wrote has changed, and a device that still holds
+    // the old copy has its next save cleaned on the way in like any other.
+    stats.cleaned = 0;
+    for (const k of await env.PLANS.list("plan:")) {
+      await kvUpdate(env, k, rec => { if (!rec || !cleanPlan(rec.plan)) return null; stats.cleaned++; return rec; });
+    }
   }
   await env.PLANS.put("meta:schema", JSON.stringify({ v: SCHEMA, at: now, stats }));
   return stats;

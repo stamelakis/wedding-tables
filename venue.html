@@ -1126,7 +1126,7 @@ function bindDashboard(v){
   if($("makeSpace")) $("makeSpace").onclick=newRoomDialog;
   if($("rooms")) $("rooms").onclick=e=>{ const b=e.target.closest("button[data-r]"); if(!b) return;
     const T=(DATA.rooms||[]).find(x=>x.planId===b.closest(".room").dataset.room); if(!T) return;
-    if(b.dataset.r==="edit") window.open(templateLink(T),"_blank");
+    if(b.dataset.r==="edit") window.open(templateLink(T),"_blank","noopener");   // the planner's tab gets no handle on this console
     else if(b.dataset.r==="rename") renameRoomDialog(T);
     else if(b.dataset.r==="support") supportDialog({ planId:T.planId, label:T.name||"Χώρος", what:"template", expires:T.supportExpires });
     else if(b.dataset.r==="del") deleteRoomDialog(T); };
@@ -1192,7 +1192,7 @@ function bindDashboard(v){
 }
 // What a button of a row or of the event card does.
 function rowAction(w, a){
-  if(a==="open") window.open(venueLink(w),"_blank");
+  if(a==="open") window.open(venueLink(w),"_blank","noopener");   // as for a room: no handle on this console
   else if(a==="link") copyClientLink(w);
   else if(a==="details") detailsDialog(w);
   else if(a==="date") detailsDialog(w, true);

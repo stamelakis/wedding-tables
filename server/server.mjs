@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import worker, { migrate, sweep, mailOutcome } from './worker.mjs';
-import { RL_WINDOW, ratePressure } from './rate.mjs';
+import { RL_WINDOW, ratePressure, bodyLimit, bodyGate, HEADERS_MS, REQUEST_MS } from './rate.mjs';
 import { Worker } from 'node:worker_threads';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -166,7 +166,10 @@ const API_PREFIXES = ['/plans', '/codes', '/venues', '/admin', '/claim', '/healt
 // The guest finder's page: never indexed. robots.txt disallows it too; this header is what a crawler that ignores robots.txt
 // still gets. Renaming the page means changing this one line and the Disallow in robots.txt.
 const NOINDEX = new Set(['/trapezi.html', '/eisodos.html']);   // eisodos.html: the door staff's page (company events)
-const MAX_BODY = 3 * 1024 * 1024;   // the largest plan is 512 KB of JSON; anything far bigger is refused before it is read
+// A request body is read into memory before anyone checks a key, so three things bound it, all with their numbers in
+// rate.mjs: its size (bodyLimit, by route), how long it may take to arrive (the two timeouts on the server below),
+// and how many may be on their way at once (this gate).
+const bodies = bodyGate();
 const PDF_LANG = { el: 1, en: 1, de: 1 };
 const PDF_WORDS = { el: ['κάτοψη', 'αναμνηστικό'], en: ['floor plan', 'keepsake'], de: ['Grundriss', 'Erinnerung'] };
 const wellFormed = x => (typeof x.toWellFormed === 'function' ? x.toWellFormed() : x);
@@ -257,12 +260,15 @@ const clientIp = req => {
   return (req.headers['x-forwarded-for'] || '').split(',').pop().trim() || peer || 'unknown';   // the entry the proxy added
 };
 
-http.createServer(async (req, res) => {
+// The two timeouts are for the request to ARRIVE (its headers, then all of it); how long the answer then takes (a PDF,
+// a wait in the queue) is not counted. Node looks for late ones every few seconds and closes them.
+http.createServer({ headersTimeout: HEADERS_MS, requestTimeout: REQUEST_MS, connectionsCheckingInterval: 5000 }, async (req, res) => {
   const urlPath = req.url.split('?')[0];
   let canon; try { canon = new URL(req.url, 'http://x').pathname.replace(/\/{2,}/g, '/').replace(/\/+$/, '') || '/'; } catch (e) { canon = urlPath; }
   if (!isApiPath(urlPath)) { try { return serveStatic(req, res, req.url); } catch (e) { res.writeHead(500); return res.end('server error'); } }
+  const maxBody = bodyLimit(canon);
   const declared = parseInt(req.headers['content-length'] || '0', 10);
-  if (declared > MAX_BODY) { res.writeHead(413, { 'Content-Type': 'application/json', 'Connection': 'close' }); res.end('{"error":"too_large"}'); req.destroy(); return; }
+  if (declared > maxBody) { res.writeHead(413, { 'Content-Type': 'application/json', 'Connection': 'close' }); res.end('{"error":"too_large"}'); req.destroy(); return; }
   // PDF rendering costs CPU: 10 a minute per IP (stored plans and the stateless route together)
   if ((canon === '/pdf' || /^\/plans\/[^/]+\/pdf$/.test(canon)) && req.method !== 'OPTIONS' && !rateOk(clientIp(req) + ':pdf', 10, 60000)) {
     res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '60' }); res.end('{"error":"rate_limited"}'); return;
@@ -338,10 +344,20 @@ http.createServer(async (req, res) => {
   if (!rateOk(failKey, 60, 60000)) { res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '60' }); res.end('{"error":"rate_limited"}'); return; }
   const slot = RL.get(failKey)[RL.get(failKey).length - 1];
   let failed = true;
+  // A body on its way holds memory until it is whole, so it takes a place in the gate first. A request that brings
+  // none (every read, every poll) never waits here. The place is given back the moment the body is in, or in
+  // `finally` when the sender went away or ran out of time.
+  const sender = clientIp(req), hasBody = declared > 0 || req.headers['transfer-encoding'] != null;
+  let holding = false;
   // ---- API: hand off to the worker ----
   try {
+    if (hasBody) {
+      if (!bodies.take(sender)) { failed = false; res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '5', 'Connection': 'close' }); res.end('{"error":"rate_limited"}'); req.destroy(); return; }
+      holding = true;
+    }
     const chunks = []; let size = 0;
-    for await (const c of req) { size += c.length; if (size > MAX_BODY) { failed = false; res.writeHead(413, { 'Content-Type': 'application/json', 'Connection': 'close' }); res.end('{"error":"too_large"}'); req.destroy(); return; } chunks.push(c); }
+    for await (const c of req) { size += c.length; if (size > maxBody) { failed = false; res.writeHead(413, { 'Content-Type': 'application/json', 'Connection': 'close' }); res.end('{"error":"too_large"}'); req.destroy(); return; } chunks.push(c); }
+    if (holding) { bodies.give(sender); holding = false; }
     const body = chunks.length ? Buffer.concat(chunks) : undefined;
     // Which token a finder lookup used — read for the refund rule at the end of this handler and for nothing else; it is
     // hashed there and never stored, never logged. The worker parses the body again; it is a few hundred bytes.
@@ -389,6 +405,7 @@ http.createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end('{"error":"server error"}');
   } finally {
+    if (holding) bodies.give(sender);
     if (!failed) { const a = RL.get(failKey); const i = a ? a.lastIndexOf(slot) : -1; if (i >= 0) a.splice(i, 1); }
     // Only an unknown token (404) keeps its slot — and only the FIRST time this IP meets that particular token. A real
     // lookup, a closed window or a server error gives it back, and so does every repeat of an unknown token.

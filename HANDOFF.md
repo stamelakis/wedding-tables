@@ -56,10 +56,13 @@ is on — §1c; otherwise send the **claim link** yourself, §1b). Never again a
 - **Claim links** (`#claim=<token>`, fragment only): one-time, explicit button in the planner, 30-day TTL, the same
   device may retry for 15 min (lost response), a second device is told when it was used.
 - **POST /plans** now needs proof of purchase (owner key, or the edit key of a couple-owned plan): nobody gets a free,
-  unmanaged plan from the ☁ panel any more.
+  unmanaged plan from the ☁ panel any more. One customer keeps at most 20 extra plans online, 5 on a free plan
+  (`plans_limit`, §10).
 - **Migration**: `migrate(env)` runs once at server start (guarded by `meta:schema`): owner/readKey/venueKey/perms for
   every existing plan, code roles, and a **14-day id-only read grace** for plans that existed before (old tabs, old
-  view links, the old Hermes). Owners can end it early from ☁.
+  view links, the old Hermes). Owners can end it early from ☁. Each step runs only on a store that has not had it:
+  step 3 (`SCHEMA` 3, 2026-12-27) passes every stored plan through `cleanPlan` once (§10) and leaves its `updated`
+  stamp alone; the start log prints how many it changed (`cleaned`).
 - **Lost links**: with mail on, couples and venues recover on their own and every new link goes straight to their
   email (§1c). With mail off, «New link…» gives the admin a claim link he *could* open himself before the couple
   (logged as «άνοιξε τον νέο σύνδεσμο που έδωσε η TakeaSeat», every old link/device stops) — visible, not impossible.
@@ -136,8 +139,11 @@ cancel; **no refunds for venues**; deleted weddings are restorable **only by the
   admin.html lists, restores (fresh venue link) or erases now.
 - **Admin notes**: `venue.contact` is PUBLIC (shown to that venue's couples); `venue.notes` is private. A couple's
   `contact` is admin-only.
-- **Server hardening**: request bodies > 3 MB → 413 before being read; every 500 is logged (method, path with ids
-  masked, stack — never bodies or keys); admin erasures/restores are logged.
+- **Server hardening**: a request body over 1 MB → 413 before it is read (16 KB on the routes that take no key:
+  sign-ups, contact, recover, claim, verify, find, door); a request has 60 s to arrive whole; at most 8 bodies may be
+  on their way from one address and 64 from everyone, the next one gets 429 (numbers and reasons in
+  `server/rate.mjs`). Every 500 is logged (method, path with ids masked, stack — never bodies or keys); admin
+  erasures/restores are logged.
 
 ## 1e. Couple phases, dates, season-only venues, free lab (2026-09-20)
 
@@ -983,3 +989,34 @@ Moved word for word from `CLAUDE.md` on 2026-11-05; `CLAUDE.md` keeps one line p
 - **Greek is reviewed by Andreas himself.** Strings a customer reads are written per language and
   cross-checked, never find-replaced: 36 `p_*` strings contain «γιορτ» and name the *event*, while
   only five name the *table*.
+- **A plan is cleaned on the way in, on both sides** (2026-12-27). A plan is whatever its writer sent, and it is
+  opened by other people: the couple, the venue, anyone with the view link, support. So the server puts two things
+  right before it stores one (`cleanPlan`: a new plan, a save, a version brought back, and once over every stored
+  plan in `migrate` step 3) and the planner does the same to a plan it opens (`sanitizePlan`): a table id is a
+  number (anything else gets a fresh number above every number in use, and `_uid` follows), and nothing has a key
+  named `toString` (`String(v)`, `+v` and a template all throw on such a value, and a plan that throws is one nobody
+  can open, save or print). Only the key or the id changes, the rest of the plan stays. A new route that stores a
+  plan must call `cleanPlan`; in the planner a text from a plan goes through `planText`, never `String()`, and a
+  table id written into the page goes through `escapeHtml`. Rejected: refusing such a save (a plan already stored
+  that way could never be saved again), cleaning in the planner only (the PDF and the mails read the stored plan),
+  and dropping the whole table or guest (the customer's work goes with it).
+- **A customer keeps at most 20 extra plans online, 5 on a free plan** (`EXTRA_PLANS`, `EXTRA_PLANS_FREE`,
+  2026-12-27). Each may be as large as a plan gets, so without a ceiling one link could store without end. Only
+  plans that still exist count, so removing one from the cloud makes room, and the licence's list drops the removed
+  ids at the next upload. The answer is `403 plans_limit` with `max`, which the planner says in words (`cUploadMax`).
+  A plan with no licence record (made with the admin key) has no list to count: 20 a day through its links instead.
+  Rejected: counting every plan ever made (a deleted one would hold its place for ever).
+- **«Νέοι σύνδεσμοι» renews every plan the customer has, and the one claim link brings them all back**
+  (2026-12-27). A leaked link may be to any of the customer's plans, so the reset gives new keys to the extra ones
+  too, ends their support access and writes `admin/reset` in each audit. The customer is sent one link; `POST /claim`
+  answers with the first plan as before plus `more` (id, keys, name of each other plan of the same `coupleId`), and
+  the planner adds them to its list (`doClaim`). Returning them there is the design, not a leak: the claim link is
+  single-use and goes to the customer's own address. Rejected: one mail per plan, and leaving the extra plans'
+  links as they were.
+- **A typed name enters a mail on one line and without a web address** (`mailName`, 2026-12-27). Sign-up mails go to
+  an address nobody has confirmed yet and carry a name a stranger typed, so a line break or a link in it would read
+  as ours. The cleaning is in the mail only (`fill` does it for `{name}`); the stored name stays what was typed,
+  except a venue's sign-up name, which is stored on one line. It removes `scheme://…` and `www.…` and nothing
+  else, because a real business name may have a dot in it. «Επιβεβαίωση email» is also limited to five a day per
+  customer and five a day per address (`VERIFY_PER_DAY`), counted in `rl:` and `rlmailday:` rows that the sweep
+  removes a day later and `forgetEmail` removes at once.

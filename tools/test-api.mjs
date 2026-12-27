@@ -5867,4 +5867,230 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
   } finally { Date.now = realNow; if (keepMail) env.MAIL = keepMail; else delete env.MAIL; }
 }
 
+// ---------- 31. what a plan may carry, how many plans one link may keep online, what a mail can be made to say, which
+// links a reset retires, which rows hold an address, and how much a request may hold in memory ----------
+{
+  const saved = new Map(m), mail0 = env.MAIL, sent = [];
+  env.MAIL = { enabled: true, from: 'TakeaSeat <hello@takeaseat.gr>', send: msg => { sent.push(msg); return true; } };
+  const fs = await import('node:fs'), rd = f => fs.readFileSync(path.join(root, f), 'utf8');
+  // Each part stands alone: when one cannot run to its end, that is a failed check with its name, and the next still runs.
+  const part = async (name, fn) => { try { await fn(); } catch (e) { ok(false, name + ': its checks ran to the end', String((e && e.stack) || e).slice(0, 400)); } };
+  const lastTo = to => sent.filter(x => x.to === to).pop() || null;
+  const claimOf = x => (String((x && x.text) || '').match(/#claim=([A-Za-z0-9]+)/) || [])[1] || '';
+  let ipN = 0; const ip = () => ({ 'X-Real-IP': '198.18.70.' + (++ipN) });
+  const nPlans = () => [...m.keys()].filter(k => k.startsWith('plan:')).length;
+  // a customer who bought and opened the link: the licence, the plan and its keys
+  const customer = async name => { const lic = (await call('POST', '/admin/couples', { name }, OWN)).d;
+    const c = (await call('POST', '/claim', { token: lic.claimToken, nonce: 'n-' + name })).d; return { cid: lic.couple.id, id: c.id, editKey: c.editKey, readKey: c.readKey, H: { 'X-Edit-Key': c.editKey } }; };
+  const add = (parent, H, name) => call('POST', '/plans', { name: name || 'extra', plan: layout(), parentId: parent }, H);
+  // a plan nobody's planner would write: a table id that is markup, and values that cannot be read as text
+  const BAD_ID = '"><img src=x onerror=alert(1)>';
+  const dirty = () => { const p = layout(); p.tables[0].id = BAD_ID; p.tables[1].label = { toString: 1 }; p.guests = { g1: { name: 'Άννα', note: { toString: null } } };
+    p.features[0].toString = [1]; p.toString = 'x'; return p; };
+  const isClean = p => !!p && !JSON.stringify(p).includes('"toString"') && p.tables.every(t => typeof t.id === 'number' && isFinite(t.id)) && new Set(p.tables.map(t => t.id)).size === p.tables.length;
+  let serverIds = null;
+  try {
+    for (const k of [...m.keys()]) if (/^(rl|rlmail|rlmailday):/.test(k)) m.delete(k);   // the sections above used up their own counts
+
+    await part('plan values on the server', async () => {
+      const A = await customer('Καθαρό σχέδιο');
+      let r = await call('PUT', '/plans/' + A.id, { plan: dirty() }, A.H);
+      let st = raw('plan:' + A.id).plan;
+      ok(r.status === 200 && isClean(st), 'plan: a save keeps no table id that is not a number, and nothing called toString', st);
+      ok(st.tables[0].id === 2002 && st.tables[1].id === 2 && st._uid === 2002, 'plan: such an id gets a fresh number above every number in use, and the counter follows it', [st.tables.map(t => t.id), st._uid]);
+      ok(st.tables.length === 2 && st.tables[0].label === '1' && st.tables[0].capacity === 8 && st.guests.g1.name === 'Άννα' && st.features[0].label === 'Πίστα' && st.groups.length === 1, 'plan: … and nothing else in it is touched', st);
+      serverIds = { ids: st.tables.map(t => t.id), uid: st._uid };
+      const g = (await call('GET', '/plans/' + A.id, undefined, A.H)).d;
+      r = await call('PUT', '/plans/' + A.id, { plan: g.plan, baseUpdated: g.updated }, A.H);
+      st = raw('plan:' + A.id).plan;
+      ok(r.status === 200 && JSON.stringify(st.tables.map(t => t.id)) === '[2002,2]' && st._uid === 2002, 'plan: a plan with proper ids keeps them', st.tables.map(t => t.id));
+      const p2 = layout(); p2.tables[0].id = 2003; p2.tables[1].id = null; p2.tables.push({ ...p2.tables[1], id: { a: 1 } }, { ...p2.tables[1], id: '7' });
+      r = await call('PUT', '/plans/' + A.id, { plan: p2 }, A.H);
+      st = raw('plan:' + A.id).plan;
+      ok(r.status === 200 && JSON.stringify(st.tables.map(t => t.id)) === '[2003,2004,2005,2006]' && st._uid === 2006, 'plan: a fresh number never repeats one in use; a number written as text is not a number', st.tables.map(t => t.id));
+      r = await add(A.id, A.H); const x1 = await call('POST', '/plans', { name: 'δεύτερο', plan: dirty(), parentId: A.id }, A.H);
+      ok(r.status === 200 && x1.status === 200 && isClean(raw('plan:' + x1.d.id).plan), 'plan: a new plan put online is cleaned the same way', x1.d);
+      const x2 = await call('POST', '/plans', { name: 'admin', plan: dirty() }, OWN);
+      ok(x2.status === 200 && isClean(raw('plan:' + x2.d.id).plan), 'plan: … and so is one made with the admin key');
+      // an old version, kept from before plans were cleaned on the way in
+      await call('PUT', '/plans/' + A.id, { plan: layout() }, A.H);
+      patchRaw('hist:' + A.id, h => { h[h.length - 1].plan = dirty(); });
+      r = await call('POST', '/plans/' + A.id + '/restore', { updated: raw('hist:' + A.id).slice(-1)[0].updated }, A.H);
+      ok(r.status === 200 && isClean(r.d.plan) && isClean(raw('plan:' + A.id).plan), 'plan: bringing back an old version cleans it first', r.d);
+      // plans stored before this rule: the boot migration cleans each once and changes nothing else
+      m.set('meta:schema', JSON.stringify({ v: 2, at: 1 })); await migrate(env);   // whatever the sections above left in the store
+      const was = raw('plan:' + A.id).updated; patchRaw('plan:' + A.id, o => { o.plan = dirty(); });
+      const tidy = (await call('POST', '/plans', { name: 'ήδη καθαρό', plan: layout() }, OWN)).d.id, tidyRow = m.get('plan:' + tidy);
+      m.set('meta:schema', JSON.stringify({ v: 2, at: 1 }));
+      const mg = await migrate(env); st = raw('plan:' + A.id);
+      ok(mg.cleaned === 1 && mg.plans === undefined && isClean(st.plan) && st.updated === was && m.get('plan:' + tidy) === tidyRow, 'migration: a store on version 2 gets its plans cleaned, their dates untouched, a clean plan not rewritten', mg);
+      ok(raw('meta:schema').v === 3 && (await migrate(env)).skipped === 'done', 'migration: … once');
+    });
+
+    await part('plan values in the planner', async () => {
+      // The planner's own cleaner, run here from the source: the one piece of the planner the suite can execute.
+      const ps = rd('planner.src.html'), vh = rd('venue.html');
+      const line = re => (ps.match(re) || [''])[0];
+      const i = ps.indexOf('function safeColor(c)'), k = ps.indexOf('function clamp(v,a,b)', i), body = i < 0 || k < 0 ? '' : ps.slice(i, ps.indexOf('\n', k));
+      const src = [line(/^const LAYOUT_VERSION = \d+;/m), line(/^const FEATURE_KINDS=.*$/m), line(/^const isNum=.*$/m), line(/^function printListMode\(m\)\{.*$/m), line(/^function escapeHtml\(s\)\{.*$/m),
+        'const isMaterial=k=>k==="grass"; const defaultFeatures=()=>[];', body, 'return { sanitizePlan, escapeHtml };'].join('\n');
+      let P = null; try { P = new Function(src)(); } catch (e) {}
+      ok(!!P && typeof P.sanitizePlan === 'function', 'planner: its plan cleaner runs here, from the source');
+      const run = p => { try { return P.sanitizePlan(JSON.parse(JSON.stringify(p))); } catch (e) { return { threw: String(e && e.message) }; } };
+      let a = run(dirty());
+      ok(!a.threw && a.tables[1].label === '' && a.guests.g1.name === 'Άννα' && a.guests.g1.note === '', 'planner: a value that is neither text nor a number reads as nothing, and the plan still opens', a.threw || a.tables[1]);
+      ok(!a.threw && !!serverIds && JSON.stringify(a.tables.map(t => t.id)) === JSON.stringify(serverIds.ids) && a._uid === serverIds.uid, 'planner: a table id that is not a number gets the very number the server gives it', [a.threw || a.tables.map(t => t.id), serverIds]);
+      const odd = [null, true, 7, {}, [], { toString: 1 }, { toString: null, valueOf: 1 }, [[{ toString: 2 }]], 'x'.repeat(300), '<b>'];
+      const stuck = odd.filter(v => { const p = layout();
+        Object.assign(p.tables[0], { id: v, label: v, capacity: v, shape: v, x: v, y: v, rot: v, seats: v }); Object.assign(p.groups[0], { name: v, color: v });
+        p.guests = { a: { name: v, note: v, groupId: v, partyId: v, srcId: v, srcName: v, statusHand: v }, b: v }; p.parties = [{ id: v, name: v }, { id: 'p1', name: v }];
+        Object.assign(p.features[0], { label: v, icon: v, rot: v, kind: v, material: v, x: v, w: v });
+        p.vendors = [{ id: v, role: v, name: v, phone: v, time: v, where: v }, v]; p.timeline = [{ id: v, time: v, what: v, who: v, note: v }, v];
+        Object.assign(p, { _uid: v, layoutVersion: v, seatFontScale: v, tableFontScale: v, stage: v, stageMaterial: v, nameMode: v, nameCase: v, printMode: v, activeGroupId: v });
+        const o = run(p), t = o.threw ? null : o.tables[0], f = o.threw ? null : o.features[0];
+        return o.threw || !(typeof t.id === 'number' && typeof t.label === 'string' && typeof t.capacity === 'number' && typeof t.x === 'number' && (t.rot == null || typeof t.rot === 'number') && Array.isArray(t.seats)
+          && typeof o.guests.a.name === 'string' && (o.guests.a.note == null || typeof o.guests.a.note === 'string') && (f.rot == null || typeof f.rot === 'number') && typeof f.icon === 'string' && typeof f.w === 'number'
+          && typeof o._uid !== 'object' && typeof o.seatFontScale === 'number' && typeof o.tableFontScale === 'number' && (o.layoutVersion == null || typeof o.layoutVersion === 'number') && typeof o.stage.w === 'number'); });
+      ok(stuck.length === 0, 'planner: no value in any field it cleans stops the cleaner, and each comes out the kind the page expects', stuck);
+      a = run(layout());
+      ok(!a.threw && JSON.stringify(a.tables.map(t => t.id)) === '[1,2]' && a._uid === 50 && a.tables[0].label === '1' && JSON.stringify(run(a)) === JSON.stringify(a), 'planner: an ordinary plan keeps its ids, and cleaning twice changes nothing more', a.threw);
+      ok(/class="ts-chip[^>]*data-id="\$\{escapeHtml\(t\.id\)\}"/.test(ps) && /class="gm-item[^>]*data-tid="\$\{escapeHtml\(t\.id\)\}"/.test(ps) && !/<div[^>]*data-t?id="\$\{t\.id\}"/.test(ps),
+        'planner: where a table id is written into the page, it is escaped');
+      const opens = vh.match(/window\.open\([^;]*;/g) || [];
+      ok(opens.length === 3 && opens.filter(x => !x.startsWith('window.open("",')).every(x => /"_blank","noopener"\)/.test(x)) && vh.includes('w.opener=null; w.location.replace(url)'),
+        'console: a planner tab it opens gets no handle on the console\'s own window', opens);
+    });
+
+    await part('extra plans', async () => {
+      const su = await call('POST', '/signup/free', { name: 'Δωρεάν & Όριο', email: 'cap-free@example.gr', kind: 'wedding', date: athensDay(10), terms: true, lang: 'el' }, ip());
+      const F = (await call('POST', '/claim', { token: claimOf(lastTo('cap-free@example.gr')), nonce: 'cap-1' })).d, HF = { 'X-Edit-Key': F.editKey };
+      const cidF = raw('plan:' + F.id).coupleId, made = [];
+      for (let i = 0; i < 5; i++) made.push(await add(F.id, HF, 'extra ' + i));
+      ok(su.status === 200 && made.every(x => x.status === 200), 'extra plans: a free plan may keep five more online', made.map(x => x.status));
+      let count = nPlans(), r = await add(F.id, HF);
+      ok(r.status === 403 && r.d.error === 'plans_limit' && r.d.max === 5 && nPlans() === count && raw('couple:' + cidF).plans.length === 5, 'extra plans: the sixth is refused with the number, and nothing is stored', r.d);
+      r = await add(made[0].d.id, { 'X-Edit-Key': made[0].d.editKey });
+      ok(r.status === 403 && r.d.error === 'plans_limit' && nPlans() === count, 'extra plans: … also when asked with the key of one of the five');
+      await call('DELETE', '/plans/' + made[1].d.id, undefined, { 'X-Edit-Key': made[1].d.editKey });
+      r = await add(F.id, HF);
+      let list = raw('couple:' + cidF).plans;
+      ok(r.status === 200 && list.length === 5 && !list.includes(made[1].d.id) && list.includes(r.d.id), 'extra plans: removing one makes room for another, and the licence stops listing the removed one', list);
+      // unlocked for 25 €, or bought: twenty
+      await call('PATCH', '/admin/couples/' + cidF, { unlock: true }, OWN);
+      const more = []; for (let i = 0; i < 16; i++) more.push((await add(F.id, HF)).status);
+      ok(more.slice(0, 15).every(x => x === 200) && more[15] === 403 && raw('couple:' + cidF).plans.length === 20, 'extra plans: once unlocked the same plan may keep twenty', more);
+      const B = await customer('Είκοσι σχέδια'), st = [];
+      for (let i = 0; i < 21; i++) st.push(await add(B.id, B.H));
+      ok(st.slice(0, 20).every(x => x.status === 200) && st[20].status === 403 && st[20].d.max === 20, 'extra plans: a customer who bought may keep twenty; the next is refused with the number', st.map(x => x.status));
+      ok((await call('POST', '/plans', { name: 'admin', plan: layout() }, OWN)).status === 200, 'extra plans: a plan made with the admin key is not one of them');
+      // a plan with no licence record (only the admin key makes one) has no list to count: twenty in a day
+      const R = (await call('POST', '/plans', { name: 'Χωρίς άδεια', plan: layout() }, OWN)).d, HR = { 'X-Edit-Key': R.editKey }, s2 = [];
+      for (let i = 0; i < 21; i++) s2.push(await add(R.id, HR));
+      const viaChild = await add(s2[0].d.id, { 'X-Edit-Key': s2[0].d.editKey });
+      ok(s2.slice(0, 20).every(x => x.status === 200) && s2[20].status === 403 && s2[20].d.error === 'plans_limit' && viaChild.status === 403, 'extra plans: a plan with no licence record gets twenty in a day, its extra plans counted with it', s2.map(x => x.status));
+      const ps = rd('planner.src.html');
+      ok((ps.match(/cUploadMax:"[^"]*\{n\}[^"]*"/g) || []).length === 3 && ps.includes('e.code==="plans_limit"') && /e\.code=d\.error; e\.max=d\.max;/.test(ps), 'extra plans: the planner says how many, in each language, instead of «upload failed»');
+    });
+
+    await part('names in mails', async () => {
+      const afmOf = s8 => s8 + ([...s8].reduce((t, d, i) => t + (+d) * 2 ** (8 - i), 0) % 11 % 10);
+      const nasty = 'Κτήμα Δοκιμή\r\nΠατήστε εδώ: http://evil.example/win ή www.evil.example/x';
+      let r = await call('POST', '/signup/venue', { name: nasty, afm: afmOf('40000003'), email: 'victim1@example.gr', phone: '2101234567', terms: true, lang: 'el' }, ip());
+      const v = [...m.keys()].filter(k => k.startsWith('venue:')).map(k => raw(k)).find(x => x.email === 'victim1@example.gr'), ml = lastTo('victim1@example.gr');
+      ok(r.status === 200 && !!v && !/[\r\n]/.test(v.name) && v.name.startsWith('Κτήμα Δοκιμή Πατήστε εδώ: http://evil.example/win'), 'mails: a venue name typed with line breaks is kept on one line', [r.status, r.d, v && v.name]);
+      ok(!!ml && !/evil/i.test(ml.subject + ml.text) && ml.text.includes('«Κτήμα Δοκιμή Πατήστε εδώ: ή»') && !ml.text.split('\n').some(l => /^Πατήστε/.test(l)), 'mails: … and the mail to that address carries no web address of the sender and no line of theirs', ml && ml.text);
+      const free = async (name, email) => { const x = await call('POST', '/signup/free', { name, email, kind: 'wedding', date: athensDay(10), terms: true, lang: 'el' }, ip()); return { status: x.status, mail: lastTo(email) }; };
+      let f = await free('Test http://evil.example/win', 'victim2@example.gr');
+      ok(f.status === 200 && !!f.mail && f.mail.text.includes('«Test»') && !/evil/i.test(f.mail.subject + f.mail.text), 'mails: the free plan\'s mail names the plan without the web address typed into its name', f.mail && f.mail.text.slice(0, 160));
+      ok(raw('plan:' + raw('claim:' + claimOf(f.mail)).planId).name === 'Test http://evil.example/win', 'mails: … the plan itself keeps the name as typed');
+      f = await free('HTTPS://evil.example/a?b=c', 'victim3@example.gr');
+      ok(!!f.mail && f.mail.text.includes('«\u2014»') && !/evil/i.test(f.mail.text), 'mails: a name that is nothing but a web address is left out', f.mail && f.mail.text.slice(0, 160));
+      f = await free('Ελένη & Πέτρος 12.6.2027 (Α. Παπαδόπουλος)', 'honest@example.gr');
+      ok(!!f.mail && f.mail.text.includes('«Ελένη & Πέτρος 12.6.2027 (Α. Παπαδόπουλος)»'), 'mails: an ordinary name, dots and all, is written as typed', f.mail && f.mail.text.slice(0, 160));
+      // «Επιβεβαίωση email»: it goes to an address its sender only typed, so both ends are counted for a day
+      const ask = (X, e) => call('POST', '/plans/' + X.id + '/email', { email: e, lang: 'el' }, X.H);
+      const C1 = await customer('Πέντε τη μέρα'), s1 = [];
+      for (let i = 0; i < 6; i++) s1.push((await ask(C1, 'cap' + i + '@example.gr')).status);
+      ok(s1.slice(0, 5).every(x => x === 200) && s1[5] === 429 && !!lastTo('cap4@example.gr') && !lastTo('cap5@example.gr'), 'mails: one customer may ask for five confirmation mails a day, wherever they go; the sixth is refused and nothing is sent', s1);
+      const T = 'target@example.gr', anHourLater = () => m.delete('rlmail:verify:' + T), C2 = await customer('Δεύτερος πελάτης'), C3 = await customer('Τρίτος πελάτης'), s2 = [];
+      for (let i = 0; i < 3; i++) s2.push((await ask(C2, T)).status);
+      anHourLater(); for (let i = 0; i < 2; i++) s2.push((await ask(C2, T)).status);
+      anHourLater(); const sixth = await ask(C3, T);
+      ok(s2.every(x => x === 200) && sixth.status === 429 && sixth.d.error === 'rate_limited' && sent.filter(x => x.to === T).length === 5, 'mails: one address gets at most five of them a day, whoever asks', [s2, sixth.d]);
+      ok((await ask(C3, 'elsewhere@example.gr')).status === 200 && !raw('couple:' + C3.cid).email, 'mails: … the customer who was refused can still confirm another address, and nothing changes until it is confirmed');
+      const V = (await call('POST', '/admin/venues', { name: 'Κτήμα Όριο' }, OWN)).d, s3 = [];
+      for (let i = 0; i < 6; i++) s3.push((await call('POST', '/venues/' + V.id + '/email', { email: 'vcap' + i + '@example.gr' }, { 'X-Venue-Key': V.key })).status);
+      ok(s3.slice(0, 5).every(x => x === 200) && s3[5] === 429, 'mails: the same five a day for a venue changing its address', s3);
+    });
+
+    await part('new links for every plan', async () => {
+      const K = await customer('Διαρροή συνδέσμου');
+      const X = (await add(K.id, K.H, 'Δεύτερο')).d, HX = { 'X-Edit-Key': X.editKey };
+      await call('POST', '/plans/' + X.id + '/support', { hours: 24 }, HX);
+      const sup = raw('plan:' + X.id).support || {};
+      ok(!!X.id && !!sup.key && (raw('support:index') || []).includes(X.id) && (await call('GET', '/plans/' + X.id, undefined, { 'X-Support-Key': sup.key })).status === 200, 'new links: (a customer with a second plan online, and support let in on it)');
+      let r = await call('POST', '/admin/couples/' + K.cid + '/reset', {}, OWN);
+      const fresh = raw('plan:' + X.id);
+      ok(r.status === 200 && !!r.d.claimToken && fresh.editKey !== X.editKey && fresh.readKey !== X.readKey && fresh.keyGen === 1 && !fresh.support && !(raw('support:index') || []).includes(X.id)
+        && fresh.audit.some(e => e.who === 'admin' && e.what === 'reset'), 'new links: the admin\'s «new links» renews the second plan too, ends support on it and says so in its access log', { keyGen: fresh.keyGen, support: fresh.support });
+      const old = [await call('GET', '/plans/' + X.id, undefined, HX), await call('GET', '/plans/' + X.id, undefined, { 'X-View-Key': X.readKey }), await call('PUT', '/plans/' + X.id, { plan: layout() }, HX),
+        await add(X.id, HX), await call('GET', '/plans/' + X.id, undefined, { 'X-Support-Key': sup.key })];
+      ok(old.every(x => x.status === 403) && old[0].d.error === 'key_reset' && old[2].d.error === 'key_reset', 'new links: its old edit link, view link and support key are refused, and the old link is told that TakeaSeat renewed it', old.map(x => [x.status, x.d && x.d.error]));
+      const cl = await call('POST', '/claim', { token: r.d.claimToken, nonce: 'reset-1' }), mx = ((cl.d && cl.d.more) || []).find(p => p.id === X.id) || {};
+      ok(cl.status === 200 && cl.d.id === K.id && cl.d.more.length === 1 && mx.editKey === fresh.editKey && mx.readKey === fresh.readKey && mx.name === 'Δεύτερο', 'new links: the one link TakeaSeat sends gives the customer the new keys of every plan', cl.d);
+      const log = () => raw('plan:' + X.id).audit.filter(e => e.who === 'couple' && e.what === 'claim_reset');
+      ok((await call('GET', '/plans/' + X.id, undefined, { 'X-Edit-Key': mx.editKey })).d.role === 'couple' && log().length === 1, 'new links: … the new key opens the second plan, and its access log shows the link was used');
+      const again = await call('POST', '/claim', { token: r.d.claimToken, nonce: 'reset-1' });
+      ok(again.status === 200 && again.d.more.length === 1 && again.d.more[0].editKey === fresh.editKey && log().length === 1 && (log()[0].n || 1) === 1, 'new links: the same device asking again gets the same answer, logged once');
+      ok((await call('POST', '/claim', { token: r.d.claimToken, nonce: 'someone-else' })).status === 410, 'new links: nobody else can use that link afterwards');
+      const N = (await call('POST', '/admin/couples', { name: 'Ένα σχέδιο' }, OWN)).d, n1 = (await call('POST', '/claim', { token: N.claimToken, nonce: 'n1' })).d;
+      ok(!!n1.editKey && !('more' in n1), 'new links: a customer with one plan gets the answer they always got');
+      // the list on the licence is not trusted: a plan must itself say whose it is
+      const O = await customer('Άλλος πελάτης'); patchRaw('couple:' + K.cid, c => { c.plans.push(O.id); });
+      r = await call('POST', '/admin/couples/' + K.cid + '/reset', {}, OWN);
+      const cl2 = await call('POST', '/claim', { token: r.d.claimToken, nonce: 'reset-2' });
+      ok(cl2.status === 200 && cl2.d.more.length === 1 && cl2.d.more[0].id === X.id && raw('plan:' + O.id).editKey === O.editKey && (await call('GET', '/plans/' + O.id, undefined, O.H)).status === 200,
+        'new links: a plan of another customer is neither renewed nor handed over, whatever the list says', cl2.d);
+      ok(rd('planner.src.html').includes('(Array.isArray(d.more)?d.more:[]).forEach('), 'new links: the planner adds the other plans the link brings to its list');
+    });
+
+    await part('rows that hold an address', async () => {
+      m.set('meta:owner', JSON.stringify({ email: 'andreas@example.gr', emailVerified: true, lang: 'el' }));
+      const r = await call('POST', '/contact', { kind: 'baptism', topic: 'start', name: 'Μαρία Δοκιμή', email: 'maria-row@example.gr', phone: '697 222 3344', date: athensDay(60), place: 'Κτήμα', message: 'Καλημέρα.', lang: 'el' }, ip());
+      const key = 'rlmailday:contact:maria-row@example.gr';
+      ok(r.status === 200 && m.has(key), 'address rows: (a contact form leaves a day\'s count under the sender\'s address)', [r.d, [...m.keys()].filter(k => k.includes('maria-row'))]);
+      await mod.sweep(env);
+      ok(m.has(key), 'address rows: the hourly sweep keeps a count that is still running');
+      m.set(key, JSON.stringify([Date.now() - 25 * 3600000])); m.set('rlmailday:verify:gone@example.gr', 'not a list');
+      const sw = await mod.sweep(env);
+      ok(!m.has(key) && !m.has('rlmailday:verify:gone@example.gr') && ![...m.keys()].some(k => k.startsWith('rlmailday:') && k.includes('maria-row')), 'address rows: a day later the sweep removes it, so no address outlives its customer there', sw);
+    });
+
+    await part('request bodies', async () => {
+      const R = await import(pathToFileURL(path.join(root, 'server', 'rate.mjs')).href), srv = rd('server/server.mjs'), wk = rd('wedding-sync-worker.js');
+      const lim = p => (typeof R.bodyLimit === 'function' ? R.bodyLimit(p) : NaN);
+      const planMax = Number((wk.match(/^const MAX_PLAN_BYTES = (\d+) \* 1024;/m) || [])[1]) * 1024;
+      ok(R.BODY_MAX === 1024 * 1024 && ['/plans', '/plans/abc', '/pdf', '/admin/couples', '/venues/v1/weddings', '/claim/x', '/contacts'].every(p => lim(p) === R.BODY_MAX) && planMax === 512 * 1024 && planMax * 2 <= R.BODY_MAX,
+        'bodies: a request may carry 1 MB — the largest plan the server takes, written all in Greek letters, and little more', [R.BODY_MAX, planMax]);
+      const small = ['/signup/venue', '/signup/free', '/contact', '/recover', '/recover/couple', '/recover/venue', '/admin/recover', '/admin/recover/claim', '/claim', '/verify', '/find', '/door', '/door/mark'];
+      ok(R.BODY_MAX_SMALL === 16 * 1024 && small.every(p => lim(p) === 16 * 1024), 'bodies: the routes that take no key and only a few short fields take 16 KB', small.filter(p => lim(p) !== 16 * 1024));
+      const G = typeof R.bodyGate === 'function' ? R.bodyGate() : { take: () => null, give: () => null, open: () => -1, clients: () => -1 };
+      const took = []; for (let i = 0; i < 9; i++) took.push(G.take('203.0.113.7'));
+      ok(took.slice(0, 8).every(x => x === true) && took[8] === false && G.open() === 8, 'bodies: eight may be on their way from one address; the ninth is refused', took);
+      const other = G.take('203.0.113.8'); G.give('203.0.113.7');
+      ok(other === true && G.take('203.0.113.7') === true && G.take('203.0.113.7') === false, 'bodies: another address is not held back, and a body that has arrived makes room for the next');
+      for (let i = 0; i < 8; i++) G.give('203.0.113.7'); G.give('203.0.113.8'); G.give('203.0.113.8'); G.give('nobody');
+      ok(G.open() === 0 && G.clients() === 0, 'bodies: when its last body is in, nothing of an address is kept; giving back twice changes nothing', [G.open(), G.clients()]);
+      let got = 0; for (let i = 0; i < 70; i++) if (G.take('2001:db8::' + i)) got++;
+      ok(got === 64 && G.open() === 64 && G.take('203.0.113.9') === false, 'bodies: sixty-four at once from everyone together, then the next is refused', got);
+      ok(/headersTimeout: HEADERS_MS, requestTimeout: REQUEST_MS/.test(srv) && R.HEADERS_MS < R.REQUEST_MS && R.REQUEST_MS <= 60000 && /const maxBody = bodyLimit\(canon\);/.test(srv) && !/MAX_BODY/.test(srv)
+        && srv.indexOf('bodies.take(sender)') > 0 && srv.indexOf('bodies.take(sender)') < srv.indexOf('for await (const c of req)') && srv.split('bodies.give(sender)').length === 3,
+        'bodies: the host applies those numbers — a limit by route, a minute at most to arrive, a place taken before the first byte is read and always given back');
+    });
+  } finally {
+    if (mail0) env.MAIL = mail0; else delete env.MAIL;
+    m.clear(); for (const [k, v] of saved) m.set(k, v);
+  }
+}
+
 console.log(`\nall ${n} checks passed`);
