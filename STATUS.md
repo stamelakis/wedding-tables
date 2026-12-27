@@ -5,8 +5,7 @@ Updated: 2026-12-27
 **Status:** Live runs `4c19b87` (deployed 2026-12-17, pre-deploy backup
 `/opt/backups/takeaseat-20261217-200632.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is built and
 committed on this PC only** (2026-12-27; references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11): **not pushed, not
-deployed; the deploy waits on Andreas.** Batches 2–10 are items 2–4 under Next. New on live since November,
-each in History: the unseated-guests reminder
+deployed; the deploy waits on Andreas.** New on live since November, each in History: the unseated-guests reminder
 mail, admin.html on a phone, «we draw your hall from a photo», the day-after questions, the English page for
 weddings in Greece, «Άμεση έναρξη» for any date, «Είσοδος (αφίξεις)». Live since 2026-11-09: «Πρόγραμμα» (not seen
 on a real online plan or on paper), «Συνεργάτες», and place and table cards in «Εκτύπωση» (fold not seen on a real
@@ -49,10 +48,10 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
-- **Deploy review batch 1: yes or no?** It is built, tested and committed on this PC; nothing is pushed. On your
-  «ναι» a session pushes and deploys in one step (the deploy backs up first, runs the suite, checks health and rolls
-  back by itself on failure).
-- **Decision D1 holds back reference 1.02** of that batch: answer with its letter and a session does it.
+- **Deploy review batch 1: yes or no?** Built, tested and committed on this PC; nothing is pushed. On your «ναι» a
+  session pushes and deploys in one step (the deploy backs up first and rolls back by itself on failure).
+- **Decision D1 holds back reference 1.02** of that batch: answer with its letter and a session does it, together
+  with the batch's two small follow-ups (Next #1) if you say yes to them.
 - **Read one new Greek sentence** (the planner says it when a customer has the most extra plans online): «Έχετε ήδη
   {n} επιπλέον σχέδια online. Για να ανεβάσετε άλλο, αφαιρέστε πρώτα ένα από το cloud.» The numbers are 20, and 5 on a
   free plan: say if they suit you.
@@ -136,8 +135,8 @@ Read the note under that list before the first commit.
   (waits on D1). 61 new checks (2129 in all, section 31 of the suite): on the code before the batch 43 of them fail
   and 6 more are not reached, all in that section. Each planner case was reproduced on the local copy first and seen
   fixed there; the host's new limits were measured against the old code; the console's new tabs were tried in a real
-  browser. A second agent then tried all seven references as a user would: all passed, and its remarks were handled
-  in the batch's second commit. Security review: nothing open in the first change; one point on the last small change,
+  browser. A second agent then tried all seven references as a user would: all passed; two of its remarks were fixed
+  in the batch's second commit and two are the follow-ups named under Next #1. Security review: nothing open in the first change; one point on the last small change,
   fixed with its check before the commit. The suite also passes on Node 22, the server's version. Planner outputs up
   to date. The new rules are in `CLAUDE.md` and HANDOFF §10; schema step 3 runs once at the next start.
 - 2026-12-26: **Full review of the platform** on Andreas's eight points (security, bugs, wording, screens at four sizes,
