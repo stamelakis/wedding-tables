@@ -48,8 +48,9 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
-- **D1 is answered: A** (2026-12-27), with a second way for guests. Its shape waits on your yes to four points
-  (`REVIEW-2026-12-26-followups.local.md`), and on whether the batch's two small follow-ups (Next #1) go with it.
+- **D1 is answered: A** (2026-12-27), with a second way for guests. Its shape waits on one last point, how a guest
+  learns his table (`REVIEW-2026-12-26-followups.local.md`), and on whether the batch's two small follow-ups
+  (Next #1) go with it.
 - **Read one new Greek sentence** (live since 2026-12-27; the planner says it when a customer has the most extra
   plans online): «Έχετε ήδη
   {n} επιπλέον σχέδια online. Για να ανεβάσετε άλλο, αφαιρέστε πρώτα ένα από το cloud.» The numbers are 20, and 5 on a
