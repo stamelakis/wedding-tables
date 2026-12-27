@@ -37,7 +37,7 @@ is on — §1c; otherwise send the **claim link** yourself, §1b). Never again a
 | **Γραφείο εκδηλώσεων** (phase 4, 2026-11-04) | console key in `venue.html?of=1` | a `venue:` row with `custType:"organiser"`: everything a venue can do, with its own word on its and its client's screens. Signs up alone, ticks `dpa.html` first, and may copy names and seats from an old event. See section 1k. |
 | **Couple** | edit link `#key=` (from the venue, or claimed from TakeaSeat) | couple-owned plan: everything, incl. inviting support and making new links. Venue plan: guests, seating, groups, invitations, print — plus whatever the venue allows. |
 | **Support** | `#support=` link from the admin's support list, only while the owner's invitation lasts (24 h / 3 d / 7 d) | opens **view-only**, "Ενεργοποίηση επεξεργασίας" to fix things; nothing is stored in the helper's browser; cannot delete, rename, copy, extend, or keep access via sync codes. Every open/save is in the owner's access log. |
-| **Viewer** | view link `#view=` | read only, and names and seats only: no guest notes, statuses, invitations, «Συνεργάτες» or «Πρόγραμμα» (section 1o). |
+| **Viewer** | view link `#view=` | read only, and names, seats and group colours only: no guest notes, statuses, group names, invitations, «Συνεργάτες» or «Πρόγραμμα» (section 1o). |
 
 - **Server is the authority** (`wedding-sync-worker.js`): reads need a credential (a plan id alone is not enough);
   couple edits on venue plans pass through `enforcePerms` (locked parts are copied back from the stored plan and the
@@ -498,17 +498,19 @@ guests still coming have no seat. It says how many, never who; «probable» gues
 
 In ☁ one block, «Για τους καλεσμένους», offers both; either can be on, and nothing switches the other off.
 
-- **The view link (`#view=`, role `viewer`)** gets the room, the tables, the names and the seats. `seatsOnly` in the
-  worker is what it receives: allowlists (`VIEW_PLAN`, `VIEW_TABLE`, `VIEW_FEATURE`, `VIEW_GROUP`, `VIEW_GUEST`), no
-  guest notes, statuses, invitations, «Συνεργάτες» or «Πρόγραμμα», and a cancelled guest is left out. The same on the
+- **The view link (`#view=`, role `viewer`)** gets the room, the tables, the names, the seats and the group colours.
+  `seatsOnly` in the worker is what it receives: allowlists (`VIEW_PLAN`, `VIEW_TABLE`, `VIEW_FEATURE`, `VIEW_GROUP`,
+  `VIEW_GUEST`), no guest notes, statuses, group names, invitations, «Συνεργάτες» or «Πρόγραμμα», and a cancelled guest is left out. The same on the
   old keyless read and on a viewer's PDF. A new field of the plan is not seen by a viewer unless it is added there.
-- **The planner** shows a viewer no invitations, «Συνεργάτες» or «Πρόγραμμα», and their CSV, Excel and A–Z lists carry
-  names and tables only. The copy is marked `_seatsOnly`: it is never edited, never sent back (a `PUT` with it is
+- **The planner** shows a viewer no invitations, group list, «Συνεργάτες» or «Πρόγραμμα», and their CSV, Excel and A–Z lists carry
+  names and tables only. A file or a duplicate made from that copy keeps names and seats, no groups (`ownPlan`), and any
+  «Αντικατάσταση» import that would erase notes, marks, invitations, groups, partners or programme says how many (`importLosses`). The copy is marked `_seatsOnly`: it is never edited, never sent back (a `PUT` with it is
   refused), and it is replaced by the whole plan as soon as the same browser gets an edit key.
 - **The finder** (`trapezi.html`, `POST /find`) is the link to send and the QR for the door. A guest sees their own line
   only; a cancelled guest is not found. It answers from 7 days before the event to 2 days after. Whoever may write guest
   names switches it on, in its own panel.
-- **Chosen (Andreas, 2026-12-27):** seats only, for every view link. Rejected: keeping «Συνεργάτες» and «Πρόγραμμα» on
+- **Chosen (Andreas, 2026-12-27):** seats only, for every view link. The group colours travel, the group names do not:
+  they are the couple's own words. Rejected: keeping «Συνεργάτες» and «Πρόγραμμα» on
   it for the DJ and the photographer; they get those sheets on paper or PDF from whoever prints them.
 
 ## 2. Architecture

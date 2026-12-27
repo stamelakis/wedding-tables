@@ -159,6 +159,7 @@
   .search .clr{ position:absolute; right:4px; top:50%; transform:translateY(-50%); border:none; background:none; color:var(--faint); cursor:pointer; font-size:14px; padding:6px; display:none; }
   .search.has .clr{ display:block; }
   .chips{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+  #groupList[hidden]{ display:none; }   /* display:flex would beat the hidden attribute */
   .chip{ display:inline-flex; align-items:center; gap:5px; padding:4px 9px 4px 7px; border-radius:20px; border:1.5px solid var(--line); background:var(--card); cursor:pointer; font-size:12px; user-select:none; touch-action:manipulation; transition:background .1s,border-color .1s; }
   .chip:hover{ background:var(--paper); }
   .chip.active{ border-color:var(--ink); background:var(--paper); }
@@ -1668,7 +1669,10 @@ el:{
   im_replaceNames:"Αντικατάσταση ονομάτων", im_replaceNames_d:"Η λίστα αντικαθίσταται· τα τραπέζια αδειάζουν, η διάταξη μένει.",
   im_replaceSeating:"Αντικατάσταση ονομάτων και θέσεων", im_replaceSeating_d:"Ποιος κάθεται με ποιον περνά στα δικά σας τραπέζια (ίδιο όνομα, αλλιώς ίδια σειρά). Η διάταξη μένει· τραπέζι μεγαλώνει ή προστίθεται μόνο αν το αρχείο καθίζει περισσότερους.",
   im_replaceAll:"Αντικατάσταση όλων", im_replaceAll_d:"Χώρος, τραπέζια, διακόσμηση και ονόματα — όλα από το αρχείο.",
-  importConfirmReplace:"Να αντικατασταθούν τα τωρινά δεδομένα με αυτά του αρχείου; (Αναίρεση με ↶)", tMergedPlan:"Εισαγωγή: {g} ονόματα · {t} τραπέζια", tMergedPlanAdded:" · {a} νέα τραπέζια", tMergedPlanGrown:" · {c} μεγάλωσαν",
+  importConfirmReplace:"Να αντικατασταθούν τα τωρινά δεδομένα με αυτά του αρχείου; (Αναίρεση με ↶)",
+  importConfirmLoss:"Προσοχή: το αρχείο έχει λιγότερα από το σχέδιό σας. Με την αντικατάσταση θα σβηστούν: {list}.\n\nΝα γίνει η αντικατάσταση; (Αναίρεση με ↶)",
+  impNotes:"σημειώσεις καλεσμένων", impMarks:"ενδείξεις «πιθανή» ή «ακυρώθηκε»", impInv:"προσκλητήρια", impGroups:"καλεσμένοι που μένουν χωρίς ομάδα",
+  impVendors:"συνεργάτες", c_impVendors:"συνεργάτες της εκδήλωσης", impProgramme:"γραμμές του προγράμματος", tMergedPlan:"Εισαγωγή: {g} ονόματα · {t} τραπέζια", tMergedPlanAdded:" · {a} νέα τραπέζια", tMergedPlanGrown:" · {c} μεγάλωσαν",
   cloudTitle:"Κοινή χρήση & συγχρονισμός", cloudOk:"Συγχρονισμένο", cloudPending:"Αποθήκευση…", cloudErr:"Εκτός σύνδεσης", cloudIdle:"",
   cCodeHas:"Οι συσκευές σας συνδέονται με αυτόν τον ιδιωτικό <strong>κωδικό συγχρονισμού</strong>. Εισαγάγετέ τον σε άλλη συσκευή για να βλέπετε εκεί όλα τα σχέδιά σας.", cCodeCopy:"Αντιγραφή κωδικού", cRefresh:"ανανέωση σχεδίων τώρα", cDisconnect:"αποσύνδεση αυτής της συσκευής",
   cCodeNone:"<strong>Συγχρονισμός σε όλες τις συσκευές σας.</strong> Δημιουργήστε έναν ιδιωτικό κωδικό και εισαγάγετέ τον στο κινητό ή σε άλλον υπολογιστή.", cCodeGen:"Δημιουργία κωδικού συγχρονισμού", cCodePh:"…ή επικολλήστε κωδικό από άλλη συσκευή", cJoin:"Σύνδεση",
@@ -1694,7 +1698,7 @@ el:{
   findSees:"Ο καλεσμένος βλέπει μόνο το δικό του όνομα και το τραπέζι του. Ποτέ τη λίστα, ποτέ άλλα ονόματα. Αν ταιριάζουν πάνω από 5 ονόματα, δεν του δείχνουμε κανένα — του ζητάμε να γράψει και το μικρό του όνομα. Όσοι είναι σημειωμένοι «ακυρώθηκε» δεν εμφανίζονται.",
   findRotHint:"Ο «νέος κωδικός» αλλάζει τον σύνδεσμο: αυτός που έχετε ήδη στείλει και κάθε QR που έχει τυπωθεί σταματούν να δουλεύουν. Χρησιμοποιήστε τον μόνο αν ο σύνδεσμος διέφυγε.",
   findRotConfirm:"Νέος κωδικός; Ο σύνδεσμος που στείλατε και κάθε QR που τυπώσατε (λίστα και αφίσα) σταματούν να δουλεύουν αμέσως. Θα πρέπει να στείλετε τον νέο και να τυπώσετε ξανά.",
-  findPrintHint:"Για να τυπώσετε το QR: ⋯ → Εκτύπωση. Το μικρό QR μπαίνει πάνω στη λίστα της πόρτας· η «Αφίσα εισόδου» είναι μία σελίδα A4 με μεγάλο QR.", findMsgL:"Έτοιμο μήνυμα για όλους τους καλεσμένους", findMsg:"Βρείτε το τραπέζι σας για τον γάμο μας: {url}", findMsgCopy:"Αντιγραφή μηνύματος",
+  findPrintHint:"Για να τυπώσετε το QR: ⋯ → Εκτύπωση. Το μικρό QR μπαίνει πάνω στη λίστα της πόρτας· η «Αφίσα εισόδου» είναι μία σελίδα A4 με μεγάλο QR.", findMsgL:"Έτοιμο μήνυμα για όλους τους καλεσμένους", findMsg:"Βρείτε το τραπέζι σας στον γάμο μας: {url}", findMsgCopy:"Αντιγραφή μηνύματος",
   findAfter:"Ο γάμος πέρασε: δεν ανοίγει πια νέος σύνδεσμος ή QR, αλλά αυτόν που τρέχει μπορείτε να τον κλείσετε εδώ.",
   findLockedMsg:"Ο γάμος πέρασε — δεν ανοίγει πια νέος σύνδεσμος ή QR. Το κλείσιμο δουλεύει πάντα.",
   mDoor:"Είσοδος (αφίξεις)", doorWhat:"Ένας σύνδεσμος για όσους υποδέχονται τους καλεσμένους στην είσοδο: γράφουν ένα όνομα, βλέπουν το τραπέζι και πατούν «Ήρθε». Με αυτόν τον σύνδεσμο δεν αλλάζει τίποτε άλλο στο σχέδιο.",
@@ -1708,7 +1712,7 @@ el:{
   doorAfter:"Η είσοδος έκλεισε και οι αφίξεις σβήστηκαν.", doorFail:"Δεν φορτώθηκαν οι αφίξεις. Δοκιμάστε «Ανανέωση».",
   tDoorOn:"Ο σύνδεσμος εισόδου είναι ενεργός. Στείλτε τον σε όσους θα είναι στην είσοδο.", tDoorOff:"Ο σύνδεσμος εισόδου σταμάτησε. Οι αφίξεις που σημειώθηκαν μένουν.", tDoorRotated:"Νέος σύνδεσμος εισόδου. Ο παλιός δεν ανοίγει πια: στείλτε τον νέο.",
   atDoorOn:"άνοιξε τον σύνδεσμο εισόδου", atDoorOff:"σταμάτησε τον σύνδεσμο εισόδου", atDoorRot:"έδωσε νέο σύνδεσμο εισόδου",
-  tFindOn:"Ενεργό — τυπώστε τη λίστα ή την αφίσα με το QR", tFindOff:"Κλειστό — το QR δεν απαντά πια", tFindRotated:"Νέος κωδικός — τυπώστε ξανά λίστα και αφίσα",
+  tFindOn:"Ενεργό — στείλτε τον σύνδεσμο ή τυπώστε λίστα και αφίσα με το QR", tFindOff:"Κλειστό — ο σύνδεσμος και το QR δεν απαντούν πια", tFindRotated:"Νέος κωδικός — στείλτε τον νέο σύνδεσμο και τυπώστε ξανά λίστα και αφίσα",
   qrLine:"Βρες το τραπέζι σου", pmPoster:"Αφίσα εισόδου (A4) — μεγάλο QR «Βρες το τραπέζι σου»", posterEl:"Βρες το τραπέζι σου", posterEn:"Find your table",
   pmQrWhere:"Το QR «Βρες το τραπέζι σου» μπαίνει πάνω στις τέσσερις λίστες και στην αφίσα εισόδου. Τα δύο PDF δεν το έχουν.",
   pmCards:"Καρτελάκια θέσεων — ένα για κάθε καλεσμένο με θέση, 6 σε κάθε σελίδα, για κόψιμο και δίπλωμα",
@@ -1777,7 +1781,7 @@ el:{
   b_accViewExpired:"Αυτός ο σύνδεσμος δεν ισχύει πια — ζητήστε νέο από τους γονείς ή το κτήμα.",
   b_accSupportHintVenue:"Η TakeaSeat δεν ανοίγει τις εκδηλώσεις σας χωρίς πρόσκλησή σας — κάθε πρόσβαση καταγράφεται. Για βοήθεια, δώστε μας πρόσβαση σε αυτή τη βάπτιση για λίγο — τη διακόπτετε όποτε θέλετε.",
   b_printTitle:"Σχέδιο Τραπεζιών Βάπτισης", b_printWed:"Βάπτιση: {d}",
-  b_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της βάπτισης: ο σύνδεσμος και το QR ανοίγουν 7 ημέρες πριν από αυτήν και κλείνουν 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.", b_findMsg:"Βρείτε το τραπέζι σας για τη βάπτιση: {url}",
+  b_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της βάπτισης: ο σύνδεσμος και το QR ανοίγουν 7 ημέρες πριν από αυτήν και κλείνουν 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.", b_findMsg:"Βρείτε το τραπέζι σας στη βάπτιση: {url}",
   b_findWindow:"Ανοίγει {a} (7 ημέρες πριν τη βάπτιση) και κλείνει το βράδυ της {b} (2 ημέρες μετά). Έξω από αυτές τις μέρες ο καλεσμένος βλέπει ότι είναι κλειστό.",
   b_findAfter:"Η βάπτιση έγινε: δεν ανοίγει πια νέος σύνδεσμος ή QR, αλλά αυτόν που τρέχει μπορείτε να τον κλείσετε εδώ.",
   b_findLockedMsg:"Η βάπτιση έγινε — δεν ανοίγει πια νέος σύνδεσμος ή QR. Το κλείσιμο δουλεύει πάντα.",
@@ -1805,7 +1809,7 @@ el:{
   p_dateNudge:"Ορίστε την ημερομηνία της γιορτής.",
   p_findAfter:"Η γιορτή έγινε: δεν ανοίγει πια νέος σύνδεσμος ή QR, αλλά αυτόν που τρέχει μπορείτε να τον κλείσετε εδώ.",
   p_findLockedMsg:"Η γιορτή έγινε — δεν ανοίγει πια νέος σύνδεσμος ή QR. Το κλείσιμο δουλεύει πάντα.",
-  p_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της γιορτής: ο σύνδεσμος και το QR ανοίγουν 7 ημέρες πριν από αυτήν και κλείνουν 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.", p_findMsg:"Βρείτε το τραπέζι σας για τη γιορτή μας: {url}",
+  p_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της γιορτής: ο σύνδεσμος και το QR ανοίγουν 7 ημέρες πριν από αυτήν και κλείνουν 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.", p_findMsg:"Βρείτε το τραπέζι σας στη γιορτή μας: {url}",
   p_findWindow:"Ανοίγει {a} (7 ημέρες πριν τη γιορτή) και κλείνει το βράδυ της {b} (2 ημέρες μετά). Έξω από αυτές τις μέρες ο καλεσμένος βλέπει ότι είναι κλειστό.",
   p_goneVenue:"Η γιορτή διαγράφηκε από το κτήμα — αν έγινε κατά λάθος, το κτήμα μπορεί να ζητήσει επαναφορά.",
   p_groupsDefault:["Οικογένεια","Φίλοι","Συνάδελφοι","Παιδιά"], p_headTable:"Κεντρικό τραπέζι", p_lifeWas:"Η γιορτή σας έγινε στις {d}.",
@@ -1852,7 +1856,7 @@ el:{
   c_dateNudge:"Ορίστε την ημερομηνία της εκδήλωσης.",
   c_findAfter:"Η εκδήλωση έγινε: δεν ανοίγει πια νέος σύνδεσμος ή QR, αλλά αυτόν που τρέχει μπορείτε να τον κλείσετε εδώ.",
   c_findLockedMsg:"Η εκδήλωση έγινε — δεν ανοίγει πια νέος σύνδεσμος ή QR. Το κλείσιμο δουλεύει πάντα.",
-  c_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της εκδήλωσης: ο σύνδεσμος και το QR ανοίγουν 7 ημέρες πριν από αυτήν και κλείνουν 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.", c_findMsg:"Βρείτε το τραπέζι σας για την εκδήλωσή μας: {url}",
+  c_findNoDate:"Χρειάζεται πρώτα η ημερομηνία της εκδήλωσης: ο σύνδεσμος και το QR ανοίγουν 7 ημέρες πριν από αυτήν και κλείνουν 2 ημέρες μετά. Ορίστε την στο ⋯ → «Πρόσβαση & υποστήριξη» και ξαναελάτε εδώ.", c_findMsg:"Βρείτε το τραπέζι σας στην εκδήλωσή μας: {url}",
   c_findWindow:"Ανοίγει {a} (7 ημέρες πριν την εκδήλωση) και κλείνει το βράδυ της {b} (2 ημέρες μετά). Έξω από αυτές τις μέρες ο καλεσμένος βλέπει ότι είναι κλειστό.",
   c_goneVenue:"Η εκδήλωση διαγράφηκε από το κτήμα — αν έγινε κατά λάθος, το κτήμα μπορεί να ζητήσει επαναφορά.",
   c_groupsDefault:["Διοίκηση","Συνάδελφοι","Πελάτες","Συνεργάτες"], c_headTable:"Κεντρικό τραπέζι", c_headFacing:"βλέπει προς τη σκηνή",
@@ -2006,7 +2010,10 @@ en:{
   im_replaceNames:"Replace names", im_replaceNames_d:"The list is replaced; tables are emptied, the layout stays.",
   im_replaceSeating:"Replace names and seating", im_replaceSeating_d:"Who sits with whom is applied to your tables (same name, else same order). The layout stays; a table grows or is added only if the file seats more people.",
   im_replaceAll:"Replace everything", im_replaceAll_d:"Space, tables, decor and names — all from the file.",
-  importConfirmReplace:"Replace the current data with the file's? (Undo with ↶)", tMergedPlan:"Imported: {g} names · {t} tables", tMergedPlanAdded:" · {a} new tables", tMergedPlanGrown:" · {c} enlarged",
+  importConfirmReplace:"Replace the current data with the file's? (Undo with ↶)",
+  importConfirmLoss:"Careful: the file holds less than your plan. Replacing will erase: {list}.\n\nReplace anyway? (Undo with ↶)",
+  impNotes:"guest notes", impMarks:"“probable” or “cancelled” marks", impInv:"invitations", impGroups:"guests left without a group",
+  impVendors:"vendors", c_impVendors:"vendors", impProgramme:"timeline lines", tMergedPlan:"Imported: {g} names · {t} tables", tMergedPlanAdded:" · {a} new tables", tMergedPlanGrown:" · {c} enlarged",
   cloudTitle:"Share & sync", cloudOk:"Synced", cloudPending:"Saving…", cloudErr:"Offline", cloudIdle:"",
   cCodeHas:"Your devices are linked with this private <strong>sync code</strong>. Enter it on another device to see all your plans there.", cCodeCopy:"Copy code", cRefresh:"refresh plans now", cDisconnect:"disconnect this device",
   cCodeNone:"<strong>Sync across all your devices.</strong> Create a private code and enter it on your phone or another computer.", cCodeGen:"Create sync code", cCodePh:"…or paste a code from another device", cJoin:"Connect",
@@ -2032,7 +2039,7 @@ en:{
   findSees:"A guest sees only their own name and their table. Never the list, never other names. If more than 5 names match, they are shown none of them and asked to add their first name. Guests you have marked “cancelled” are not found.",
   findRotHint:"“New code” changes the link: the one you have already sent and every QR code already printed stop working. Use it only if the link got out.",
   findRotConfirm:"A new code? The link you sent and every QR code you printed (list and poster) stop working at once. You will have to send the new one and print again.",
-  findPrintHint:"To print the QR code: ⋯ → Print. The small code rides on the door list; “Entrance poster” is one A4 page with a big one.", findMsgL:"A ready message for all your guests", findMsg:"Find your table for our wedding: {url}", findMsgCopy:"Copy the message",
+  findPrintHint:"To print the QR code: ⋯ → Print. The small code rides on the door list; “Entrance poster” is one A4 page with a big one.", findMsgL:"A ready message for all your guests", findMsg:"Find your table at our wedding: {url}", findMsgCopy:"Copy the message",
   findAfter:"The wedding is over: no new link or QR code opens now, but the one that is running can be switched off here.",
   findLockedMsg:"The wedding is over — no new link or QR code opens. Switching it off always works.",
   mDoor:"Entrance (arrivals)", doorWhat:"A link for the people welcoming guests at the entrance: they type a name, see the table and tap “Arrived”. Nothing else in the plan can be changed with it.",
@@ -2046,7 +2053,7 @@ en:{
   doorAfter:"The entrance is closed and the arrivals have been erased.", doorFail:"The arrivals did not load. Try “Refresh”.",
   tDoorOn:"The entrance link is on. Send it to the people at the entrance.", tDoorOff:"The entrance link has stopped. Arrivals already marked stay.", tDoorRotated:"New entrance link. The old one no longer opens: send the new one.",
   atDoorOn:"switched the entrance link on", atDoorOff:"switched the entrance link off", atDoorRot:"made a new entrance link",
-  tFindOn:"On — print the list or the poster with the QR", tFindOff:"Off — the QR no longer answers", tFindRotated:"New code — print the list and the poster again",
+  tFindOn:"On — send the link, or print the list or the poster with the QR", tFindOff:"Off — the link and the QR no longer answer", tFindRotated:"New code — send the new link and print the list and the poster again",
   qrLine:"Find your table", pmPoster:"Entrance poster (A4) — a big “Find your table” QR", posterEl:"Βρες το τραπέζι σου", posterEn:"Find your table",
   pmQrWhere:"The “Find your table” QR rides on the four lists and on the entrance poster. The two PDFs do not carry it.",
   pmCards:"Place cards — one for each seated guest, 6 to a sheet, to cut and fold",
@@ -2114,7 +2121,7 @@ en:{
   b_accViewExpired:"This link no longer works — ask the parents or the venue for a new one.",
   b_accSupportHintVenue:"TakeaSeat never opens your events without your invitation — every access is logged. For help, give us access to this christening for a while — end it whenever you like.",
   b_printTitle:"Christening Seating Plan", b_printWed:"Christening: {d}",
-  b_findNoDate:"The christening date comes first: the link and the QR code open 7 days before it and close 2 days after. Set the date under ⋯ → “Access & support”, then come back here.", b_findMsg:"Find your table for the christening: {url}",
+  b_findNoDate:"The christening date comes first: the link and the QR code open 7 days before it and close 2 days after. Set the date under ⋯ → “Access & support”, then come back here.", b_findMsg:"Find your table at the christening: {url}",
   b_findWindow:"Opens {a} (7 days before the christening) and closes at the end of {b} (2 days after). Outside those days a guest is told it is closed.",
   b_findAfter:"The christening is over: no new link or QR code opens now, but the one that is running can be switched off here.",
   b_findLockedMsg:"The christening is over — no new link or QR code opens. Switching it off always works.",
@@ -2141,7 +2148,7 @@ en:{
   p_dateNudge:"Set the celebration date.",
   p_findAfter:"The celebration is over: no new link or QR code opens now, but the one that is running can be switched off here.",
   p_findLockedMsg:"The celebration is over — no new link or QR code opens. Switching it off always works.",
-  p_findNoDate:"The celebration date comes first: the link and the QR code open 7 days before it and close 2 days after. Set the date under ⋯ → “Access & support”, then come back here.", p_findMsg:"Find your table for our celebration: {url}",
+  p_findNoDate:"The celebration date comes first: the link and the QR code open 7 days before it and close 2 days after. Set the date under ⋯ → “Access & support”, then come back here.", p_findMsg:"Find your table at our celebration: {url}",
   p_findWindow:"Opens {a} (7 days before the celebration) and closes at the end of {b} (2 days after). Outside those days a guest is told it is closed.",
   p_goneVenue:"The venue deleted this celebration — if that was a mistake, the venue can ask for it to be restored.",
   p_groupsDefault:["Family","Friends","Colleagues","Children"], p_headTable:"Celebration table", p_lifeWas:"Your celebration took place on {d}.",
@@ -2185,7 +2192,7 @@ en:{
   c_capLocalOwn:"A plan that lives only on this device has up to {n} tables — the event's online plan has no such limit.",
   c_dateNudge:"Set the event date.", c_findAfter:"The event is over: no new link or QR code opens now, but the one that is running can be switched off here.",
   c_findLockedMsg:"The event is over — no new link or QR code opens. Switching it off always works.",
-  c_findNoDate:"The event date comes first: the link and the QR code open 7 days before it and close 2 days after. Set the date under ⋯ → “Access & support”, then come back here.", c_findMsg:"Find your table for our event: {url}",
+  c_findNoDate:"The event date comes first: the link and the QR code open 7 days before it and close 2 days after. Set the date under ⋯ → “Access & support”, then come back here.", c_findMsg:"Find your table at our event: {url}",
   c_findWindow:"Opens {a} (7 days before the event) and closes at the end of {b} (2 days after). Outside those days a guest is told it is closed.",
   c_goneVenue:"The venue deleted this event — if that was a mistake, the venue can ask for it to be restored.",
   c_groupsDefault:["Management","Colleagues","Clients","Partners"], c_headTable:"Main table", c_headFacing:"faces the stage",
@@ -2337,7 +2344,10 @@ de:{
   im_replaceNames:"Namen ersetzen", im_replaceNames_d:"Die Liste wird ersetzt; die Tische werden geleert, die Anordnung bleibt.",
   im_replaceSeating:"Namen und Sitzordnung ersetzen", im_replaceSeating_d:"Wer mit wem sitzt, wird auf Ihre Tische übertragen (gleicher Name, sonst gleiche Reihenfolge). Die Anordnung bleibt; ein Tisch wächst oder kommt hinzu nur, wenn die Datei mehr Personen setzt.",
   im_replaceAll:"Alles ersetzen", im_replaceAll_d:"Fläche, Tische, Deko und Namen — alles aus der Datei.",
-  importConfirmReplace:"Aktuelle Daten durch die der Datei ersetzen? (Rückgängig mit ↶)", tMergedPlan:"Importiert: {g} Namen · {t} Tische", tMergedPlanAdded:" · {a} neue Tische", tMergedPlanGrown:" · {c} vergrößert",
+  importConfirmReplace:"Aktuelle Daten durch die der Datei ersetzen? (Rückgängig mit ↶)",
+  importConfirmLoss:"Achtung: Die Datei enthält weniger als Ihr Plan. Beim Ersetzen wird gelöscht: {list}.\n\nTrotzdem ersetzen? (Rückgängig mit ↶)",
+  impNotes:"Notizen zu Gästen", impMarks:"Markierungen „wahrscheinlich“ oder „abgesagt“", impInv:"Einladungen", impGroups:"Gäste, die ihre Gruppe verlieren",
+  impVendors:"Dienstleister", c_impVendors:"Dienstleister", impProgramme:"Zeilen im Ablaufplan", tMergedPlan:"Importiert: {g} Namen · {t} Tische", tMergedPlanAdded:" · {a} neue Tische", tMergedPlanGrown:" · {c} vergrößert",
   cloudTitle:"Teilen & synchronisieren", cloudOk:"Synchron", cloudPending:"Speichern…", cloudErr:"Offline", cloudIdle:"",
   cCodeHas:"Ihre Geräte sind über diesen privaten <strong>Sync-Code</strong> verbunden. Geben Sie ihn auf einem anderen Gerät ein, um dort alle Pläne zu sehen.", cCodeCopy:"Code kopieren", cRefresh:"Pläne jetzt aktualisieren", cDisconnect:"dieses Gerät trennen",
   cCodeNone:"<strong>Auf allen Geräten synchron.</strong> Erstellen Sie einen privaten Code und geben Sie ihn am Handy oder einem anderen Computer ein.", cCodeGen:"Sync-Code erstellen", cCodePh:"…oder Code von einem anderen Gerät einfügen", cJoin:"Verbinden",
@@ -2377,7 +2387,7 @@ de:{
   doorAfter:"Der Eingang ist geschlossen, die Ankünfte wurden gelöscht.", doorFail:"Die Ankünfte wurden nicht geladen. Versuchen Sie „Aktualisieren“.",
   tDoorOn:"Der Eingangslink ist aktiv. Schicken Sie ihn an die Personen am Eingang.", tDoorOff:"Der Eingangslink ist gestoppt. Bereits markierte Ankünfte bleiben.", tDoorRotated:"Neuer Eingangslink. Der alte öffnet sich nicht mehr: Schicken Sie den neuen.",
   atDoorOn:"hat den Eingangslink eingeschaltet", atDoorOff:"hat den Eingangslink ausgeschaltet", atDoorRot:"hat einen neuen Eingangslink erstellt",
-  tFindOn:"Aktiv — drucken Sie die Liste oder das Plakat mit dem QR-Code", tFindOff:"Aus — der QR-Code antwortet nicht mehr", tFindRotated:"Neuer Code — Liste und Plakat neu drucken",
+  tFindOn:"Aktiv — verschicken Sie den Link oder drucken Sie Liste oder Plakat mit dem QR-Code", tFindOff:"Aus — Link und QR-Code antworten nicht mehr", tFindRotated:"Neuer Code — verschicken Sie den neuen Link und drucken Sie Liste und Plakat neu",
   qrLine:"Finde deinen Tisch", pmPoster:"Eingangsplakat (A4) — großer „Finde deinen Tisch“-QR-Code", posterEl:"Βρες το τραπέζι σου", posterEn:"Find your table",
   pmQrWhere:"Der QR-Code „Finde deinen Tisch“ ist auf den vier Listen und auf dem Eingangsplakat. Die beiden PDFs haben ihn nicht.",
   pmCards:"Tischkärtchen — eines für jeden Gast mit Platz, 6 pro Blatt, zum Ausschneiden und Falten",
@@ -3106,10 +3116,19 @@ function hasInv(id){ const g=state.guests[id]; return !!(g && g.partyId); }   //
 function invTitle(id){ const p=partyOf(id); return p?` · ✉ ${caseName(p.name)}`:""; }   // hovering any name anywhere says WHICH invitation
 function statusTag(id){ const s=gStatus(id); return STATUS_TXT(s)?`<span class="stag${s==="cut"?" cut":""}">${STATUS_TXT(s)}</span>`:""; }
 // ---------- a view link's copy ----------
-// The server sends a view link the room, the names and the seats only, and marks that copy `_seatsOnly`. It is shown,
-// never edited: a device that has since got the edit link stays read only until the whole plan is here, so the small
-// copy is never saved back over it (the server refuses that save too). Nothing made from it keeps the mark.
+// The server sends a view link the room, the names, the seats and the group colours only, and marks that copy `_seatsOnly`.
+// It is shown, never edited: a device that has since got the edit link stays read only until the whole plan is here, so the
+// small copy is never saved back over it (the server refuses that save too). Nothing made from it keeps the mark.
 function seatsCopy(){ return !!(state && state._seatsOnly); }
+// The plan as this device's own, or as a file. A view link's copy gives names and seats: its groups have no names, and
+// nameless groups would end up mixed into the plan they are imported into.
+function ownPlan(p){
+  const c={...p};
+  if(!c._seatsOnly) return c;
+  delete c._seatsOnly; c.groups=[];
+  c.guests=Object.fromEntries(Object.entries(c.guests||{}).map(([id,g])=>[id,{...g,groupId:null}]));
+  return c;
+}
 function otherCopy(d){ return !!(d&&d.plan&&d.plan.tables) && !!d.plan._seatsOnly!==seatsCopy(); }   // this device holds the other kind: take the server's, whatever the times say
 // ---------- the pip, as a button ----------
 // One mark, one meaning, everywhere he works: press it and the invitation opens in the left panel with the rest of
@@ -3228,7 +3247,7 @@ function buildSeat(t,i,relx,rely,fs,seatH){
     sw=seatWidthFor(shown,fs,gid); seat.style.backgroundColor=col; seat.style.width=sw+"px";   // colour only: the CSS gradient keeps the pill's sheen
     if(gStatus(gid)!=="confirmed"){ seat.style.borderStyle="dashed"; seat.style.borderColor="rgba(255,255,255,.9)"; seat.style.backgroundClip="padding-box"; }   // not-yet-confirmed: white dashes inside the pill, visible on any floor
     seat.innerHTML=`<span class="nm">${escapeHtml(shown)}</span>`;
-    seat.title=guestName(gid)+(guestGroup(gid)?` · ${guestGroup(gid).name}`:"")+statusTitle(gid)+invTitle(gid);
+    seat.title=guestName(gid)+(guestGroup(gid)?.name?` · ${guestGroup(gid).name}`:"")+statusTitle(gid)+invTitle(gid);
     seat.draggable=!isTouch&&!ACCESS.ro; seat.dataset.guestId=gid;   // touch moves with seatHold — no native (iOS) drag session competing
     // THE mark, on the floor where he actually works. Built here, in the one place a pill is ever made, so every
     // renderTables / renderFocus / renderAll puts it straight back — and a collided name carries it to the outer ring.
@@ -3445,6 +3464,7 @@ function renderTables(only){
 // Group chips: the active chip filters the guest list AND is the group new names join.
 function renderGroups(){
   const box=$("groupList"); box.innerHTML="";
+  box.hidden=seatsCopy();   // a view link has the group colours, never their names
   const counts={}; Object.keys(state.guests).forEach(id=>{ const g=state.guests[id].groupId; if(g)counts[g]=(counts[g]||0)+1; });
   const allChip=makeGroupChip({id:null,name:tr("all"),color:null}, Object.keys(state.guests).length, true); allChip.title=tr("noGroup"); box.appendChild(allChip);
   state.groups.forEach(g=> box.appendChild(makeGroupChip(g, counts[g.id]||0, false)) );
@@ -4201,8 +4221,7 @@ async function changeEventKind(to){
 }
 function duplicateProfile(){
   save(); const p=currentProfile(); const id=newProfileId();
-  const copy=JSON.parse(JSON.stringify(state)), cut=labTrim(copy,false,tableCapFor({}));   // the copy lives on this device only: 8 guest tables
-  delete copy._seatsOnly;   // a copy of a view link's plan is this device's own plan, free to edit
+  const copy=ownPlan(JSON.parse(JSON.stringify(state))), cut=labTrim(copy,false,tableCapFor({}));   // the copy lives on this device only: 8 guest tables
   try{ localStorage.setItem(planKey(id), JSON.stringify(copy)); }catch(e){}
   profiles.profiles.push({id, name:p.name+tr("copySuffix")}); profiles.activeId=id; saveProfilesIdx(); loadActive(); toast(tr("tProfileCopied"));
   if(cut) labCapNote(labCutMsg("labCapCut",cut));
@@ -6122,7 +6141,7 @@ function resetPlan(){
   applyStage(); $("stageFloor").value=state.stageMaterial; save(); renderAll();
   toast((cur&&cur.cloudId)?tr("tResetHist"):tr("tReset"),3500);
 }
-function planJSON(){ const cur=currentProfile(); return JSON.stringify({...state, _profileName:cur.name, _seatsOnly:undefined}, null, 2); }   // a saved file is an ordinary plan
+function planJSON(){ const cur=currentProfile(); return JSON.stringify({...ownPlan(state), _profileName:cur.name}, null, 2); }   // a saved file is an ordinary plan
 function planFilename(){ const cur=currentProfile(); const s=(cur.name||"").replace(/[^\p{L}\p{N}\-]+/gu,"_").replace(/^_+|_+$/g,""); return (s||"wedding")+".wedding.json"; }
 function copyText(ta){
   ta.focus(); ta.select(); try{ ta.setSelectionRange(0,999999); }catch(e){}
@@ -6140,11 +6159,23 @@ $("exportDownload").addEventListener("click",()=>{
 });
 $("exportClose").addEventListener("click",()=>$("exportModal").classList.remove("open"));
 function importMode(){ const r=document.querySelector('input[name="imode"]:checked'); return r?r.value:"new"; }
+// «Replace» drops what the file does not hold, and a view link's file holds names and seats only: say what would go.
+function importLosses(src, mode){
+  const list=x=>Array.isArray(x)?x:x&&typeof x==="object"?Object.values(x):[];
+  const count=p=>{ const gs=list(p.guests).filter(g=>g&&typeof g==="object");
+    return { impNotes:gs.filter(g=>g.note).length, impMarks:gs.filter(g=>g.status==="probable"||g.status==="cut").length,
+      impInv:list(p.parties).length, impGroups:gs.filter(g=>g.groupId).length,
+      ...(mode==="replaceAll"?{impVendors:list(p.vendors).length, impProgramme:list(p.timeline).length}:{}) }; };
+  const have=count(state), got=count(src);
+  return Object.keys(have).filter(k=>have[k]>got[k]).map(k=>`${tr(k)}: ${have[k]-got[k]}`);
+}
 function doImportData(s, suggested){
   if(s && typeof s==="object" && s.tables){
     const mode=importMode();
     if(mode==="new"){ importPlanAsProfile(s, suggested); return; }
-    if(mode.startsWith("replace")){ if(!confirm(tr("importConfirmReplace"))) return; wipeAllowedUntil=Date.now()+60000; }   // an emptied list is what was asked for: no wipe refusal, ↶ still works
+    if(mode.startsWith("replace")){ const lost=importLosses(s, mode);
+      if(!confirm(lost.length?tr("importConfirmLoss",{list:lost.join(" · ")}):tr("importConfirmReplace"))) return;
+      wipeAllowedUntil=Date.now()+60000; }   // an emptied list is what was asked for: no wipe refusal, ↶ still works
     mergePlanInto(s, mode);
   }
   else if(s && typeof s==="object" && s.importGuests){ mergeGuestList(s); }

@@ -916,7 +916,7 @@ function legend(K, x, y, w, groups) {   // group colour dots + names on one or t
 function usedGroups(K) {
   const { P, mode } = K, set = new Set();
   for (const t of P.tables) for (const gid of t.seats) { const g = gid && P.guests.get(gid); if (g && g.group && !(mode === 'keepsake' && g.cut)) set.add(g.group); }
-  return [...P.groups.values()].filter(g => set.has(g));
+  return [...P.groups.values()].filter(g => set.has(g) && g.name);   // a view link's copy has colours without names: no legend
 }
 
 // The credit lives in the footer strip that was already there — same corner, same grey, same size as the bare

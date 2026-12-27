@@ -1234,14 +1234,15 @@ function designFrom(src, own, people) {
   return p;
 }
 
-// What a view link reads: the room, the tables, the names and the seats, and nothing else. No notes, no «πιθανή» /
-// «ακυρώθηκε», no invitations, no «Συνεργάτες», no «Πρόγραμμα», and a guest marked «ακυρώθηκε» is not in it at all.
+// What a view link reads: the room, the tables, the names, the seats and the group colours, and nothing else. No notes,
+// no group names, no «πιθανή» / «ακυρώθηκε», no invitations, no «Συνεργάτες», no «Πρόγραμμα», and a guest marked
+// «ακυρώθηκε» is not in it at all.
 // Written as what goes, never as what is taken away: a field added later stays with the writers until someone adds it
 // here. `_seatsOnly` marks the copy, so it is never saved back over the plan it was cut from (PUT /plans/:id below).
 const VIEW_PLAN = ["stage", "stageMaterial", "layoutVersion", "_uid", "nameMode", "nameCase", "printMode", "seatFontScale", "tableFontScale"];
 const VIEW_TABLE = ["id", "shape", "label", "x", "y", "rot", "capacity"];
-const VIEW_FEATURE = ["id", "kind", "icon", "label", "material", "x", "y", "w", "h", "rot"];
-const VIEW_GROUP = ["id", "name", "color"];
+const VIEW_FEATURE = ["id", "kind", "icon", "label", "material", "x", "y", "w", "h", "rot", "cls", "text"];   // cls, text: decor of an old plan
+const VIEW_GROUP = ["id", "color"];   // never the name: it is the couple's own word
 const VIEW_GUEST = ["name", "groupId"];
 const only = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
 const onlyEach = (list, keys) => (Array.isArray(list) ? list : []).filter(o => o && typeof o === "object").map(o => only(o, keys));

@@ -6151,14 +6151,16 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
       const p = layout({ guests: JSON.parse(JSON.stringify(guests)), parties: [{ id: 'p1', name: 'ΠΡΟΣΚΛΗΤΗΡΙΟ-ΔΟΚΙΜΑΚΗ' }],
         vendors: [{ id: 'v1', role: 'DJ', name: 'ΣΥΝΕΡΓΑΤΗΣ-ΔΟΚΙΜΗΣ', phone: '6900000000', time: '19:00', where: 'πίστα' }],
         timeline: [{ id: 't1', time: '20:30', what: 'ΒΗΜΑ-ΠΡΟΓΡΑΜΜΑΤΟΣ', who: 'DJ', note: 'ΟΔΗΓΙΑ-ΒΗΜΑΤΟΣ' }],
-        activeGroupId: 'grp1', amelieVer: 'εκδοχή-amelie', seatFontScale: 1.2, nameMode: 'short', somethingNew: 'ΜΕΛΛΟΝΤΙΚΟ-ΠΕΔΙΟ' });
+        activeGroupId: 'grp1', amelieVer: 'εκδοχή-amelie', seatFontScale: 1.2, nameMode: 'short', somethingNew: 'ΜΕΛΛΟΝΤΙΚΟ-ΠΕΔΙΟ',
+        groups: [{ id: 'grp1', name: 'ΟΜΑΔΑ-ΧΟΡΤΟΦΑΓΟΙ', color: '#e26d8a' }] });
+      p.features.push({ id: 'old1', cls: 'dancefloor', text: 'Λίμνη', x: 5, y: 5, w: 40, h: 40 });   // decor of a plan saved in the old shape
       p.tables[0].seats[0] = 'g_eleni'; p.tables[0].seats[1] = 'g_cut'; p.tables[0].seats[2] = 'g_maybe';
       p.tables[1].seats[0] = 'g_nikos'; p.tables[1].label = 'Τραπέζι Β'; p.tables[1].rot = 30;
       p.features[0].by = 'couple';
       return p;
     };
     const HIDDEN = ['ΣΗΜΕΙΩΣΗ-ΜΟΝΟ-ΓΙΑ-ΖΕΥΓΑΡΙ', 'ΔΕΥΤΕΡΗ-ΣΗΜΕΙΩΣΗ', 'ΠΡΟΣΚΛΗΤΗΡΙΟ-ΔΟΚΙΜΑΚΗ', 'ΣΥΝΕΡΓΑΤΗΣ-ΔΟΚΙΜΗΣ', '6900000000', 'ΒΗΜΑ-ΠΡΟΓΡΑΜΜΑΤΟΣ', 'ΟΔΗΓΙΑ-ΒΗΜΑΤΟΣ', 'ΜΕΛΛΟΝΤΙΚΟ-ΠΕΔΙΟ',
-      'ΠΗΓΗ', 'AMELIE', 'εκδοχή-amelie', 'probable', 'Ακυρωμένος', 'Χωρίςθέση', 'g_cut', '"note"', '"status"', '"statusHand"', '"srcId"', '"srcName"', '"partyId"', '"parties"', '"vendors"', '"timeline"', '"activeGroupId"', '"amelieVer"', '"by"'];
+      'ΟΜΑΔΑ-ΧΟΡΤΟΦΑΓΟΙ', 'ΠΗΓΗ', 'AMELIE', 'εκδοχή-amelie', 'probable', 'Ακυρωμένος', 'Χωρίςθέση', 'g_cut', '"note"', '"status"', '"statusHand"', '"srcId"', '"srcName"', '"partyId"', '"parties"', '"vendors"', '"timeline"', '"activeGroupId"', '"amelieVer"', '"by"'];
     const spills = o => { const t = JSON.stringify(o); return HIDDEN.filter(w => t.includes(w)); };
     const C = (await call('POST', '/plans', { name: 'Δοκιμή προβολής', plan: plan() }, OWN)).d;
     const HW = { 'X-Edit-Key': C.editKey }, HR = { 'X-View-Key': C.readKey };
@@ -6173,9 +6175,11 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
       'view link: the room, the tables and every seat as they are; the cancelled guest’s chair is empty', r.d.plan.tables);
     ok(r.d.plan.features[0].label === 'Πίστα' && r.d.plan.features[0].kind === 'zone' && r.d.plan.features[0].w === 200 && r.d.plan.groups[0].color === '#e26d8a' && r.d.plan.stage.w === 2000 && r.d.plan.stageMaterial === 'grass'
       && r.d.plan.layoutVersion === 5 && r.d.plan._uid === 50 && r.d.plan.seatFontScale === 1.2 && r.d.plan.nameMode === 'short', 'view link: the decor, the group colours, the floor and how names are shown come along', r.d.plan);
+    ok(r.d.plan.groups.length === 1 && !('name' in r.d.plan.groups[0]), 'view link: a group is its colour; its name, the couple’s own word, stays behind', r.d.plan.groups);
+    ok(r.d.plan.features.some(f => f.cls === 'dancefloor' && f.text === 'Λίμνη'), 'view link: a plan saved in the old shape keeps the words on its decor', r.d.plan.features);
     ok(raw('plan:' + C.id).plan.guests.g_cut.note === 'ΔΕΥΤΕΡΗ-ΣΗΜΕΙΩΣΗ' && !raw('plan:' + C.id).plan._seatsOnly, 'view link: reading it changes nothing stored');
     const w = (await call('GET', '/plans/' + C.id, undefined, HW)).d;
-    ok(w.plan.guests.g_cut.status === 'cut' && w.plan.vendors.length === 1 && w.plan.timeline.length === 1 && w.plan.parties.length === 1 && !w.plan._seatsOnly, 'view link: the couple’s own link still gets everything', Object.keys(w.plan));
+    ok(w.plan.groups[0].name === 'ΟΜΑΔΑ-ΧΟΡΤΟΦΑΓΟΙ' && w.plan.guests.g_cut.status === 'cut' && w.plan.vendors.length === 1 && w.plan.timeline.length === 1 && w.plan.parties.length === 1 && !w.plan._seatsOnly, 'view link: the couple’s own link still gets everything', Object.keys(w.plan));
 
     // ---- the old id-only reading of plans made before access keys ----
     patchRaw('plan:' + C.id, o => { o.legacyOpenUntil = Date.now() + 86400000; });
@@ -6265,7 +6269,7 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
   ok(/const partial=role!=="local" && seatsCopy\(\);/.test(src) && /ro:locked\|\|gone\|\|waitRo\|\|role==="viewer"\|\|partial\}/.test(src),
     'view copy: whoever still holds it edits nothing until the whole plan is here');
   ok(/\(force \|\| otherCopy\(d\) \|\| !cur\.cloudUpdated/.test(src) && /d\.updated>cur\.cloudUpdated\|\|otherCopy\(d\)\)/.test(src), 'view copy: the server’s plan replaces it whatever the times say (and the other way round)');
-  ok(/_seatsOnly:undefined\}/.test(src) && /delete copy\._seatsOnly/.test(src) && /delete s\._seatsOnly/.test(src) && /delete src\._seatsOnly/.test(src), 'view copy: a saved file, a duplicate or an import is an ordinary plan');
+  ok(/delete s\._seatsOnly/.test(src) && /delete src\._seatsOnly/.test(src), 'view copy: an import is an ordinary plan');
   ok(/const seatsOnly=ACCESS\.role==="viewer", NEEDS_MORE=\["alphainv","parties","vendors","timeline"\];/.test(src), 'view copy: no sheet for what it does not hold');
   ok((src.match(/const bare=ACCESS\.role==="viewer";/g) || []).length >= 2 && /const keep=ACCESS\.role==="viewer"\?\[0,4\]:\[0,1,2,3,4\];/.test(src), 'view copy: its CSV, Excel and A–Z lists carry names and tables only');
   // ---- ☁ «For your guests»: the two ways in one place ----
@@ -6273,6 +6277,29 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
     '☁ guests: the block has its words in el, en and de, and the old view-link row is gone');
   ok(/if\(!cur\.support && viewLink\) ways\.push\(/.test(src) && /if\(!cur\.support && findMenuOk\(\)\) ways\.push\(/.test(src) && /id="cloudFind"/.test(src) && /cf\.onclick=\(\)=>\{ \$\("cloudModal"\)\.classList\.remove\("open"\); openFind\(\); \}/.test(src),
     '☁ guests: two ways side by side, the own-table one only for who may use the finder, and it opens the finder’s own panel');
+  ok(LANGS.every(l => ['tFindOn', 'tFindOff', 'tFindRotated'].every(k => link[l].test(T_ALL[l][k]))), 'finder messages: switched on, off or renewed, they speak of the link too',
+    LANGS.map(l => ['tFindOn', 'tFindOff', 'tFindRotated'].map(k => T_ALL[l][k])));
+  // ---- «Replace» from a leaner file says what it would erase; a view link’s copy gives a file of names and seats ----
+  {
+    const grab = name => { const i = src.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, j = src.indexOf('{', i); for (; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) break; } return src.slice(i, j + 1); };
+    const rich = () => ({ guests: { a: { name: 'Α', note: 'χ', status: 'probable', groupId: 'g1', partyId: 'p1' }, b: { name: 'Β', status: 'cut', groupId: 'g1' }, c: { name: 'Γ', status: 'confirmed' } },
+      groups: [{ id: 'g1', name: 'Φίλοι' }], parties: [{ id: 'p1', name: 'Π' }], vendors: [{ id: 'v1' }], timeline: [{ id: 't1' }, { id: 't2' }] });
+    const lean = { guests: { a: { name: 'Α' }, c: { name: 'Γ' } } };
+    const losses = (state, file, mode) => { const f = grab('importLosses'); return f ? new Function('state', 'tr', f + '; return importLosses;')(state, k => k)(file, mode) : null; };
+    ok(JSON.stringify(losses(rich(), lean, 'replaceSeating')) === '["impNotes: 1","impMarks: 2","impInv: 1","impGroups: 2"]', 'replace import: a file of names and seats lists every note, mark, invitation and group it would erase', losses(rich(), lean, 'replaceSeating'));
+    ok(JSON.stringify(losses(rich(), lean, 'replaceAll')) === '["impNotes: 1","impMarks: 2","impInv: 1","impGroups: 2","impVendors: 1","impProgramme: 2"]', 'replace import: «Replace all» names the partners and the programme too', losses(rich(), lean, 'replaceAll'));
+    ok(JSON.stringify(losses(rich(), rich(), 'replaceAll')) === '[]', 'replace import: a file that holds as much asks the plain question', losses(rich(), rich(), 'replaceAll'));
+    ok(/const lost=importLosses\(s, mode\)/.test(src) && /tr\("importConfirmLoss",\{list:lost\.join\(" · "\)\}\)/.test(src)
+      && LANGS.every(l => (T_ALL[l].importConfirmLoss || '').includes('{list}') && ['impNotes', 'impMarks', 'impInv', 'impGroups', 'impVendors', 'impProgramme', 'c_impVendors'].every(k => T_ALL[l][k])),
+      'replace import: the planner asks with those numbers, in el, en and de');
+    const own = p => { const f = grab('ownPlan'); return f ? new Function(f + '; return ownPlan;')()(p) : null; };
+    const o = own({ _seatsOnly: true, groups: [{ id: 'g1', color: '#fff' }], guests: { a: { name: 'Α', groupId: 'g1' } }, tables: [] });
+    ok(!!o && !('_seatsOnly' in o) && o.groups.length === 0 && o.guests.a.groupId === null && o.guests.a.name === 'Α', 'view copy: a file or a duplicate of it keeps names and seats, no nameless groups', o);
+    const kept = own({ groups: [{ id: 'g1', name: 'Φίλοι' }], guests: { a: { name: 'Α', groupId: 'g1' } } });
+    ok(!!kept && kept.groups.length === 1 && kept.guests.a.groupId === 'g1', 'view copy: an ordinary plan is copied as it is', kept);
+    ok(/\{\.\.\.ownPlan\(state\), _profileName/.test(src) && /const copy=ownPlan\(JSON\.parse\(JSON\.stringify\(state\)\)\)/.test(src), 'view copy: the saved file and the duplicate are made that way');
+    ok(/box\.hidden=seatsCopy\(\);/.test(src) && /#groupList\[hidden\]\{ display:none; \}/.test(src) && /guestGroup\(gid\)\?\.name/.test(src), 'view copy: no list of nameless groups on its screen, no stray dot on a seat');
+  }
 }
 
 console.log(`\nall ${n} checks passed`);
