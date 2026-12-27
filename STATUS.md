@@ -2,10 +2,10 @@
 
 Updated: 2026-12-27
 
-**Status:** Live runs `4c19b87` (deployed 2026-12-17, pre-deploy backup
-`/opt/backups/takeaseat-20261217-200632.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is built and
-committed on this PC only** (2026-12-27; references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11): **not pushed, not
-deployed; the deploy waits on Andreas.** New on live since November, each in History: the unseated-guests reminder
+**Status:** Live runs `fc9515b` (deployed 2026-12-27, pre-deploy backup
+`/opt/backups/takeaseat-20261227-181934.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is live**
+(references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 waits on decision D1). New on live since November, each
+in History: the unseated-guests reminder
 mail, admin.html on a phone, «we draw your hall from a photo», the day-after questions, the English page for
 weddings in Greece, «Άμεση έναρξη» for any date, «Είσοδος (αφίξεις)». Live since 2026-11-09: «Πρόγραμμα» (not seen
 on a real online plan or on paper), «Συνεργάτες», and place and table cards in «Εκτύπωση» (fold not seen on a real
@@ -16,7 +16,7 @@ gets the link by mail; 8 guest tables until «Ξεκλείδωμα (25 €)…»
 months. Price: 25 € with ΦΠΑ for everyone, companies included. Checked on live, including one real sign-up with
 Andreas's own email (since forgotten; details in History). Not seen live: the 9th table stopped, and an unlock.
 
-**Not checked live:** the signed-in screens (a company's console and planner were seen on the local copy only; we do not type live keys into pages); the one real venue's console (needs its own key; if the venue says anything about its new screen, pass it on). Also not seen live: a company plan used for real, its PDF, an iPhone tapping the demo's kind picker, a form sent as a company, a new due on «Πληρωμές», a morning mail.
+**Not checked live:** the signed-in screens (a company's console and planner were seen on the local copy only; we do not type live keys into pages); the one real venue's console (needs its own key; if the venue says anything about its new screen, pass it on). Also not seen live: a company plan used for real, its PDF, an iPhone tapping the demo's kind picker, a form sent as a company, a new due on «Πληρωμές», a morning mail. Review batch 1's fixes were not tried by hand on live: only public pages were read there.
 
 ## In progress / unfinished
 
@@ -29,10 +29,9 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 Items 1–4 come from the review; their references are in the report's «A suggested order of work» (lines 1–10).
 Read the note under that list before the first commit.
 
-1. [you: say «deploy»] **Deploy review batch 1** (the local commits after `9f60e01`). On his yes: push and deploy in
-   one step. Done when: the health check passes, the start log shows `migration` with `cleaned`, and the public
-   pages answer. Then reference 1.02 (after D1) and the two follow-ups in `REVIEW-2026-12-26-followups.local.md`
-   (this PC only).
+1. [you: a letter for D1] **Review batch 1, the rest:** reference 1.02 as D1 decides and, on his yes, the two
+   follow-ups in `REVIEW-2026-12-26-followups.local.md` (this PC only) and reference 1.06's other way. Done when:
+   each has a test or a check on screen that fails before and passes after; push and deploy in one step on his yes.
 2. [you: approve] **Review batch 2: the planner never loses a change silently** (line 2). Done when: each case is
    reproduced first, then seen fixed in the preview.
 3. [you: approve] **Review batch 3: admin, money first** (line 3). Done when: a test for each money path, and
@@ -48,11 +47,10 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
-- **Deploy review batch 1: yes or no?** Built, tested, committed on this PC; nothing pushed. On your «ναι» a session
-  pushes and deploys in one step (it backs up first and rolls back by itself on failure).
 - **Decision D1 holds back reference 1.02** of that batch: answer with its letter and a session does it, together
   with the batch's two small follow-ups (Next #1) if you say yes to them.
-- **Read one new Greek sentence** (the planner says it when a customer has the most extra plans online): «Έχετε ήδη
+- **Read one new Greek sentence** (live since 2026-12-27; the planner says it when a customer has the most extra
+  plans online): «Έχετε ήδη
   {n} επιπλέον σχέδια online. Για να ανεβάσετε άλλο, αφαιρέστε πρώτα ένα από το cloud.» The numbers are 20, and 5 on a
   free plan: say if they suit you.
 - **Reference 1.06, one more choice:** it is done the way the report's check says. The report's other way (no name
@@ -124,21 +122,24 @@ Read the note under that list before the first commit.
 - **Hermes's registration file can go stale** (twice now: 2026-09-22 and 2026-10-19 to 2026-10-23): it names a dead
   port while the shim serves on another, so Hermes says TakeaSeat is "not answering". Fix: restart through
   `TakeaSeatHermes.lnk` and check the file (HANDOFF). The cause is in Hermes's `hermes_control.py`, another project.
-- **This PC's C: drive is nearly full** (26 GB free on 2026-12-27). Not the server's; the server is at 44 % (2026-12-17), 10 GB of it Docker build cache.
+- **This PC's C: drive is nearly full** (23 GB free on 2026-12-27). Not the server's; the server is at 55 % (2026-12-27, 33 GB free), 20 GB of it Docker images and 11 GB build cache.
 - On a phone, the free plan's 8-table note shows behind the open tools drawer; it is seen once the drawer closes
   (it stays 12 seconds). The lab behaves the same.
 - The 🛟 on the «Υποστήριξη έως …» badge shows as an empty box on Windows 10 browsers (no such emoji there).
 
 ## History
 
-- 2026-12-27: **Review batch 1 built, not deployed.** References 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 left out
+- 2026-12-27: **Review batch 1, live** (code in `8310b60` and `feac027`, deployed as `fc9515b`). References 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 left out
   (waits on D1). 61 new checks (2129 in all, section 31 of the suite): on the code before the batch 43 of them fail
   and 6 more are not reached, all in that section. Each planner case was reproduced on the local copy first and seen
   fixed there; the host's new limits were measured against the old code; the console's new tabs were tried in a real
   browser. A second agent then tried all seven references as a user would: all passed; two of its remarks were fixed
   in the batch's second commit and two are the follow-ups named under Next #1. Security review: nothing open in the first change; one point on the last small change,
   fixed with its check before the commit. The suite also passes on Node 22, the server's version. Planner outputs up
-  to date. The new rules are in `CLAUDE.md` and HANDOFF §10; schema step 3 runs once at the next start.
+  to date. The new rules are in `CLAUDE.md` and HANDOFF §10. Before the push the deploy guard was asked: no event near.
+  After the deploy: the server's build passed the 2129 checks, healthy after 3 s, the start log shows
+  `migration: {"cleaned":0}` (no stored plan needed cleaning), the 22 public pages answer 200, seven live pages equal
+  the repo byte for byte, the box's other sites answer. The fixes themselves were not tried by hand on live.
 - 2026-12-26: **Full review of the platform** on Andreas's eight points (security, bugs, wording, screens at four sizes,
   practicality, speed, unfinished, anything else). 55 helper reviewers in three rounds on two local copies; the live
   site was only read. 520 findings stand, each rated and double-checked where it mattered; 17 were dismissed. Nothing
