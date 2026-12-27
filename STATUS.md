@@ -4,7 +4,7 @@ Updated: 2026-12-27
 
 **Status:** Live runs `fc9515b` (deployed 2026-12-27, pre-deploy backup
 `/opt/backups/takeaseat-20261227-181934.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is live**
-(references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 waits on decision D1). New on live since November, each
+(references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 is next, D1 answered). New on live since November, each
 in History: the unseated-guests reminder
 mail, admin.html on a phone, «we draw your hall from a photo», the day-after questions, the English page for
 weddings in Greece, «Άμεση έναρξη» for any date, «Είσοδος (αφίξεις)». Live since 2026-11-09: «Πρόγραμμα» (not seen
@@ -29,9 +29,10 @@ Andreas's own email (since forgotten; details in History). Not seen live: the 9t
 Items 1–4 come from the review; their references are in the report's «A suggested order of work» (lines 1–10).
 Read the note under that list before the first commit.
 
-1. [you: a letter for D1] **Review batch 1, the rest:** reference 1.02 as D1 decides and, on his yes, the two
-   follow-ups in `REVIEW-2026-12-26-followups.local.md` (this PC only) and reference 1.06's other way. Done when:
-   each has a test or a check on screen that fails before and passes after; push and deploy in one step on his yes.
+1. [you: yes to its shape] **Review batch 1, the rest:** reference 1.02 as D1 = A (answered 2026-12-27), with the
+   second way for guests he asked for; shape and open points in `REVIEW-2026-12-26-followups.local.md` (this PC
+   only). On his yes also its two follow-ups and reference 1.06's other way. Done when: each has a test or a check
+   on screen that fails before and passes after; push and deploy in one step on his yes.
 2. [you: approve] **Review batch 2: the planner never loses a change silently** (line 2). Done when: each case is
    reproduced first, then seen fixed in the preview.
 3. [you: approve] **Review batch 3: admin, money first** (line 3). Done when: a test for each money path, and
@@ -47,8 +48,8 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
-- **Decision D1 holds back reference 1.02** of that batch: answer with its letter and a session does it, together
-  with the batch's two small follow-ups (Next #1) if you say yes to them.
+- **D1 is answered: A** (2026-12-27), with a second way for guests. Its shape waits on your yes to four points
+  (`REVIEW-2026-12-26-followups.local.md`), and on whether the batch's two small follow-ups (Next #1) go with it.
 - **Read one new Greek sentence** (live since 2026-12-27; the planner says it when a customer has the most extra
   plans online): «Έχετε ήδη
   {n} επιπλέον σχέδια online. Για να ανεβάσετε άλλο, αφαιρέστε πρώτα ένα από το cloud.» The numbers are 20, and 5 on a
