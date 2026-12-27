@@ -1,10 +1,10 @@
 # TakeaSeat — STATUS
 
-Updated: 2026-12-27
+Updated: 2026-12-28
 
 **Status:** Live runs `fc9515b` (deployed 2026-12-27, pre-deploy backup
 `/opt/backups/takeaseat-20261227-181934.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is live**
-(references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 is Next #1, approved). What went live since November is in
+(references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11). Reference 1.02 is built, not yet live (Next #1). What went live since November is in
 History. Not seen for real yet: «Πρόγραμμα» on a real online plan or on paper, and the fold of the place and table
 cards on a real printer. Phases 3 and 4 of `COMPANIES-PLAN.md` and operations phases 1–6 are live.
 
@@ -25,10 +25,10 @@ in History). Not seen live: the 9th table stopped, and an unlock.
 Items 1–4 come from the review; their references are in the report's «A suggested order of work» (lines 1–10).
 Read the note under that list before the first commit.
 
-1. [auto] **Review batch 1, the rest:** reference 1.02 as D1 = A, and in ☁ a block «Για τους καλεσμένους» with two
-   ways: the whole plan, or each guest's own table («Βρες το τραπέζι σου», with a ready message). Shape and answers
-   in `REVIEW-2026-12-26-followups.local.md` (this PC only). Done when: each part has a test or a check on screen
-   that fails before and passes after; `/security-review` finds nothing open; the deploy waits on Andreas.
+1. [auto] **Review batch 1, the rest — check, then deploy.** Built and committed (`29958d7`, not pushed): reference 1.02,
+   and in ☁ «Για τους καλεσμένους» (the whole plan, or own table, with a ready message); 2167 checks pass. Left:
+   `/security-review`, the `verifier` agent on the screens and the changed pages, then the deploy command for Andreas.
+   Done when: the review finds nothing open; the deploy waits on Andreas.
 2. [you: approve] **Review batch 2: the planner never loses a change silently** (line 2). Done when: each case is
    reproduced first, then seen fixed in the preview.
 3. [you: approve] **Review batch 3: admin, money first** (line 3). Done when: a test for each money path, and
