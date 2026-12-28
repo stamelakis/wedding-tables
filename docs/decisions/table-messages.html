@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Σκίτσο: προσωπικά μηνύματα τραπεζιού</title>
+<style>
+  /* Mockup only (docs/decisions/table-messages.md). Made-up names. Colours copied from planner.src.html. */
+  :root{ --paper:#f6f2ec; --paper-2:#ece6dc; --card:#fffdfa; --ink:#241f1a; --soft:#6b6259; --line:#e6ddd2; --line-2:#d5cabc;
+    --accent:#7d5a8c; --accent-ink:#5c3f68; --accent-soft:#efe6f2; --danger:#a93226; --good:#33683f; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; padding:24px 16px 48px; background:var(--paper-2); color:var(--ink); font:15px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  h1{ font-size:22px; margin:0 auto 4px; max-width:1180px; }
+  .lead{ max-width:1180px; margin:0 auto 24px; color:var(--soft); }
+  .row{ display:flex; flex-wrap:wrap; gap:28px; max-width:1180px; margin:0 auto; }
+  figure{ margin:0; width:360px; max-width:100%; }
+  figcaption{ margin-bottom:10px; min-height:44px; }
+  .phone{ background:var(--card); border:1px solid var(--line-2); border-radius:18px; overflow:hidden; min-height:600px; padding:14px; }
+  .top{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .top b{ flex:1; font-size:17px; }
+  .sum{ color:var(--soft); font-size:13px; margin:0 0 12px; }
+  .seg{ display:flex; gap:6px; margin-bottom:12px; }
+  .seg span{ flex:1; text-align:center; padding:9px 4px; border:1px solid var(--line-2); border-radius:9px; font-size:13px; }
+  .seg .on{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .inv{ display:flex; align-items:center; gap:8px; min-height:52px; padding:7px 10px; border:1px solid var(--line); border-radius:9px; margin-bottom:6px; background:#fff; }
+  .inv div{ flex:1; min-width:0; }
+  .inv b{ display:block; font-weight:600; }
+  .inv small{ font-size:12.5px; color:var(--soft); }
+  .inv small.ok{ color:var(--good); } .inv small.ch{ color:var(--danger); font-weight:600; }
+  .msg{ border:1px solid var(--line-2); border-radius:9px; background:var(--paper); padding:12px; white-space:pre-line; margin:6px 0 12px; }
+  .lab{ font-weight:600; font-size:13px; }
+  .btn{ display:block; width:100%; min-height:46px; border-radius:9px; border:1px solid var(--line-2); background:#fff; color:var(--ink); font:inherit; margin-bottom:8px; }
+  .btn.p{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .warn{ border-left:4px solid var(--danger); background:#fbeeec; padding:10px 12px; border-radius:6px; margin-bottom:12px; }
+  .hint{ font-size:13px; color:var(--soft); }
+</style>
+</head>
+<body>
+<h1>Σκίτσο: προσωπικά μηνύματα τραπεζιού (τρόπος Β)</h1>
+<p class="lead">Φανταστικά ονόματα. Τίποτα από αυτά δεν υπάρχει ακόμη στην εφαρμογή.</p>
+<div class="row">
+
+<figure>
+  <figcaption><b>1. Η λίστα.</b> Ποιοι ενημερώθηκαν, ποιοι όχι, και σε ποιους άλλαξε κάτι.</figcaption>
+  <div class="phone">
+    <div class="top"><b>Μηνύματα στους καλεσμένους</b><span>✕</span></div>
+    <p class="sum">Ενημερώθηκαν 41 από τα 68 προσκλητήρια</p>
+    <div class="seg"><span class="on">Όλα</span><span>Απομένουν 25</span><span>Άλλαξαν 2</span></div>
+    <div class="inv"><div><b>Οικ. Αλεξίου</b><small class="ch">Άλλαξε: Τραπέζι 7 → Τραπέζι 9</small></div><span>›</span></div>
+    <div class="inv"><div><b>Οικ. Βασιλείου</b><small class="ok">✓ Ενημερώθηκαν · Τραπέζι 3</small></div><span>›</span></div>
+    <div class="inv"><div><b>Γιάννης και Άννα</b><small>Τραπέζι 5</small></div><span>›</span></div>
+    <div class="inv"><div><b>Οικ. Δημητρίου</b><small>Τραπέζι 4 και Τραπέζι 6</small></div><span>›</span></div>
+    <div class="inv"><div><b>Οικ. Ευαγγέλου</b><small>1 άτομο χωρίς θέση ακόμη</small></div><span>›</span></div>
+    <div class="inv"><div><b>Θεία Κατερίνα</b><small class="ok">✓ Ενημερώθηκε · Τραπέζι 2</small></div><span>›</span></div>
+  </div>
+</figure>
+
+<figure>
+  <figcaption><b>2. Ένα προσκλητήριο.</b> Το μήνυμα είναι έτοιμο. «Αποστολή» ανοίγει τις εφαρμογές του κινητού.</figcaption>
+  <div class="phone">
+    <div class="top"><span>‹</span><b>Οικ. Δημητρίου</b><span>✕</span></div>
+    <p class="sum">4 άτομα · Τραπέζι 4 και Τραπέζι 6</p>
+    <div class="lab">Το μήνυμα</div>
+    <div class="msg">Καλησπέρα! Τα τραπέζια σας στον γάμο μας:
+Νίκος, Μαρία: Τραπέζι 4
+Ελένη, Πέτρος: Τραπέζι 6
+Σας περιμένουμε με χαρά!</div>
+    <button class="btn p">Αποστολή…</button>
+    <button class="btn">Αντιγραφή μηνύματος</button>
+    <button class="btn">Σημείωση ότι ενημερώθηκαν</button>
+    <p class="hint">Το στέλνετε εσείς, από το κινητό σας, με Viber, WhatsApp ή SMS. Το TakeaSeat δεν μαθαίνει σε ποιον αριθμό πήγε.</p>
+  </div>
+</figure>
+
+<figure>
+  <figcaption><b>3. Το τραπέζι άλλαξε μετά.</b> Το νέο μήνυμα λέει μόνο την αλλαγή.</figcaption>
+  <div class="phone">
+    <div class="top"><span>‹</span><b>Οικ. Αλεξίου</b><span>✕</span></div>
+    <p class="sum">3 άτομα · Τραπέζι 9</p>
+    <div class="warn"><b>Το τραπέζι άλλαξε.</b><br>Στις 12/6 τους γράψατε «Τραπέζι 7». Τώρα κάθονται στο «Τραπέζι 9».</div>
+    <div class="lab">Το νέο μήνυμα</div>
+    <div class="msg">Καλησπέρα! Μια μικρή αλλαγή: στον γάμο μας το τραπέζι σας είναι πλέον το «Τραπέζι 9».
+Σας περιμένουμε με χαρά!</div>
+    <button class="btn p">Αποστολή…</button>
+    <button class="btn">Αντιγραφή μηνύματος</button>
+    <button class="btn">Το ξέρουν ήδη</button>
+  </div>
+</figure>
+
+</div>
+</body>
+</html>

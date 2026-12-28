@@ -34,19 +34,18 @@ Read the note under that list before the first commit.
    «Πελάτες» seen at laptop width.
 3. [you: approve] **Review batches 4–10** (lines 4–10): promises and texts, Greek wording after Andreas's ticks, phone
    and tablet, venue console, server/mails/PDFs, running the service, English and German.
-4. [auto] **Prep for #5:** how the personal table messages would look and work, with 2–3 options, a phone mockup, draft
-   Greek texts and a recommendation, in `docs/decisions/table-messages.md`. No product code. Done when: "Waiting on
-   Andreas" asks "Table messages: A, B or C?".
-5. [you: pick A, B or C after #4] **Personal table messages:** a ready text per invitation, sent from the couple's own
+4. [you: pick A, B or C, below] **Personal table messages:** a ready text per invitation, sent from the couple's own
    phone, with a mark for who was told and a warning when that table changes. Done when: seen on a phone.
-6. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα
+5. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα
    (place A). ON HOLD (2026-11-23): the venue on live is where Andreas married, not a customer; he meets it himself
    (below). Do not contact it. No real guests go in before `dpa.html` is signed (lawyer question 14).
-7. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+6. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month.
 
 ## Waiting on Andreas
 
+- **Table messages: A, B or C?** A: only a ready text per invitation. B (recommended): also a mark for who was told and a warning
+  when their table changes. C: a personal link per household. `docs/decisions/table-messages.md`; mockup: `table-messages.html` beside it.
 - **Read the new Greek of the Amelie tick** (live; the tick itself waits for Amelie): `GREEK-AMELIE.local.md` (on this PC).
   Say what reads wrong.
 - **Read the new Greek of «Για τους καλεσμένους» and the view link** (live since 2026-12-28): the list, by screen,
@@ -135,6 +134,7 @@ Read the note under that list before the first commit.
 
 ## History
 
+- 2026-12-28: prep for the personal table messages: three ways, draft Greek and a phone mockup in `docs/decisions/table-messages.md`.
 - 2026-12-28: **The table link on Amelie invitations, TakeaSeat's half, live** (deployed as `0faac12`, pre-deploy
   backup `/opt/backups/takeaseat-20261228-142048.db.gz.age`; on live only public pages were read). The tick in «Βρες το τραπέζι σου», `?lang=` and
   two tables on the guest page, a household as one search line, privacy and dpa. 2256 checks, screens against the
