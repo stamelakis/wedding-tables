@@ -32,9 +32,9 @@ Read the note under that list before the first commit.
    and tablet, venue console, server/mails/PDFs, running the service, English and German.
 4. [you: approve] **Personal table messages:** a ready text per invitation, sent from the couple's own
    phone, with a mark for who was told and a warning when that table changes. Done when: seen on a phone.
-5. [you: approve] **The table on a guest's Amelie invitation** (you chose B, 2026-12-28;
-   `docs/decisions/amelie-table.md`): TakeaSeat's part first, then an Amelie session. Done when: a family of six is
-   found by its name; the link opens in the invitation's language; one tick sends the link to Amelie, and a new code
+5. [auto] **The table on a guest's Amelie invitation** (you chose B and approved this line, 2026-12-28;
+   `docs/decisions/amelie-table.md`): TakeaSeat's part only; an Amelie session comes after. Done when: a family of six
+   is found by its name; the link opens in the invitation's language; one tick sends the link to Amelie, and a new code
    or switching off follows (tried against the local stand-in for Amelie); privacy and dpa say so; tests and security
    review pass.
 6. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
