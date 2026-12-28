@@ -2,9 +2,9 @@
 
 Updated: 2026-12-28
 
-**Status:** Live runs `fc9515b` (deployed 2026-12-27, pre-deploy backup
-`/opt/backups/takeaseat-20261227-181934.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is live**
-(references 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11). Reference 1.02 is built and checked, not yet live (Next #1). What went live since November is in
+**Status:** Live runs `65c9ea6` (deployed 2026-12-28, pre-deploy backup
+`/opt/backups/takeaseat-20261228-092748.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is live**
+(references 1.01, 2.08, 1.02, 1.03, 1.06, 1.08, 1.09, 1.11). What went live since November is in
 History. Not seen for real yet: «Πρόγραμμα» on a real online plan or on paper, and the fold of the place and table
 cards on a real printer. Phases 3 and 4 of `COMPANIES-PLAN.md` and operations phases 1–6 are live.
 
@@ -21,36 +21,32 @@ Not seen live: the 9th table stopped, and an unlock.
 
 ## Next
 
-Items 1–4 come from the review; their references are in the report's «A suggested order of work» (lines 1–10).
+Items 1–3 come from the review; their references are in the report's «A suggested order of work» (lines 1–10).
 Read the note under that list before the first commit.
 
-1. [you: OK to deploy] **Review batch 1, the rest — deploy.** Built, security-reviewed and checked on screen, not
-   pushed: reference 1.02, and in ☁ «Για τους καλεσμένους» (the whole plan, or own table, with a ready message);
-   2178 checks pass. Done when: pushed, deployed and healthy.
-2. [you: approve] **Review batch 2: the planner never loses a change silently** (line 2). Done when: each case is
+1. [you: approve] **Review batch 2: the planner never loses a change silently** (line 2). Done when: each case is
    reproduced first, then seen fixed in the preview.
-3. [you: approve] **Review batch 3: admin, money first** (line 3). Done when: a test for each money path, and
+2. [you: approve] **Review batch 3: admin, money first** (line 3). Done when: a test for each money path, and
    «Πελάτες» seen at laptop width.
-4. [you: approve] **Review batches 4–10** (lines 4–10): promises and texts, Greek wording after Andreas's ticks, phone
+3. [you: approve] **Review batches 4–10** (lines 4–10): promises and texts, Greek wording after Andreas's ticks, phone
    and tablet, venue console, server/mails/PDFs, running the service, English and German.
-5. [you: approve] **Personal table messages** (after #1): a ready text per invitation, sent from the couple's own
+4. [you: approve] **Personal table messages:** a ready text per invitation, sent from the couple's own
    phone, with a mark for who was told and a warning when that table changes. Done when: seen on a phone.
-6. [auto] **Prep: the table on a guest's Amelie invitation** (after #1): read Amelie's side, change nothing there;
+5. [auto] **Prep: the table on a guest's Amelie invitation:** read Amelie's side, change nothing there;
    the ways and a recommendation in `docs/decisions/`. Done when: «Waiting on Andreas» asks one letter.
-7. [you: a letter] **The table on a guest's Amelie invitation** (after #6).
-8. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
+6. [you: a letter] **The table on a guest's Amelie invitation** (after #5).
+7. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
    to it in person to reach an agreement. Do not contact it. Place A is chosen. He will offer the normal free year
    (agreement A, chosen 2026-12-02). Meeting sheet and both messages: `docs/decisions/ktima-meeting.md`. No real guests go in before `dpa.html` is signed (lawyer question 14).
-9. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+8. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month.
 
 ## Waiting on Andreas
 
-- **Deploy batch 1, the rest:** say yes; a session asks the deploy guard, pushes, then runs
-  `ssh -i ~/.ssh/hetzner root@178.104.158.125 /opt/takeaseat/server/deploy.sh`. Then read the new Greek on live: ☁,
-  ⋯ → «Βρες το τραπέζι σου», the guest page, privacy.html §11.
-- **Batch 1's two small follow-ups** (`REVIEW-2026-12-26-followups.local.md`; Next #1 leaves them out): say yes or
+- **Read the new Greek of «Για τους καλεσμένους» and the view link** (live since 2026-12-28): the list, by screen,
+  is in `GREEK-1.02.local.md` (on this PC). Say what reads wrong.
+- **Batch 1's two small follow-ups** (`REVIEW-2026-12-26-followups.local.md`; not part of batch 1): say yes or
   no to each.
 - **Read one new Greek sentence** (live since 2026-12-27; the planner says it when a customer has the most extra
   plans online): «Έχετε ήδη
@@ -132,6 +128,10 @@ Read the note under that list before the first commit.
 
 ## History
 
+- 2026-12-28: **Review batch 1, the rest, live** (code in `29958d7` and `9a5acb5`, deployed as `65c9ea6`, pre-deploy
+  backup `/opt/backups/takeaseat-20261228-092748.db.gz.age`). Reference 1.02, and in ☁ «Για τους καλεσμένους»: the
+  whole plan, or each guest's own table with a ready message. 2178 checks, security review, screens on the local copy;
+  on live only public pages were read (health ok, the new text is there, the demo planner opens without errors).
 - 2026-12-27: **Review batch 1, live** (code in `8310b60` and `feac027`, deployed as `fc9515b`). References 1.01, 2.08, 1.03, 1.06, 1.08, 1.09, 1.11; 1.02 left out
   (waits on D1). 61 new checks (2129 in all, section 31 of the suite): on the code before the batch 43 of them fail
   and 6 more are not reached, all in that section. Each planner case was reproduced on the local copy first and seen
