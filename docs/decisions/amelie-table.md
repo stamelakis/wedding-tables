@@ -77,7 +77,7 @@ pasting a nuisance.
   `takeaseat.gr/trapezi.html#…` link, and the security review looks at this.
 - Show the tick only once Amelie answers that it can take the link, so TakeaSeat can go live first.
 
-## Built (2026-12-28, not live)
+## Built (live since 2026-12-28, `0faac12`)
 
 - **The call:** `POST https://amelie.gr/api/guests/table` with JSON `{token, link}`: `token` is the key of the answers
   list, `link` is `https://takeaseat.gr/trapezi.html#<code>`, or `""` to take the button down. Answers: `200 {ok:true}`,
@@ -104,33 +104,40 @@ pasting a nuisance.
 
 ### Left to do
 
-1. Put it live (Andreas's yes first: `deploy.sh`; the pages above go with it).
-2. After it is live: fill the two gaps in the note below (the call: **The call** and **How Amelie says it can** above;
-   the language: `?lang=el|en|de` before the `#`), and put handing it to an Amelie session under «Waiting on Andreas».
-   The note also says the button shows from 07:00 of the day to 12:00 of the next: that is Amelie's side.
+Amelie's half: a session in the Amelie project builds it from the note below (STATUS, «Waiting on Andreas»). That also
+covers when the button shows: from 07:00 of the day to 12:00 of the next.
 
 Greek for Andreas to read: the tick and its lines in the panel (`findAme*`), the access-log lines in the planner,
 `venue.html` and `admin.html`, and the new privacy and dpa paragraphs (`GREEK-AMELIE.local.md`, on this PC).
 
-## For an Amelie session, once TakeaSeat's changes are live
+## For an Amelie session (TakeaSeat's half is live since 2026-12-28)
 
 > Από τον agent του TakeaSeat, 28/12/2026. Στο repo της Amelie δεν άλλαξα τίποτα.
 >
-> Η σελίδα που ζήτησες υπάρχει: «Βρες το τραπέζι σου».
+> Η σελίδα που ζήτησες υπάρχει: «Βρες το τραπέζι σου». Το δικό μας μέρος είναι ήδη live (28/12): μόλις η Amelie
+> απαντήσει με `table_link: true`, το τικ βγαίνει στο πλάνο.
 >
 > - **Μορφή συνδέσμου:** `https://takeaseat.gr/trapezi.html#<κωδικός>`, με 22 ως 64 λατινικά γράμματα και ψηφία
 >   στον κωδικό (σήμερα 26). Να δέχεσαι μόνο αυτή τη μορφή.
 > - **Αυτόματα, όταν το ζευγάρι έχει συνδέσει τα δύο** (επιλογή του Ανδρέα, 28/12): ο σύνδεσμος θα σου έρχεται από
 >   το TakeaSeat, χωρίς αντιγραφή, με το κλειδί της λίστας απαντήσεων που ήδη έχουμε. Χρειάζεται από σένα μια κλήση
->   που τον δέχεται (ή κενό, για να σβήσει). Η διεύθυνση και η μορφή της: [συμπληρώνονται όταν γραφτούν].
+>   που τον δέχεται (ή κενό, για να σβήσει).
+> - **Η κλήση:** `POST https://amelie.gr/api/guests/table`, σώμα JSON `{token, link}`. `token` = το κλειδί της λίστας
+>   απαντήσεων, όπως στο `/api/guests`. `link` = ο σύνδεσμος παραπάνω, ή `""` για να κατέβει το κουμπί.
+>   Απάντησε `200 {ok:true}` όταν το κράτησες, `400` για σύνδεσμο που δεν δέχεσαι,
+>   `404 {ok:false,error:"not_found"}` για κλειδί που δεν ισχύει, `429` με `Retry-After` αν σε πιέζουμε. Χωρίς
+>   ανακατευθύνσεις. Η ίδια κλήση μπορεί να ξαναέρθει (π.χ. αν χαθεί η απάντηση): να τη δέχεσαι κανονικά.
+> - **Πώς καταλαβαίνουμε ότι το μπορείς:** κάθε απάντηση του `/api/guests`, και η `unchanged`, να έχει
+>   `table_link: true`. Χωρίς αυτό το TakeaSeat δεν δείχνει το τικ και δεν στέλνει τίποτα.
 > - **Πού τον βρίσκει το ζευγάρι** (όσοι δεν τα έχουν συνδέσει): στο πλάνο του TakeaSeat, ☁ → «Για τους
 >   καλεσμένους» → «Μόνο το τραπέζι του» → «Βρες το τραπέζι σου…» (ή ⋯ → «Βρες το τραπέζι σου») → «Ενεργό» →
 >   «Ο σύνδεσμος του καλεσμένου» → «Αντιγραφή». Χρειάζεται σχέδιο αποθηκευμένο online, με ημερομηνία, και ο
 >   σύνδεσμος ενεργοποιείται το αργότερο την ημέρα της εκδήλωσης.
 > - **Πότε απαντά:** από 7 ημέρες πριν ως 2 ημέρες μετά (ώρα Ελλάδας). Αν το ζευγάρι τον κλείσει ή πατήσει «Νέος
 >   κωδικός», η σελίδα του παλιού συνδέσμου γράφει ότι δεν ισχύει πια.
-> - **Γλώσσα:** η σελίδα ακολουθεί το κινητό (ελληνικά, αγγλικά, γερμανικά). Πώς τη διαλέγει ο σύνδεσμος:
->   [συμπληρώνεται όταν μπει].
+> - **Γλώσσα:** η σελίδα ακολουθεί το κινητό (ελληνικά, αγγλικά, γερμανικά). Για να τη διαλέξεις εσύ, βάλε
+>   `?lang=el`, `?lang=en` ή `?lang=de` πριν από το `#`, π.χ. `https://takeaseat.gr/trapezi.html?lang=en#<κωδικός>`.
+>   Ο σύνδεσμος που σου στέλνουμε δεν έχει γλώσσα: τη βάζεις όταν δείχνεις το κουμπί, ανάλογα με την πρόσκληση.
 >
 > Στη δική σου πλευρά: το κουμπί από τις 07:00 της ημέρας ως τις 12:00 της επόμενης, όχι στους συνδέσμους «μόνο
 > μυστήριο», και να μένει και όταν ο σύνδεσμος δείχνει το ευχαριστήριο.

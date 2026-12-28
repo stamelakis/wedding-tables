@@ -2,8 +2,8 @@
 
 Updated: 2026-12-28
 
-**Status:** Live runs `65c9ea6` (2026-12-28), healthy, with batch 1 of the 2026-12-26 review. The Amelie table link (#5) is built,
-on this PC only. Companies phases 3–4 and operations phases 1–6 are live. Not seen for real yet: «Πρόγραμμα» on a real
+**Status:** Live runs `0faac12` (2026-12-28), healthy, with batch 1 of the 2026-12-26 review and TakeaSeat's half of the
+Amelie table link. Companies phases 3–4 and operations phases 1–6 are live. Not seen for real yet: «Πρόγραμμα» on a real
 online plan or on paper, and the fold of the place and table cards on a real printer.
 
 **The free online plan is live** (2026-11-08; HANDOFF §1l): 25 € with ΦΠΑ for everyone, companies included.
@@ -11,7 +11,8 @@ Not seen live: the 9th table stopped, and an unlock.
 
 **Not checked live:** signed-in screens (seen on the local copy only; we do not type live keys into pages), the one
 real venue's console (pass on anything the venue says), a company plan and its PDF, an iPhone on the demo's kind
-picker, a company form, a new due on «Πληρωμές», a morning mail, review batch 1's fixes.
+picker, a company form, a new due on «Πληρωμές», a morning mail, review batch 1's fixes, a family of six in the
+table search.
 
 ## In progress / unfinished
 
@@ -33,21 +34,19 @@ Read the note under that list before the first commit.
    and tablet, venue console, server/mails/PDFs, running the service, English and German.
 4. [you: approve] **Personal table messages:** a ready text per invitation, sent from the couple's own
    phone, with a mark for who was told and a warning when that table changes. Done when: seen on a phone.
-5. [you: yes to deploy] **Put the Amelie table link live** (built 2026-12-28; `docs/decisions/amelie-table.md`). After
-   the deploy a session fills the two gaps in the note for the Amelie session and puts handing it over under «Waiting on
-   Andreas».
-6. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα
+5. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα
    (place A). ON HOLD (2026-11-23): the venue on live is where Andreas married, not a customer; he meets it himself
    (below). Do not contact it. No real guests go in before `dpa.html` is signed (lawyer question 14).
-7. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+6. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month.
 
 ## Waiting on Andreas
 
-- **Put the Amelie table link live: yes or no?** Built and checked on 2026-12-28 against the local stand-in, never the
-  real Amelie; not pushed. The deploy also publishes the new privacy and dpa lines (dated 28/12). Until Amelie takes the
-  link there is no tick; the fixed household search and the guest page changes work at once.
-- **Read the new Greek of the Amelie tick:** `GREEK-AMELIE.local.md` (on this PC). Say what reads wrong.
+- **Amelie's half of the table link: start it, yes or no?** TakeaSeat's half is live (2026-12-28). What Amelie must
+  build is in `docs/decisions/amelie-table.md`, «For an Amelie session»; until it does, no couple sees the tick. On your
+  yes a session in the Amelie project builds it (or open one in `Documents\GitHub\amelie` and point it at that section).
+- **Read the new Greek of the Amelie tick** (live; the tick itself waits for Amelie): `GREEK-AMELIE.local.md` (on this PC).
+  Say what reads wrong.
 - **Read the new Greek of «Για τους καλεσμένους» and the view link** (live since 2026-12-28): the list, by screen,
   is in `GREEK-1.02.local.md` (on this PC). Say what reads wrong.
 - **Batch 1's two small follow-ups** (`REVIEW-2026-12-26-followups.local.md`; not part of batch 1): say yes or
@@ -120,21 +119,22 @@ Read the note under that list before the first commit.
 
 ## Known problems
 
-- **The table search cannot find a household of six or more by its name** while its lines still read
-  «(συνοδός …)» (live today). Fixed in `b2d3135`, not live yet.
+- **Do not run the `install` line `deploy.sh` prints for `/opt/offsite-push.sh`** (seen 2026-12-28): the server's copy
+  is the newer one, it also sends «Μας αφορά»'s backups off the box. The repo's `server/offsite-push.sh` needs that line.
 - **Shared-box disk:** edu-admin's Docker build cache filled it to 85 % on 2026-10-06 (cleared). It recurs unless
   edu-admin's Dockerfile stops rebuilding node_modules every time; TakeaSeat's own share was 0.1 GB.
 - **Hermes's registration file can go stale** (2026-09-22, 2026-10-19 to 10-23): it names a dead port, so Hermes says
   TakeaSeat is "not answering". Fix: restart through `TakeaSeatHermes.lnk`, check the file (HANDOFF). The cause is in
   Hermes's `hermes_control.py`, another project.
-- **This PC's C: drive is nearly full** (23 GB free on 2026-12-27). The server's is not (55 %, 33 GB free).
+- **This PC's C: drive is nearly full** (20 GB free on 2026-12-28). The server's is not (55 %, 33 GB free).
 - On a phone, the free plan's 8-table note shows behind the open tools drawer; it is seen once the drawer closes
   (it stays 12 seconds). The lab behaves the same.
 - The 🛟 on the «Υποστήριξη έως …» badge shows as an empty box on Windows 10 browsers (no such emoji there).
 
 ## History
 
-- 2026-12-28: **The table link on Amelie invitations, built** (not live). The tick in «Βρες το τραπέζι σου», `?lang=` and
+- 2026-12-28: **The table link on Amelie invitations, TakeaSeat's half, live** (deployed as `0faac12`, pre-deploy
+  backup `/opt/backups/takeaseat-20261228-142048.db.gz.age`; on live only public pages were read). The tick in «Βρες το τραπέζι σου», `?lang=` and
   two tables on the guest page, a household as one search line, privacy and dpa. 2256 checks, screens against the
   stand-in, security review (nothing high or medium). The checks found three faults, all fixed: an unanswered write
   could leave the button up for good, a refused take-down was never retried, «Τραπέζι» broke in two on a phone.
