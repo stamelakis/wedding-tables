@@ -6600,4 +6600,71 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
     'dpa.html: what a guest sees on the finder page (at most five names, as the server does), and only the link goes to Amelie, in both languages');
 }
 
+// ============================================================
+//  «Μηνύματα στους καλεσμένους»: who was told which table (state.told)
+// ============================================================
+{
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(path.join(root, 'planner.src.html'), 'utf8').replace(/\r\n/g, '\n');
+  const grab = name => { const i = src.indexOf('function ' + name + '('); if (i < 0) return ''; return src.slice(i, src.indexOf('\n}', i) + 2); };
+  const line = name => (new RegExp('function ' + name + '\\([^\\n]*').exec(src) || [''])[0];
+  const tellStatus = new Function(grab('tellStatus') + '; return tellStatus;')();
+  const st = (...rows) => tellStatus(rows.map(([now, was]) => ({ now, was })));
+  ok(st(['7', null], ['7', null]) === 'todo' && st(['7', '7'], ['7', '7']) === 'done' && st(['7', '7'], ['7', null]) === 'todo', 'messages: told only when every member was told the table they have');
+  ok(st(['9', '7'], ['7', '7']) === 'changed' && st([null, '7']) === 'changed' && st(['9', '7'], [null, null]) === 'changed', 'messages: another table, or none any more, is a change, whatever the others are');
+  ok(st([null, null], ['7', '7']) === 'wait' && st(['', null]) === 'wait', 'messages: no message while somebody has no seat, or the table no name');
+
+  // ---- the words, run on the real functions ----
+  const da = src.indexOf('const T_ALL='), db = src.indexOf('const T=T_ALL[LANG]');
+  const T_ALL = new Function('return (' + src.slice(da + 'const T_ALL='.length, db).trim().replace(/;$/, '') + ')')();
+  const words = (lang, pfx) => (k, v) => { let s = T_ALL[lang][pfx + k] ?? T_ALL[lang][k]; for (const x in v || {}) s = s.split('{' + x + '}').join(v[x]); return s; };
+  const kit = (lang, pfx) => new Function('tr', line('cardTableText') + '\n' + (/const tellSaid=[^\n]*/.exec(src) || [''])[0] + '\n' + line('tellTables') + '\n' + grab('tellMoves') + '\n' + grab('tellText') + '\nreturn { tellText, tellMoves };')(words(lang, pfx));
+  const g = kit('el', '');
+  const one = [{ name: 'Νίκος', now: '7', was: null }, { name: 'Μαρία', now: '7', was: null }];
+  ok(g.tellText({ st: 'todo', rows: one }) === 'Καλησπέρα! Το τραπέζι σας στον γάμο μας: Τραπέζι 7.\nΣας περιμένουμε με χαρά!', 'messages: one table, one sentence', g.tellText({ st: 'todo', rows: one }));
+  const two = [{ name: 'Νίκος', now: '4', was: null }, { name: 'Ελένη', now: 'Ελιά', was: null }, { name: 'Μαρία', now: '4', was: null }];
+  ok(g.tellText({ st: 'todo', rows: two }).includes('\nΝίκος, Μαρία: Τραπέζι 4\nΕλένη: Ελιά\n'), 'messages: a household at two tables gets a line for each', g.tellText({ st: 'todo', rows: two }));
+  const moved = [{ name: 'Νίκος', now: '9', was: '7' }];
+  ok(g.tellText({ st: 'changed', rows: moved }).includes('είναι πλέον το «Τραπέζι 9»') && g.tellMoves(moved).join() === 'Τραπέζι 7 → Τραπέζι 9' && g.tellMoves([{ name: 'Α', now: null, was: '7' }, { name: 'Β', now: '7', was: '7' }]).join() === 'Α: Τραπέζι 7 → χωρίς θέση', 'messages: a change says the new table, and names only whoever moved');
+  const keys = Object.keys(T_ALL.el).filter(k => /^([bpc]_)?(tm[A-Z]|tTm|mTell$|impTold$)/.test(k));
+  ok(keys.length > 30 && ['en', 'de'].every(l => keys.every(k => typeof T_ALL[l][k] === 'string' && T_ALL[l][k])), 'messages: every word exists in el, en and de', ['en', 'de'].map(l => keys.filter(k => !T_ALL[l][k])));
+  ok(['el', 'en', 'de'].every(l => ['', 'b_', 'p_', 'c_'].every(p => { const t = kit(l, p).tellText({ st: 'todo', rows: one }); return t.includes(T_ALL[l][p + 'tmAt']) && !/[{}]/.test(t); })), 'messages: each kind of event says its own place, with nothing left unfilled');
+
+  // ---- where the marks go and where they never go ----
+  const own = new Function(grab('ownPlan') + '; return ownPlan;')();
+  ok(!('told' in own({ told: { a: { t: '7', at: 1 } }, guests: {}, groups: [] })) && /delete s\._seatsOnly; delete s\.told;/.test(src) && /delete src\._seatsOnly; delete src\.told;/.test(src), 'messages: a duplicate, a file and an import carry no marks');
+  const undoOf = st0 => new Function('state', grab('keepTold') + '; return keepTold;')(st0);
+  ok(JSON.parse(undoOf({ told: { a: { t: '9' } } })('{"told":{"a":{"t":"7"}}}')).told.a.t === '9' && undoOf({})('{"told":{"a":{"t":"7"}}}') === '{"told":{"a":{"t":"7"}}}' && /const j=keepTold\(undoStack\.pop\(\)\)/.test(src), 'messages: ↶ never takes a mark back, and undoing a reset brings the marks back');
+  const back = JSON.parse(undoOf({ guests: { b: {} }, told: {} })('{"told":{"a":{"t":"7"},"b":{"t":"8"}}}')).told;
+  ok(back.a && back.a.t === '7' && !back.b, 'messages: a deleted guest who comes back brings their mark; a mark taken off by hand stays off', back);
+  ok(/&&!tellEdited\(\)\) renderTell\(\)/.test(src), 'messages: a redraw never replaces words the couple typed into the message');
+  ok(/function tellOk\(\)\{ return !ACCESS\.ro && !ACCESS\.template && \(ACCESS\.role==="couple"\|\|ACCESS\.role==="local"\|\|CO_OWNER\); \}/.test(src), 'messages: for the couple and a company at its own event; not a venue, support, a view link or after the event');
+
+  const told = { g1: { t: 'ΕΙΠΩΜΕΝΟ-ΤΡΑΠΕΖΙ', at: 5 } };
+  const plan = over => layout({ guests: { g1: { name: 'Α' }, g2: { name: 'Β' } }, ...over });
+  const C = (await call('POST', '/plans', { name: 'Δοκιμή μηνυμάτων', plan: plan({}) }, OWN)).d, HW = { 'X-Edit-Key': C.editKey };
+  let r = await call('PUT', '/plans/' + C.id, { plan: plan({ told }) }, HW);
+  ok(r.status === 200 && raw('plan:' + C.id).plan.told.g1.t === 'ΕΙΠΩΜΕΝΟ-ΤΡΑΠΕΖΙ', 'messages: the marks are saved with the plan', r.d);
+  r = await call('GET', '/plans/' + C.id, undefined, { 'X-View-Key': C.readKey });
+  ok(r.status === 200 && !JSON.stringify(r.d).includes('ΕΙΠΩΜΕΝΟ') && !('told' in r.d.plan), 'messages: a view link never gets them', r.d);
+  // an older version comes back; what the guests were told since does not go back with it
+  const later = { g1: { t: '9', at: 9 } };
+  await call('PUT', '/plans/' + C.id, { plan: plan({ told: later }) }, HW);
+  const vs = (await call('GET', '/plans/' + C.id + '/history', undefined, HW)).d.versions;
+  const old = raw('hist:' + C.id).find(v => v.plan.told && v.plan.told.g1.t === 'ΕΙΠΩΜΕΝΟ-ΤΡΑΠΕΖΙ') || raw('hist:' + C.id)[0];
+  r = await call('POST', '/plans/' + C.id + '/restore', { updated: old.updated }, HW);
+  ok(vs.length > 0 && r.status === 200 && r.d.plan.told.g1.t === '9' && raw('plan:' + C.id).plan.told.g1.t === '9', 'messages: an older version keeps today’s marks', r.d.plan && r.d.plan.told);
+  // copied to another event, with or without the people
+  {
+    const id = (await call('POST', '/admin/venues', { name: 'Εταιρεία μηνυμάτων', custType: 'company', afm: '999000006', email: '', contact: '', license: { type: 'per_wedding', quota: 3 } }, OWN)).d.id, HC = { 'X-Venue-Key': raw('venue:' + id).venueKey || raw('venue:' + id).key };
+    await call('POST', '/venues/' + id + '/agreement', { accept: true }, HC);
+    await call('POST', '/admin/venues/' + id + '/events', {}, OWN);
+    const E = (await call('POST', '/venues/' + id + '/weddings', { label: 'Α', date: athensDay(60) }, HC)).d;
+    patchRaw('plan:' + E.planId, o => { o.plan = plan({ told }); });
+    const F = await call('POST', '/venues/' + id + '/weddings', { label: 'Β', date: athensDay(90), fromPlanId: E.planId, people: true }, HC);
+    const copy = F.d.planId && raw('plan:' + F.d.planId).plan;
+    ok(!!copy && copy.guests.g1.name === 'Α' && !('told' in copy), 'messages: a new event started from an old one, people included, has no marks', F.d);
+  }
+}
+
 console.log(`\nall ${n} checks passed`);

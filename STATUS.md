@@ -34,8 +34,8 @@ Read the note under that list before the first commit.
    «Πελάτες» seen at laptop width.
 3. [you: approve] **Review batches 4–10** (lines 4–10): promises and texts, Greek wording after Andreas's ticks, phone
    and tablet, venue console, server/mails/PDFs, running the service, English and German.
-4. [auto] **Personal table messages, way B** (Andreas chose it, 2026-12-28; `docs/decisions/table-messages.md`): a ready text per invitation, sent from the couple's own
-   phone, with a mark for who was told and a warning when that table changes. Done when: seen on a phone.
+4. [you: yes to deploy] **Put «Μηνύματα στους καλεσμένους» live** (built 2026-12-28, HANDOFF §1p). Done when: a real phone's
+   «Αποστολή…» opens its list of apps and the invitation is marked (it needs https, so only live can show it).
 5. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα
    (place A). ON HOLD (2026-11-23): the venue on live is where Andreas married, not a customer; he meets it himself
    (below). Do not contact it. No real guests go in before `dpa.html` is signed (lawyer question 14).
@@ -44,6 +44,9 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
+- **Put «Μηνύματα στους καλεσμένους» live: yes or no?** On this PC only, not pushed. The deploy also publishes one new
+  sentence in privacy.html and dpa.html. Then try «Αποστολή…» once from your phone (lab.html → ⋯). Greek to read: that
+  window in the lab, and the messages in it.
 - **Read the new Greek of the Amelie tick** (live; the tick itself waits for Amelie): `GREEK-AMELIE.local.md` (on this PC).
   Say what reads wrong.
 - **Read the new Greek of «Για τους καλεσμένους» and the view link** (live since 2026-12-28): the list, by screen,
@@ -132,6 +135,9 @@ Read the note under that list before the first commit.
 
 ## History
 
+- 2026-12-28: **«Μηνύματα στους καλεσμένους», built** (way B; not live). Text per invitation, mark, warning when a table changes.
+  2273 checks, seen at phone size with a stand-in share list, security review (nothing high or medium). The checks found
+  a hint naming a missing button, typed words lost on a redraw and a mark lost on ↶; all fixed.
 - 2026-12-28: prep for the personal table messages: three ways, draft Greek and a phone mockup in `docs/decisions/table-messages.md`.
 - 2026-12-28: **The table link on Amelie invitations, TakeaSeat's half, live** (deployed as `0faac12`, pre-deploy
   backup `/opt/backups/takeaseat-20261228-142048.db.gz.age`; on live only public pages were read). The tick in «Βρες το τραπέζι σου», `?lang=` and

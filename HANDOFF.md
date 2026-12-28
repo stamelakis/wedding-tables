@@ -530,6 +530,21 @@ In ☁ one block, «Για τους καλεσμένους», offers both; eithe
   they are the couple's own words. Rejected: keeping «Συνεργάτες» and «Πρόγραμμα» on
   it for the DJ and the photographer; they get those sheets on paper or PDF from whoever prints them.
 
+## 1p. «Μηνύματα στους καλεσμένους» (2026-12-28)
+
+⋯ → «Μηνύματα στους καλεσμένους…», or an invitation's own ⋯: a ready text per invitation (and per guest without one)
+with its table. The couple sends it from their own phone; the server sends nothing and never learns a phone number.
+Chosen as way B in `docs/decisions/table-messages.md`. Code: `openTell` and `tell*` in the planner.
+
+- **The mark:** `state.told = {guestId: {t: the table's name as told, at}}`, top level and per guest. Not inside
+  `parties`: a planner still open on an older version rewrites those and would drop it. It compares names, not ids, so
+  a renamed table also shows «Άλλαξε». It means «handed to an app», not «delivered»; it can be set and cleared by hand.
+- **It never goes back in time:** ↶ keeps the current marks (`keepTold`), and so does «Ιστορικό» on the server.
+- **It stays with this event:** not in a view link, a duplicate, a file or a new event made from an old one.
+- **Who:** the couple, a company on its own event, a plan on this device. Not a venue, a γραφείο or support, not after
+  the event. Cancelled guests are left out; no message while somebody has no seat.
+- Closing the phone's share list marks nobody. Copying does not mark either: the couple presses the button.
+
 ## 2. Architecture
 
 ```

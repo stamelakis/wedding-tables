@@ -601,6 +601,18 @@ __ROBOTS__
     .vnd.vhead{ display:none; }
     .modal .vnd .vf{ font-size:16px; }   /* 16px: an iPhone zooms the page into any smaller field */
   }
+  /* «Μηνύματα στους καλεσμένους» (openTell): the list of households, then one of them with its message */
+  .tmseg{ display:flex; gap:6px; margin:10px 0; }
+  .tmseg button{ flex:1; min-height:38px; padding:4px; border:1px solid var(--line-2); border-radius:9px; background:var(--card); color:inherit; font:inherit; font-size:13px; cursor:pointer; }
+  .tmseg button.on{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .invrow.tmrow{ min-height:50px; margin-bottom:5px; }
+  .tmrow .tmw{ flex:1; min-width:0; } .tmrow b{ display:block; font-size:14px; }
+  .tmrow small{ display:block; font-size:12.5px; line-height:1.35; color:var(--soft); overflow-wrap:anywhere; }
+  .tmrow small.done{ color:var(--good); } .tmrow small.changed{ color:var(--danger); font-weight:600; }
+  .tmhead{ display:flex; align-items:center; gap:8px; } .tmhead b{ flex:1; min-width:0; font-size:16px; overflow-wrap:anywhere; }
+  .tmwarn{ margin:10px 0 0; padding:9px 12px; border-left:4px solid var(--danger); border-radius:6px; background:#fbeeec; font-size:13.5px; line-height:1.45; overflow-wrap:anywhere; }
+  .modal #tmText{ font-family:inherit; font-size:16px; line-height:1.45; }   /* 16px: an iPhone zooms the page into any smaller field */
+  .tmbtns{ display:flex; flex-direction:column; gap:8px; margin-top:10px; } .tmbtns .ibtn{ min-height:44px; justify-content:center; font-size:14px; }
   /* «Πρόγραμμα» (openTimeline): the same fields as «Συνεργάτες» (.vf), one row per moment on a PC, a card on a phone */
   .tln{ display:grid; grid-template-columns:118px 1.5fr 1fr 1.4fr 36px; grid-template-areas:"t w o n d"; gap:6px; align-items:center; padding:4px 0; }
   .modal .tln .vf{ min-width:0; width:100%; height:36px; padding:0 8px; border:1px solid var(--line); border-radius:9px; font-size:14px; background:var(--paper); }
@@ -1397,6 +1409,12 @@ __ROBOTS__
     <div class="mbody" id="vendBody"></div>
   </div>
 </div>
+<div id="tmModal" class="modal-back">
+  <div class="modal narrow">
+    <div class="modal-head"><strong data-t="mTell"></strong><button class="mx" id="tmClose">✕</button></div>
+    <div class="mbody" id="tmBody"></div>
+  </div>
+</div>
 <div id="tlnModal" class="modal-back">
   <div class="modal vwide">
     <div class="modal-head"><strong id="tlnTitle"></strong><button class="mx" id="tlnClose">✕</button></div>
@@ -1749,6 +1767,18 @@ el:{
   pcTable:"Τραπέζι {t}", pcWord:"Τραπέζι",
   pcNone:"Δεν έχει θέση κανείς ακόμη, οπότε δεν υπάρχουν καρτελάκια για εκτύπωση.",
   pcNoTables:"Κανένα τραπέζι δεν έχει όνομα ή αριθμό για να τυπωθεί.",
+  mTell:"Μηνύματα στους καλεσμένους", tmInv:"Μήνυμα για το τραπέζι…",
+  tmHint:"Ένα έτοιμο μήνυμα για κάθε προσκλητήριο, με το τραπέζι του. Το στέλνετε εσείς, από το δικό σας κινητό. Καλύτερα την τελευταία εβδομάδα, όταν τα τραπέζια δεν αλλάζουν πια.",
+  tmSum:"Ενημερώθηκαν {n} από {m}", tmAll:"Όλα", tmLeft:"Απομένουν {n}", tmChanged:"Άλλαξαν {n}", tmNone:"Δεν υπάρχουν ακόμη καλεσμένοι στη λίστα.", tmNoneF:"Κανένα προσκλητήριο εδώ.",
+  tmDone:"Ενημερώθηκαν", tmDone1:"Ενημερώθηκε", tmWas:"Άλλαξε", tmNoSeat:"χωρίς θέση", tmNoSeat1:"1 άτομο χωρίς θέση ακόμη", tmNoSeatN:"{n} άτομα χωρίς θέση ακόμη", tmNoName:"Το τραπέζι δεν έχει όνομα",
+  tmNotYet:"Το μήνυμα θα είναι έτοιμο μόλις έχουν όλοι θέση σε τραπέζι με όνομα.", tmChgHead:"Το τραπέζι άλλαξε.", tmChgAt:"Τους είχατε ενημερώσει στις {d}.",
+  tmMsg:"Το μήνυμα", tmMsgNew:"Το νέο μήνυμα", tmSend:"Αποστολή…", tmCopy:"Αντιγραφή μηνύματος", tmMark:"Σημείωση ότι ενημερώθηκαν", tmKnow:"Το ξέρουν ήδη", tmUnmark:"Δεν έχουν ενημερωθεί ακόμη",
+  tmFoot:"Με την «Αποστολή» διαλέγετε εσείς την εφαρμογή (Viber, WhatsApp, SMS) και το άτομο. Το TakeaSeat δεν μαθαίνει σε ποιον στάλθηκε ούτε αν παραδόθηκε.", tmFootCopy:"Επικολλήστε το στο Viber, στο WhatsApp ή σε SMS. Αφού το στείλετε, πατήστε «{b}».", tmFootDone:"Επικολλήστε το στο Viber, στο WhatsApp ή σε SMS.", tmBlank:"τραπέζι χωρίς όνομα",
+  tTmMarked:"Σημειώθηκε: {n}", tTmUnmarked:"Η σημείωση αφαιρέθηκε: {n}",
+  tmAt:"στον γάμο μας", b_tmAt:"στη βάπτιση", p_tmAt:"στη γιορτή μας", c_tmAt:"στην εκδήλωσή μας",
+  tmOne:"Καλησπέρα! Το τραπέζι σας {at}: {t}.\nΣας περιμένουμε με χαρά!", tmMany:"Καλησπέρα! Τα τραπέζια σας {at}:\n{list}\nΣας περιμένουμε με χαρά!",
+  tmChgOne:"Καλησπέρα! Μια μικρή αλλαγή: {at} το τραπέζι σας είναι πλέον το «{t}».\nΣας περιμένουμε με χαρά!", tmChgMany:"Καλησπέρα! Μια μικρή αλλαγή: τα τραπέζια σας {at} είναι πλέον:\n{list}\nΣας περιμένουμε με χαρά!",
+  impTold:"σημειώσεις «ενημερώθηκαν»",
   mVendors:"Συνεργάτες", c_mVendors:"Συνεργάτες της εκδήλωσης",
   vHint:"Όσοι δουλεύουν στην εκδήλωση, με τηλέφωνο, ώρα άφιξης και το σημείο όπου στήνουν. Τους βλέπει όποιος ανοίγει το σχέδιο, και τυπώνονται σε μία σελίδα από την «Εκτύπωση».",
   vHintRo:"Όσοι δουλεύουν στην εκδήλωση. Μπορείτε να τους δείτε και να τους τυπώσετε, όχι να τους αλλάξετε.",
@@ -2094,6 +2124,18 @@ en:{
   pcTable:"Table {t}", pcWord:"Table",
   pcNone:"Nobody has a seat yet, so there are no place cards to print.",
   pcNoTables:"No table has a name or number to print.",
+  mTell:"Messages to your guests", tmInv:"Message about the table…",
+  tmHint:"A ready message for each invitation, with its table. You send it yourself, from your own phone. Best in the last week, once the tables no longer change.",
+  tmSum:"{n} of {m} told", tmAll:"All", tmLeft:"To do {n}", tmChanged:"Changed {n}", tmNone:"There are no guests on the list yet.", tmNoneF:"No invitations here.",
+  tmDone:"Told", tmDone1:"Told", tmWas:"Changed", tmNoSeat:"no seat", tmNoSeat1:"1 person has no seat yet", tmNoSeatN:"{n} people have no seat yet", tmNoName:"The table has no name",
+  tmNotYet:"The message will be ready once everyone has a seat at a table with a name.", tmChgHead:"The table changed.", tmChgAt:"You told them on {d}.",
+  tmMsg:"The message", tmMsgNew:"The new message", tmSend:"Send…", tmCopy:"Copy message", tmMark:"Mark as told", tmKnow:"They already know", tmUnmark:"Not told yet",
+  tmFoot:"With “Send” you choose the app (Viber, WhatsApp, SMS) and the person. TakeaSeat never learns who it went to or whether it arrived.", tmFootCopy:"Paste it into Viber, WhatsApp or a text message. Once you have sent it, press “{b}”.", tmFootDone:"Paste it into Viber, WhatsApp or a text message.", tmBlank:"a table with no name",
+  tTmMarked:"“{n}”: marked as told", tTmUnmarked:"“{n}”: mark removed",
+  tmAt:"at our wedding", b_tmAt:"at the christening", p_tmAt:"at our celebration", c_tmAt:"at our event",
+  tmOne:"Hello! Your table {at}: {t}.\nWe look forward to seeing you!", tmMany:"Hello! Your tables {at}:\n{list}\nWe look forward to seeing you!",
+  tmChgOne:"Hello! A small change: your table {at} is now “{t}”.\nWe look forward to seeing you!", tmChgMany:"Hello! A small change: your tables {at} are now:\n{list}\nWe look forward to seeing you!",
+  impTold:"“told” marks",
   mVendors:"Vendors", c_mVendors:"Vendors",
   vHint:"Everyone working at the event, with their phone number, arrival time and where they set up. Anyone who opens the plan sees them, and “Print” puts them on one sheet.",
   vHintRo:"Everyone working at the event. You can see and print them, but not change them.",
@@ -2432,6 +2474,18 @@ de:{
   pcTable:"Tisch {t}", pcWord:"Tisch",
   pcNone:"Noch hat niemand einen Platz, daher gibt es keine Tischkärtchen zu drucken.",
   pcNoTables:"Kein Tisch hat einen Namen oder eine Nummer zum Drucken.",
+  mTell:"Nachrichten an die Gäste", tmInv:"Nachricht zum Tisch…",
+  tmHint:"Eine fertige Nachricht für jede Einladung, mit ihrem Tisch. Sie senden sie selbst, von Ihrem eigenen Handy. Am besten in der letzten Woche, wenn sich die Tische nicht mehr ändern.",
+  tmSum:"{n} von {m} informiert", tmAll:"Alle", tmLeft:"Offen {n}", tmChanged:"Geändert {n}", tmNone:"Es stehen noch keine Gäste auf der Liste.", tmNoneF:"Hier sind keine Einladungen.",
+  tmDone:"Informiert", tmDone1:"Informiert", tmWas:"Geändert", tmNoSeat:"ohne Platz", tmNoSeat1:"1 Person noch ohne Platz", tmNoSeatN:"{n} Personen noch ohne Platz", tmNoName:"Der Tisch hat keinen Namen",
+  tmNotYet:"Die Nachricht ist fertig, sobald alle einen Platz an einem Tisch mit Namen haben.", tmChgHead:"Der Tisch hat sich geändert.", tmChgAt:"Sie haben sie am {d} informiert.",
+  tmMsg:"Die Nachricht", tmMsgNew:"Die neue Nachricht", tmSend:"Senden…", tmCopy:"Nachricht kopieren", tmMark:"Als informiert markieren", tmKnow:"Sie wissen es schon", tmUnmark:"Noch nicht informiert",
+  tmFoot:"Mit „Senden“ wählen Sie die App (Viber, WhatsApp, SMS) und die Person. TakeaSeat erfährt nicht, an wen die Nachricht ging und ob sie ankam.", tmFootCopy:"Fügen Sie sie in Viber, WhatsApp oder eine SMS ein. Tippen Sie nach dem Senden auf „{b}“.", tmFootDone:"Fügen Sie sie in Viber, WhatsApp oder eine SMS ein.", tmBlank:"ein Tisch ohne Namen",
+  tTmMarked:"„{n}“: als informiert markiert", tTmUnmarked:"„{n}“: Markierung entfernt",
+  tmAt:"bei unserer Hochzeit", b_tmAt:"bei der Taufe", p_tmAt:"bei unserer Feier", c_tmAt:"bei unserer Veranstaltung",
+  tmOne:"Hallo! Ihr Tisch {at}: {t}.\nWir freuen uns auf Sie!", tmMany:"Hallo! Ihre Tische {at}:\n{list}\nWir freuen uns auf Sie!",
+  tmChgOne:"Hallo! Eine kleine Änderung: Ihr Tisch {at} ist jetzt „{t}“.\nWir freuen uns auf Sie!", tmChgMany:"Hallo! Eine kleine Änderung: Ihre Tische {at} sind jetzt:\n{list}\nWir freuen uns auf Sie!",
+  impTold:"Markierungen „informiert“",
   mVendors:"Dienstleister", c_mVendors:"Dienstleister",
   vHint:"Alle, die bei der Veranstaltung arbeiten, mit Telefonnummer, Ankunftszeit und Aufbauort. Wer den Plan öffnet, sieht sie, und „Drucken“ bringt sie auf ein Blatt.",
   vHintRo:"Alle, die bei der Veranstaltung arbeiten. Sie können sie ansehen und drucken, aber nicht ändern.",
@@ -2949,7 +3003,12 @@ function restoreSnapshot(json, sh){
 }
 // Is room point (x,y) inside the visible floor, at least m px from its edges?
 function ptInView(x, y, m){ const o=stageOff(), vb=visibleBox(), px=o.x+x*zoom-stagewrap.scrollLeft, py=o.y+y*zoom-stagewrap.scrollTop; return px>=m && px<=vb.w-m && py>=m && py<=vb.h-m; }
-function undo(){ if(!undoStack.length||ACCESS.ro) return; const cur=JSON.stringify(state); const j=undoStack.pop(), sh=undoShift.pop()||{dx:0,dy:0}; redoStack.push(cur); redoShift.push(sh); restoreSnapshot(j, {dx:-sh.dx, dy:-sh.dy}); lastJSON=j; wipeAllowedUntil=Date.now()+15000; save({noHistory:true}); toast(tr("tUndo")); }
+// A mark says a message has left somebody's phone: ↶ takes back a move on the plan, never that. The marks on screen go
+// along with the older plan; a plan that lost the whole list (a reset, an import) gets the older one's back, and so does
+// a guest who had been deleted and returns.
+function keepTold(json){ if(state.told==null) return json; const o=JSON.parse(json), here=state.guests||{};
+  o.told={...Object.fromEntries(Object.entries(o.told||{}).filter(e=>!Object.prototype.hasOwnProperty.call(here,e[0]))), ...state.told}; return JSON.stringify(o); }
+function undo(){ if(!undoStack.length||ACCESS.ro) return; const cur=JSON.stringify(state); const j=keepTold(undoStack.pop()), sh=undoShift.pop()||{dx:0,dy:0}; redoStack.push(cur); redoShift.push(sh); restoreSnapshot(j, {dx:-sh.dx, dy:-sh.dy}); lastJSON=j; wipeAllowedUntil=Date.now()+15000; save({noHistory:true}); toast(tr("tUndo")); }
 function redo(){ if(!redoStack.length||ACCESS.ro) return; const cur=JSON.stringify(state); const j=redoStack.pop(), sh=redoShift.pop()||{dx:0,dy:0}; undoStack.push(cur); undoShift.push(sh); restoreSnapshot(j, sh); lastJSON=j; wipeAllowedUntil=Date.now()+15000; save({noHistory:true}); toast(tr("tRedo")); }
 // Version-aware migration — keeps guests / groups / seat assignments (and, from v4 on, table positions).
 function migrateLayout(s){
@@ -3116,6 +3175,10 @@ function sanitizePlan(s){ if(!s||typeof s!=="object") return s;
       if(g.partyId!=null&&(typeof g.partyId!=="string"||!s.parties.some(p=>p.id===g.partyId))) g.partyId=null;
       if(g.srcId!=null) g.srcId=planText(g.srcId).slice(0,80); if(g.srcName!=null) g.srcName=planText(g.srcName).slice(0,80);   // where an imported guest came from (mergeGuestList)
       if(g.statusHand!=null&&g.statusHand!==true) delete g.statusHand; }
+    // Who was told which table (openTell): guest id -> the table's name as it was told, and when. Only for guests who exist.
+    if(s.told!=null){ const m=(typeof s.told==="object"&&!Array.isArray(s.told))?s.told:{};
+      s.told=Object.fromEntries(Object.keys(m).filter(k=>Object.prototype.hasOwnProperty.call(s.guests,k)&&m[k]&&typeof m[k]==="object")
+        .map(k=>[k,{ t:planText(m[k].t).slice(0,60).trim(), at:isNum(m[k].at)?m[k].at:0 }]).filter(e=>e[1].t)); }
     const seen=new Set();   // a guest id in two chairs (hand-edited / external file): the first chair wins
     s.tables.forEach(t=>{
       t.shape=(t.shape==="head"||t.shape==="rect")?t.shape:"round";   // rect = a long table (chairs on both long sides)
@@ -3164,6 +3227,7 @@ function seatsCopy(){ return !!(state && state._seatsOnly); }
 // nameless groups would end up mixed into the plan they are imported into.
 function ownPlan(p){
   const c={...p};
+  delete c.told;   // who was told their table belongs to this event alone: never to a duplicate or a file
   if(!c._seatsOnly) return c;
   delete c._seatsOnly; c.groups=[];
   c.guests=Object.fromEntries(Object.entries(c.guests||{}).map(([id,g])=>[id,{...g,groupId:null}]));
@@ -3997,6 +4061,100 @@ $("vendClose").addEventListener("click",closeVendors);
 $("vendModal").addEventListener("click",e=>{ if(e.target.id==="vendModal") closeVendors(); });
 $("vendBody").addEventListener("keydown",e=>{ if(!e.target.matches("input")) return; e.stopPropagation();   // the planner's shortcuts must not fire while typing
   if(e.key==="Enter"){ e.preventDefault(); e.target.blur(); } else if(e.key==="Escape"){ e.preventDefault(); closeVendors(); } });
+// ---- «Μηνύματα στους καλεσμένους»: each invitation's own table, sent by the couple from their own phone ----
+// We never send anything and never learn a phone number: «Αποστολή…» opens the phone's own list of apps. The mark
+// (state.told: guest id -> {t: the table's name as told, at}) means «handed to an app», not «delivered», so it can be
+// set and taken off by hand. A mark is per guest, so an invitation that is merged or split keeps telling the truth, and
+// it compares names, not ids: a renamed table is news for the guest too. It lives beside the guests, not inside the
+// invitations, because an older planner still open somewhere rewrites those and would drop it. A view link never gets it
+// (seatsOnly in the worker), and it never travels to another event (ownPlan here, layoutOnly / designFrom there).
+let tmOpen=null, tmFilter="all";
+// The text says «our wedding»: the couple, a company at its own event, a plan on this device. Never a venue or support.
+function tellOk(){ return !ACCESS.ro && !ACCESS.template && (ACCESS.role==="couple"||ACCESS.role==="local"||CO_OWNER); }
+// rows: {now: the table's name today, null without a seat · was: the name they were told, null if never}
+function tellStatus(rows){
+  if(rows.some(r=>r.was!=null&&r.was!==r.now)) return "changed";
+  if(rows.some(r=>!r.now)) return "wait";
+  return rows.every(r=>r.was!=null)?"done":"todo";
+}
+function tellUnits(){   // every invitation, then the guests without one; whoever is marked «ακυρώθηκε» is left out
+  const seats=invSeats(), told=state.told||{}, live=id=>gStatus(id)!=="cut";
+  const row=id=>{ const s=seats[id], t=Object.prototype.hasOwnProperty.call(told,id)?told[id]:null;
+    return { id, name:guestName(id), now:s?String(s.t.label||"").trim():null, was:t?t.t:null, at:t?t.at:0 }; };
+  const byName=(a,b)=>a.name.localeCompare(b.name,"el",{sensitivity:"base",numeric:true});
+  const out=invSorted().map(x=>({ key:"p:"+x.p.id, name:caseName(x.p.name), rows:x.m.filter(live).map(row).sort(byName) })).filter(u=>u.rows.length)
+    .concat(looseIds().filter(live).map(row).sort(byName).map(r=>({ key:"g:"+r.id, name:r.name, rows:[r] })));
+  out.forEach(u=>{ u.st=tellStatus(u.rows); u.ready=u.rows.every(r=>r.now); });
+  return out;
+}
+const tellSaid=t=>t==null?tr("tmNoSeat"):cardTableText(t)||tr("tmBlank");
+function tellTables(rows){ const m=new Map(); rows.forEach(r=>{ if(r.now) m.set(r.now,(m.get(r.now)||[]).concat(r.name)); }); return m; }
+function tellMoves(rows){   // what changed since they were told, one line per move; the names only when it is not everybody
+  const m=new Map(); rows.forEach(r=>{ if(r.was!=null&&r.was!==r.now){ const k=tellSaid(r.was)+" → "+tellSaid(r.now); m.set(k,(m.get(k)||[]).concat(r.name)); } });
+  return [...m].map(([k,n])=>n.length===rows.length?k:n.join(", ")+": "+k);
+}
+function tellText(u){
+  const m=tellTables(u.rows), chg=u.st==="changed", at=tr("tmAt");
+  if(m.size===1) return tr(chg?"tmChgOne":"tmOne",{at, t:cardTableText([...m.keys()][0])});
+  return tr(chg?"tmChgMany":"tmMany",{at, list:[...m].map(([t,n])=>n.join(", ")+": "+cardTableText(t)).join("\n")});
+}
+function tellLine(u){
+  if(u.st==="changed") return tr("tmWas")+": "+tellMoves(u.rows).join(" · ");
+  if(u.st==="wait"){ const n=u.rows.filter(r=>r.now==null).length; return n===0?tr("tmNoName"):n===1?tr("tmNoSeat1"):tr("tmNoSeatN",{n}); }
+  return (u.st==="done"?"✓ "+tr(u.rows.length===1?"tmDone1":"tmDone")+" · ":"")+[...tellTables(u.rows).keys()].map(cardTableText).join(", ");
+}
+// rows: exactly what the message on screen said, even if the plan has moved on while the phone's list was open.
+function tellMark(u, on){
+  if(!tellOk()){ roToast(); return; }
+  const told={...(state.told||{})}, at=Date.now();
+  u.rows.forEach(r=>{ if(!state.guests[r.id]) return; if(on) told[r.id]={t:r.now, at}; else delete told[r.id]; });
+  state.told=told; redoStack.length=0; redoShift.length=0;   // a ↷ from before the mark would bring back a plan without it
+  save({noHistory:true}); tmOpen=null; renderTell(); toast(tr(on?"tTmMarked":"tTmUnmarked",{n:u.name}),2500);
+}
+const tellEdited=()=>{ const t=$("tmText"); return !!t&&t.value!==t.defaultValue; };   // their own words in the box: a redraw must not replace them
+function renderTell(){
+  const body=$("tmBody"), units=tellUnits(), box=body.parentElement;
+  const u=tmOpen?units.find(x=>x.key===tmOpen):null; if(!u) tmOpen=null;
+  if(u){
+    const moves=tellMoves(u.rows), at=Math.max(...u.rows.map(r=>r.at)), can=typeof navigator.share==="function";
+    body.innerHTML=`<div class="tmhead"><button class="ibtn invx" id="tmBack" title="${escapeHtml(tr("invBackAll"))}" aria-label="${escapeHtml(tr("invBackAll"))}">${ICON("left")}</button><b>${escapeHtml(u.name)}</b></div>`
+      +`<div class="mhint" style="padding:6px 0 0">${escapeHtml(invPeople(u.rows.length)+(u.st==="changed"?"":" · "+tellLine(u)))}</div>`
+      +(u.st==="changed"?`<div class="tmwarn"><b>${escapeHtml(tr("tmChgHead"))}</b>${moves.map(x=>`<br>${escapeHtml(x)}`).join("")}${at?`<br>${escapeHtml(tr("tmChgAt",{d:fmtDate(at)}))}`:""}</div>`:"")
+      +(u.ready?`<div class="mlab">${escapeHtml(tr(u.st==="changed"?"tmMsgNew":"tmMsg"))}</div><textarea id="tmText" rows="${Math.min(10,4+tellTables(u.rows).size)}">${escapeHtml(tellText(u))}</textarea>`
+        :`<div class="mhint" style="padding:10px 0 0">${escapeHtml(tr("tmNotYet"))}</div>`)
+      +`<div class="tmbtns">`+(u.ready?(can?`<button class="ibtn primary" id="tmSend">${escapeHtml(tr("tmSend"))}</button>`:"")
+        +`<button class="ibtn${can?"":" primary"}" id="tmCopy">${escapeHtml(tr("tmCopy"))}</button>`
+        +(u.st!=="done"?`<button class="ibtn" id="tmMark">${escapeHtml(tr(u.st==="changed"?"tmKnow":"tmMark"))}</button>`:""):"")
+      +(u.rows.some(r=>r.was!=null)?`<button class="ibtn" id="tmUnmark">${escapeHtml(tr("tmUnmark"))}</button>`:"")+`</div>`
+      +(u.ready?`<div class="mhint" style="padding:10px 0 0">${escapeHtml(can?tr("tmFoot"):u.st==="done"?tr("tmFootDone"):tr("tmFootCopy",{b:tr(u.st==="changed"?"tmKnow":"tmMark")}))}</div>`:"");
+    box.scrollTop=0;
+    $("tmBack").onclick=()=>{ tmOpen=null; renderTell(); };
+    const ta=$("tmText"), pid=profiles.activeId;
+    if($("tmSend")) $("tmSend").onclick=()=>{
+      navigator.share({text:ta.value}).then(()=>{ if(profiles.activeId===pid) tellMark(u,true); })
+        .catch(e=>{ if(!e||e.name!=="AbortError") copyText(ta); }); };   // closed without choosing: nobody was told
+    if($("tmCopy")) $("tmCopy").onclick=()=>copyText(ta);
+    if($("tmMark")) $("tmMark").onclick=()=>tellMark(u,true);
+    if($("tmUnmark")) $("tmUnmark").onclick=()=>tellMark(u,false);
+    return;
+  }
+  const n=st=>units.filter(x=>st.includes(x.st)).length, left=["todo","wait"];
+  const shown=units.filter(x=>tmFilter==="all"||(tmFilter==="left"?left.includes(x.st):x.st==="changed"));
+  const seg=(k,l)=>`<button data-f="${k}" aria-pressed="${tmFilter===k}"${tmFilter===k?' class="on"':""}>${escapeHtml(l)}</button>`;
+  body.innerHTML=`<div class="mhint" style="padding:0">${escapeHtml(tr("tmHint"))}</div>`
+    +(units.length?`<div class="mhint" style="padding:8px 0 0"><b>${escapeHtml(tr("tmSum",{n:n(["done"]), m:units.length}))}</b></div><div class="tmseg">${seg("all",tr("tmAll"))}${seg("left",tr("tmLeft",{n:n(left)}))}${seg("changed",tr("tmChanged",{n:n(["changed"])}))}</div>`:"")
+    +(shown.length?shown.map(x=>`<button class="invrow tmrow" data-key="${escapeHtml(x.key)}"><span class="tmw"><b>${escapeHtml(x.name)}</b><small class="${x.st}">${escapeHtml(tellLine(x))}</small></span>${ICON("right")}</button>`).join("")
+      :`<div class="empty-note">${escapeHtml(tr(units.length?"tmNoneF":"tmNone"))}</div>`);
+  body.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ tmFilter=b.dataset.f; renderTell(); });
+  body.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{ tmTop=box.scrollTop; tmOpen=b.dataset.key; renderTell(); });
+  box.scrollTop=tmTop;   // back to the same place in the list: the next household is right there
+}
+let tmTop=0;
+function openTell(key){ if(!tellOk()){ roToast(); return; } setNav(false); tmOpen=key||null; tmFilter="all"; tmTop=0; $("tmModal").classList.add("open"); renderTell(); }
+function closeTell(){ $("tmModal").classList.remove("open"); }
+$("tmClose").addEventListener("click",closeTell);
+$("tmModal").addEventListener("click",e=>{ if(e.target.id==="tmModal") closeTell(); });
+$("tmBody").addEventListener("keydown",e=>{ if(e.target.id==="tmText"&&e.key!=="Escape") e.stopPropagation(); });   // the planner's shortcuts must not fire while typing
 // ---- «Πρόγραμμα»: what happens when and who takes care of it (time, what, who, note), printed for venue, DJ, photographer ----
 // Built like «Συνεργάτες»: it lives in the plan (state.timeline), every writer edits it, a view link's copy does not carry
 // it, it is not one of the venue's locks and it never travels to another event (the server copies named parts only).
@@ -4274,7 +4432,7 @@ function deleteProfile(){
   profiles.activeId=profiles.profiles[0].id; saveProfilesIdx(); loadActive(); toast(tr("tProfileDeleted"));
 }
 function importPlanAsProfile(s, suggestedName){
-  sanitizePlan(s); delete s._seatsOnly;
+  sanitizePlan(s); delete s._seatsOnly; delete s.told;
   if(s.layoutVersion!==LAYOUT_VERSION) migrateLayout(s);
   const cut=labTrim(s,false,tableCapFor({}));   // a new plan on this device (and the lab) keeps the first 8 guest tables of a bigger plan (their people stay on the list)
   const name=(s._profileName||suggestedName||tr("importedPlan")); delete s._profileName;
@@ -4873,9 +5031,11 @@ function openInvMore(anchor){
   const p=invCur(), menu=$("groupmenu"); menu.dataset.fromSheet="";
   menu.innerHTML=`<div class="gm-item" data-act="ren">${ICON("edit")}${escapeHtml(tr("invRename"))}</div>`
     +(p?`<div class="gm-item" data-act="seat">${ICON("table")}${escapeHtml(tr("invSeatAll"))}</div>`:"")
+    +(p&&tellOk()?`<div class="gm-item" data-act="tell">${ICON("chat")}${escapeHtml(tr("tmInv"))}</div>`:"")
     +(p?`<div class="gm-sep"></div><div class="gm-item danger" data-act="del">${ICON("trash")}${escapeHtml(tr("invDelete"))}</div>`:"");
   menu.querySelector('[data-act="ren"]').onclick=()=>{ closeGroupMenu(); invStartRename(true); };
   const sa=menu.querySelector('[data-act="seat"]'); if(sa) sa.onclick=e=>{ e.stopPropagation(); closeGroupMenu(); if(isNarrow()) setNav(false); openPlaceMenu(null, anchorOf($("invHead").querySelector(".invmore")||$("invHead")), null, p.id, true); };
+  const tl=menu.querySelector('[data-act="tell"]'); if(tl) tl.onclick=()=>{ closeGroupMenu(); openTell("p:"+p.id); };
   const dl=menu.querySelector('[data-act="del"]'); if(dl) dl.onclick=()=>{ closeGroupMenu(); invDelete(p.id); };
   showPopover(menu, anchor);
 }
@@ -6172,7 +6332,7 @@ function resetPlan(){
   if(!IS_LAB){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} }   // the lab must never touch the real app's legacy save
   setPick(null); unfocusTable();
   if(!PERM_KEYS.every(k=>can(k))){   // a venue plan: names, seating and invitations go — the venue's space stays
-    state.guests={}; state.parties=[]; state.activeGroupId=null; state.tables.forEach(t=>{ t.seats=t.seats.map(()=>null); });
+    state.guests={}; state.parties=[]; delete state.told; state.activeGroupId=null; state.tables.forEach(t=>{ t.seats=t.seats.map(()=>null); });
     delete state.amelieVer;   // the list is empty now: a connected plan must get the whole Amelie document again, not «unchanged»
     save(); renderAll(); toast(ACCESS.owner==="venue"?tr("tResetKeepSpace",{v:ACCESS.venueName||tr("theVenue")}):tr("tResetKeepRoom"),4500); return;
   }
@@ -6207,6 +6367,7 @@ function importLosses(src, mode){
       impInv:list(p.parties).length, impGroups:gs.filter(g=>g.groupId).length,
       ...(mode==="replaceAll"?{impVendors:list(p.vendors).length, impProgramme:list(p.timeline).length}:{}) }; };
   const have=count(state), got=count(src);
+  have.impTold=Object.keys(state.told||{}).length; got.impTold=0;   // no file carries them
   return Object.keys(have).filter(k=>have[k]>got[k]).map(k=>`${tr(k)}: ${have[k]-got[k]}`);
 }
 function doImportData(s, suggested){
@@ -6227,12 +6388,12 @@ function mergePlanInto(src, mode){
   if((mode==="replaceAll" && !PERM_KEYS.every(k=>can(k))) || (mode==="appendAll" && !can("tables"))){ lockedToast(mode==="appendAll"?"tables":"layout"); return; }
   sanitizePlan(src); if(src.layoutVersion!==LAYOUT_VERSION) migrateLayout(src);
   if(mode==="replaceAll"){
-    delete src._profileName; delete src._seatsOnly; src._uid=Math.max(src._uid||0, uid);
+    delete src._profileName; delete src._seatsOnly; delete src.told; src._uid=Math.max(src._uid||0, uid);
     const cut=labTrim(src);   // a capped plan (lab / this device only): the first 8 guest tables
     restoreSnapshot(JSON.stringify(src)); uid=state._uid||uid; save();   // save() stacks the previous state, so ↶ brings it back
     toast(tr("tMergedPlan",{g:Object.keys(state.guests).length, t:state.tables.length})); if(cut) labCapNote(labCutMsg("labCapCut",cut)); return;
   }
-  if(mode==="replaceNames"||mode==="replaceSeating"){ state.guests={}; state.parties=[]; state.tables.forEach(t=>{ t.seats=t.seats.map(()=>null); }); delete state.amelieVer; }   // no srcIds come across: Amelie's guests come back whole on the next pull
+  if(mode==="replaceNames"||mode==="replaceSeating"){ state.guests={}; state.parties=[]; delete state.told; state.tables.forEach(t=>{ t.seats=t.seats.map(()=>null); }); delete state.amelieVer; }   // no srcIds come across: Amelie's guests come back whole on the next pull
   const gmap={};   // their group id → ours (by name; new colours only for groups we don't have)
   (src.groups||[]).forEach(sg=>{ let g=state.groups.find(x=>norm(x.name)===norm(sg.name));
     if(!g){ g={id:"grp"+nextId(), name:sg.name, color:sg.color||GROUP_PALETTE[state.groups.length%GROUP_PALETTE.length]}; state.groups.push(g); } gmap[sg.id]=g.id; });
@@ -6613,6 +6774,7 @@ $("moreBtn").addEventListener("click",e=>{
   // A view link's copy holds names and seats only: no invitations, no «Συνεργάτες», no «Πρόγραμμα» (the DJ or the
   // photographer gets those sheets printed from the couple). Read only for any other reason keeps all three, to look.
   if(!viewer) primary.push(["inv",tr("mInv")],["vendors",tr("mVendors")+"…"],["timeline",tr("mTimeline")+"…"]);
+  if(tellOk()) primary.push(["tell",tr("mTell")+"…"]);
   primary.push(["print",tr("mPrint")]);
   if(findMenuOk()) primary.push(["find",tr("mFind")]);
   if(doorMenuOk()) primary.push(["door",tr("mDoor")+"…"]);   // «Είσοδος»: company events, whoever works on the plan   // the door-list QR: writers only, never a viewer, never a local-only plan
@@ -6625,7 +6787,7 @@ $("moreBtn").addEventListener("click",e=>{
   if(skipDeleteConfirm() && !ro) more.push(["askdel",tr("mAskDel")]);
   if(!ro) more.push(["reset",tr("mReset")]);
   if(!IS_LAB) more.push(["cap",tr("mLang")],["lang-el","ΕΛ · Ελληνικά"],["lang-en","EN · English"],["lang-de","DE · Deutsch"]);
-  const MI={keepsake:EVMARK(),share:"cloud",groups:"people",inv:"mail",vendors:"phone",timeline:"clock",print:"print",find:"search",door:"people",tour:"help",help:"chat",askdel:"help",access:"people",newplan:"plus",planmore:"edit",round:"table",rect:"longtable",head:EVMARK(),decor:"decor",auto:"spark",xlsxseat:"up",xlsxall:"up",csvout:"up",csvin:"dl",export:"up",import:"dl",amelie:"mail",history:"clock"};
+  const MI={keepsake:EVMARK(),share:"cloud",groups:"people",inv:"mail",vendors:"phone",timeline:"clock",tell:"chat",print:"print",find:"search",door:"people",tour:"help",help:"chat",askdel:"help",access:"people",newplan:"plus",planmore:"edit",round:"table",rect:"longtable",head:EVMARK(),decor:"decor",auto:"spark",xlsxseat:"up",xlsxall:"up",csvout:"up",csvin:"dl",export:"up",import:"dl",amelie:"mail",history:"clock"};
   const row=([a,l])=>a==="cap"?`<div class="gm-cap">${escapeHtml(l)}</div>`:`<div class="gm-item${a==="reset"?" danger":""}${a==="lang-"+LANG?" on":""}" data-act="${a}">${MI[a]?ICON(MI[a]):'<span class="ic"></span>'}${escapeHtml(l)}</div>`;
   m.innerHTML=primary.map(row).join("")+`<div class="gm-sep"></div><div class="gm-item more" data-act="more"><span class="ic"></span>${escapeHtml(tr("mMore"))} ›</div><div class="gm-more">${more.map(row).join("")}</div>`;
   m.querySelectorAll(".gm-item").forEach(it=>it.onclick=ev=>{ ev.stopPropagation(); const a=it.dataset.act;
@@ -6635,7 +6797,7 @@ $("moreBtn").addEventListener("click",e=>{
     else if(a==="newplan") newProfile(); else if(a==="planmore") openProfileMenu(anchorOf($("moreBtn")));
     else if(a==="access") openAccess(); else if(a==="help") openHelp(); else if(a==="keepsake") downloadPdf("keepsake", null);
     else if(a==="round") addRoundTable(); else if(a==="rect") addRectTable(); else if(a==="history") openHistory(); else if(a==="groups") openGroupsModal(); else if(a==="inv") enterInv(null); else if(a==="tour") startTour();
-    else if(a==="auto") autoSeat(); else if(a==="export"){ if((currentProfile()||{}).support){ toast(tr("tNoCopySupport"),4000); return; } openExport(); } else if(a==="import") openImport(); else if(a==="amelie") openAmelie(); else if(a==="vendors") openVendors(); else if(a==="timeline") openTimeline(); else if(a==="print") openPrint(); else if(a==="find") openFind(); else if(a==="door") openDoor(); else if(a==="reset") resetPlan();
+    else if(a==="auto") autoSeat(); else if(a==="export"){ if((currentProfile()||{}).support){ toast(tr("tNoCopySupport"),4000); return; } openExport(); } else if(a==="import") openImport(); else if(a==="amelie") openAmelie(); else if(a==="vendors") openVendors(); else if(a==="timeline") openTimeline(); else if(a==="tell") openTell(); else if(a==="print") openPrint(); else if(a==="find") openFind(); else if(a==="door") openDoor(); else if(a==="reset") resetPlan();
     else if(a==="askdel"){ try{ localStorage.removeItem(DEL_SKIP_KEY); localStorage.removeItem(MERGE_SKIP_KEY); }catch(e){} toast(tr("tAskDel"),2500); }
     else if(a.startsWith("lang-")){ const l=a.slice(5); location.href=({el:"seating-planner-el.html",en:"seating-planner.html",de:"seating-planner-de.html"})[l]; } });
   showPopover(m, anchorOf(e.currentTarget));
@@ -8408,7 +8570,7 @@ $("zoomFit").addEventListener("click",()=>fitView(clamp(fitZoom(),0.2,2.5)));
 // ============================================================
 //  INIT
 // ============================================================
-function renderAll(){ renderFeatures(); renderTables(); renderGroups(); renderPool(); updateStats(); if(invMode) renderInvPanel(); }
+function renderAll(){ renderFeatures(); renderTables(); renderGroups(); renderPool(); updateStats(); if(invMode) renderInvPanel(); if($("tmModal").classList.contains("open")&&!tellEdited()) renderTell(); }
 if(!state.stage) state.stage={w:2100,h:1400};
 if(!state.stageMaterial) state.stageMaterial="grass";
 applyStage();

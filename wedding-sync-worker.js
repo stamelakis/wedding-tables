@@ -3073,6 +3073,9 @@ export default {
           let plan = pinCounters(rec.plan, v.plan), enforced = false;
           if (rPerms && RL.phase === "names") { const e = enforcePerms(rec.plan, plan, rPerms, a.owner.type === "venue"); enforced = reverted(e, plan); plan = e; }
           else if (a.restricted && a.layoutSet) { const e = enforcePerms(rec.plan, plan, a.perms, true); enforced = reverted(e, plan); plan = e; }   // an old version never undoes the venue's locks
+          // Who was told their table: a message that has gone out is not undone by bringing an older version back, or its
+          // old mark would call a guest «told» who has since been told another table. A plan with no marks takes the version's.
+          if (rec.plan && rec.plan.told != null) plan = { ...plan, told: rec.plan.told };
           const before = planStats(rec.plan), after = planStats(plan);
           if (before.guests >= 5 && after.guests === 0 && body.allowWipe !== true) return json({ error: "wipe_refused", guests: before.guests }, 422);
           if (rec.plan) await pushHistory(env, id, rec);

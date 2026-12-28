@@ -9,7 +9,7 @@ decisions a future session might undo by mistake. `STATUS.md` says where we are.
 ```bash
 node tools/build-planner.mjs            # regenerate the planner outputs
 node tools/build-planner.mjs --check    # must print "all planner outputs up to date"
-node tools/test-api.mjs                 # the whole suite (2256 checks on 2026-12-28)
+node tools/test-api.mjs                 # the whole suite (2273 checks on 2026-12-28)
 node tools/dev.mjs                      # local stack on :8080 — never `node server/server.mjs`
 node tools/dev-customers.mjs            # the same, seeded with one customer per «Θέλουν εμένα» flag and stage
 ```
@@ -101,6 +101,8 @@ One line each, so a session sees the rule. Before changing one, read its full re
   refuses it. In ☁ it sits beside «Βρες το τραπέζι σου»; either may be on (`HANDOFF.md` §1o).
 - **An Amelie invitation gets the finder link only by the couple's tick** (Andreas chose B, 2026-12-28): a link, never names
   or tables, taken down again on a new code, switch off or disconnect (`docs/decisions/amelie-table.md`, HANDOFF §1g).
+- **«Μηνύματα στους καλεσμένους»: we never send and never hold a phone number** (Andreas chose B, 2026-12-28). The marks (`state.told`) sit beside the guests, never inside `parties`,
+  and neither ↶ nor «Ιστορικό» takes one back: a sent message is a fact (HANDOFF §1p).
 - **«Είσοδος (αφίξεις)» is for company events only and has its own link** (`rec.door`, `eisodos.html#key`), never the edit link: the door sees name, table and arrived, and cannot add a name. Arrivals live in `arr:<planId>`, outside the plan, so a plan save never overwrites a tap. Link and arrivals go at 12:00 the day after (`doorEndsAt`); privacy and dpa say so.
 - **A free online plan holds 8 guest tables, and the server refuses the 9th** (`FREE_TABLES`, `freeCapped`): a `couple:` row with `free:true` from `POST /signup/free`, one per email. A save that adds no table always passes. Only «Ξεκλείδωμα (25 €)» in admin lifts it.
 - **A free plan never opened in 30 days goes; one unopened for 180 days is warned once, then erased 14 days later** (`freeSweep`). No mail could leave: no warning, so no erasure. Terms 8Β and privacy §7 say so; change them together.
