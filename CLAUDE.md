@@ -99,6 +99,8 @@ One line each, so a session sees the rule. Before changing one, read its full re
 - **A view link gets names, seats and group colours only** (`seatsOnly`, the allowlists in the worker; Andreas, 2026-12-27): no
   group names, «Συνεργάτες» or «Πρόγραμμα», the DJ gets those on paper. The planner never sends such a copy back and the server
   refuses it. In ☁ it sits beside «Βρες το τραπέζι σου»; either may be on (`HANDOFF.md` §1o).
+- **An Amelie invitation gets the finder link only by the couple's tick** (Andreas chose B, 2026-12-28): a link, never names
+  or tables, taken down again on a new code, switch off or disconnect (`docs/decisions/amelie-table.md`, HANDOFF §1g).
 - **«Είσοδος (αφίξεις)» is for company events only and has its own link** (`rec.door`, `eisodos.html#key`), never the edit link: the door sees name, table and arrived, and cannot add a name. Arrivals live in `arr:<planId>`, outside the plan, so a plan save never overwrites a tap. Link and arrivals go at 12:00 the day after (`doorEndsAt`); privacy and dpa say so.
 - **A free online plan holds 8 guest tables, and the server refuses the 9th** (`FREE_TABLES`, `freeCapped`): a `couple:` row with `free:true` from `POST /signup/free`, one per email. A save that adds no table always passes. Only «Ξεκλείδωμα (25 €)» in admin lifts it.
 - **A free plan never opened in 30 days goes; one unopened for 180 days is warned once, then erased 14 days later** (`freeSweep`). No mail could leave: no warning, so no erasure. Terms 8Β and privacy §7 say so; change them together.
@@ -135,7 +137,6 @@ One line each, so a session sees the rule. Before changing one, read its full re
 - **A refund closes its due, it never reopens it.** VAT is only what Andreas types until the accountant says otherwise. The only warning is `already_paid`; there is no «more than due» check.
 - **The «Για τον Λογιστή» file leaves refunds out and lists only payments with no receipt;** RID is `TAS-<payment id>`. No negative rows, and do not edit Λογιστής's files from here.
 - **Phase 7 pays through Everypay, cards and IRIS** (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`): Greek buyers pay mostly by IRIS, and Stripe would leave IRIS by hand. Built so other projects copy it: a general part with no TakeaSeat words, no shared payment service.
-- **The prices are written twice, and a test keeps them equal** (`PRICE_PLAN`, `PRICE_SEASON`; the pages and replies). A new price reaches new dues only; never re-price a recorded due or payment.
 - **The site has one contact page, `epikoinonia.html`,** opened with `?kind=…&q=…`. No form on each page.
 - **«We draw your hall from a photo» is for a κτήμα only, and the photo never reaches our server** (Andreas chose A, 2026-12-02; HANDOFF §1m): it comes by Viber, WhatsApp or info@, and Andreas draws it through the room's «Υποστήριξη TakeaSeat…». Do not add an upload field.
 - **The form's "no related mails" tick is stored as `noMail` and sticks** (ν. 3471/2006 άρθρο 11 §3), carried by `adoptLead`. Do not drop it or default it silently.

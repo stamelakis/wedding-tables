@@ -22,6 +22,25 @@
       "port": 8080
     },
     {
+      "name": "takeaseat-amelie",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/dev.mjs"
+      ],
+      "env": {
+        "AMELIE_API_URL": "http://127.0.0.1:8090/api/guests"
+      },
+      "port": 8080
+    },
+    {
+      "name": "amelie-mock",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/amelie-mock.mjs"
+      ],
+      "port": 8090
+    },
+    {
       "name": "takeaseat-customers",
       "runtimeExecutable": "node",
       "runtimeArgs": [

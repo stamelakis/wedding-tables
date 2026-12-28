@@ -77,7 +77,7 @@ pasting a nuisance.
   `takeaseat.gr/trapezi.html#…` link, and the security review looks at this.
 - Show the tick only once Amelie answers that it can take the link, so TakeaSeat can go live first.
 
-## Built so far (2026-12-28, `b2d3135`; not live)
+## Built (2026-12-28, not live)
 
 - **The call:** `POST https://amelie.gr/api/guests/table` with JSON `{token, link}`: `token` is the key of the answers
   list, `link` is `https://takeaseat.gr/trapezi.html#<code>`, or `""` to take the button down. Answers: `200 {ok:true}`,
@@ -88,27 +88,29 @@ pasting a nuisance.
   `amelie.table {on, state}`: off, removing, sent, pending (tried again by itself), refused, waiting (finder off). A pull
   answer gives `canTable`.
 - **When Amelie is told:** tick and untick; finder on, off, new code; disconnect, another invitation, new keys, trash,
-  restore, delete (the old key is sent `""`). A failed write goes again with the next pull or the hourly sweep; 20 writes
-  an hour per plan. At the lock nothing is sent: Amelie hides the button at noon by itself.
+  restore, delete (the old key is sent `""`). A failed write goes again with the next pull or the hourly sweep; one whose
+  answer was lost is not trusted either way, so the button is still taken down; a refused take-down is tried again an
+  hour later; 20 writes an hour per plan. At the lock nothing is sent: Amelie hides the button at noon by itself.
 - **Household search:** one line per household with «(συνοδός N)» lines (`tables` when more than one); the word
   «συνοδός» finds nobody; the list at the entrance still shows each person.
 - **Stand-in:** `tools/amelie-mock.mjs` takes the link; `GET /mock` shows it, `POST /mock/old` behaves as today's Amelie.
 
+- **The planner:** the tick sits under the link in «Βρες το τραπέζι σου», shown when the finder is on and Amelie is
+  connected, not revoked and `canTable` (and stays while ticked, so it can be unticked); the line under it says what
+  became of the link, with «Δοκιμή ξανά» when Amelie refused it.
+- **The guest page:** `?lang=el|en|de` before the `#` picks the language; a household on two tables shows both.
+- **Legal:** privacy.html (§2, §11 and the access-log row) and dpa.html (§2, §3), both dated 28/12/2026: with the tick,
+  only the link goes to Amelie.
+
 ### Left to do
 
-1. Planner, finder panel: the tick, shown when the finder is on and Amelie is connected, not revoked and `canTable`;
-   el, en, de (`KIND_PFX`, `o_`/`g_` twins where the words need them). `ameNorm` and `amePull` must keep `canTable` and
-   `table`; after a switch or a new code, read the state again a few seconds later.
-2. `trapezi.html`: honour `?lang=el|en|de` (Amelie adds it before the `#`); show each of `tables` (today: «7, 10»).
-3. `privacy.html` (el, en) and `dpa.html` (nothing on the finder page yet): a guest sees their own name and table; with
-   the tick, only the link goes to Amelie.
-4. HANDOFF §1g and §1o; a short decision in CLAUDE.md (move an older one out: it is at 20,000 characters).
-5. Try it on screen against the stand-in (`node tools/amelie-mock.mjs`, `AMELIE_API_URL=http://127.0.0.1:8090/api/guests`),
-   `verifier`, `/security-review`.
-6. After it is live: fill the two gaps in the note below, and put handing it over under «Waiting on Andreas».
+1. Put it live (Andreas's yes first: `deploy.sh`; the pages above go with it).
+2. After it is live: fill the two gaps in the note below (the call: **The call** and **How Amelie says it can** above;
+   the language: `?lang=el|en|de` before the `#`), and put handing it to an Amelie session under «Waiting on Andreas».
+   The note also says the button shows from 07:00 of the day to 12:00 of the next: that is Amelie's side.
 
-Greek for Andreas to read once the tick exists: the access-log lines in the planner, `venue.html` and `admin.html`
-(«… το «Βρείτε το τραπέζι σας» … στην πρόσκληση της Amelie»), with the tick's own words.
+Greek for Andreas to read: the tick and its lines in the panel (`findAme*`), the access-log lines in the planner,
+`venue.html` and `admin.html`, and the new privacy and dpa paragraphs (`GREEK-AMELIE.local.md`, on this PC).
 
 ## For an Amelie session, once TakeaSeat's changes are live
 

@@ -210,7 +210,7 @@ The couple's Amelie RSVP link (`https://amelie.gr/g/#<key>`) can be connected to
 answers and merges them with `mergeGuestList` (step 1, commit 5de45a8). Contract from Amelie's agent: `amelie-guests/1`.
 - **Storage**: the key lives on the plan RECORD, `rec.amelie = {key, at, by, lastVersion, lastPullAt, dead, retryAt,
   callAt, ok}` — never in the plan JSON (view links read that), never in a response, log line, URL or error. Responses
-  only ever carry `amelie: {connected, at, dead, lastPullAt}` (GET /plans/:id, writer roles only, not on templates).
+  only ever carry `amelie: {connected, at, dead, lastPullAt, canTable, table}` (GET /plans/:id, writer roles only, not on templates).
   The lock after the wedding drops `rec.amelie`, and so do new keys after a leak: the admin's «new keys» reset always;
   the couple's own «new links» and the venue's «new couple link» when the link was connected by a couple key
   (`by === "couple"` — it may be the leaker's own invitation, which would otherwise keep feeding names in). A link the
@@ -262,7 +262,20 @@ answers and merges them with `mergeGuestList` (step 1, commit 5de45a8). Contract
   απάντηση»), or nothing. 404 → «Η σύνδεση με την Amelie έληξε…» once, pulls stop (also after a reload); a new link works.
   Known: a guest the couple deletes in TakeaSeat comes back as new on the next changed Amelie version (the merge only
   knows srcIds that are still in the plan) — to be decided (remember deleted `amelie:` srcIds, or warn on delete).
-- **Dev / tests**: `AMELIE_API_URL=http://127.0.0.1:8090/api/guests node tools/dev.mjs` with
+- **The table link on the invitation** (2026-12-28, `docs/decisions/amelie-table.md`, B): the couple's tick
+  `PUT /plans/:id/amelie/table {on}` (writers; `on:true` is refused as `not_writable`, `table_unsupported`, `amelie_gone`
+  or `not_connected`; unticking is always allowed) makes the server keep Amelie showing the finder link while the tick and
+  the finder are on. It POSTs `<guests address>/table` with `{token, link}`; `link:""` takes the button down. Only an
+  Amelie whose answers say `table_link: true` is offered the tick. `rec.amelie.table = {on, sent, unsure, refused,
+  hour, n}` (`unsure`: a write is on its way or its answer was lost, so the next one goes whatever `sent` says, and a
+  connection that ends still takes the button down); the planner gets `canTable` and `table {on, state}` (off, removing, sent, pending, refused, waiting). Amelie
+  is told on tick / untick, finder on / off / new code, disconnect, another invitation, new keys, trash, restore and
+  delete (with the old key); a failed write goes again with the next pull or the hourly sweep (a refused take-down once
+  the hour has turned, a refused link only when the tick is pressed again), at most 20 an hour per plan; at the lock nothing is sent (Amelie hides the button at noon). The tick shares the pull's 12 a minute per IP and
+  runs beside the queue. In the planner it sits in «Βρες το τραπέζι σου» under the link; after a switch or a new code
+  the panel reads the state again at 3 s and 12 s.
+- **Dev / tests**: preview `takeaseat-amelie` with `amelie-mock` (`.claude/launch.json`), or
+  `AMELIE_API_URL=http://127.0.0.1:8090/api/guests node tools/dev.mjs` with
   `node tools/amelie-mock.mjs` (a fake Amelie: live / gone / busy / slow / redirect / huge test links; controls:
   `/mock/answer {name,count,attending}` answers / changes an answer / shrinks a household, `/mock/remove`, `/mock/revoke`
   (the live link → 404), `/mock/rotate` (a new random live link), `/mock/busy {times,retryAfter}` (429s), `/mock/reset`,
@@ -272,7 +285,8 @@ answers and merges them with `mergeGuestList` (step 1, commit 5de45a8). Contract
   network off. Never call the real amelie.gr from a test.
 - **Legal**: privacy.html (v. 22/9/2026: guests may come from the couple's Amelie invitation, §2 / §3 / §9, and the
   access-log row lists connecting / disconnecting Amelie) and dpa.html (v. 22/9/2026: the same access-log entry in §3)
-  go live together with this feature, not before.
+  go live together with this feature, not before. v. 28/12/2026 of both says that with the tick only the finder link
+  goes to Amelie, and belongs to the table link the same way.
 - **Before going live**: check the container reaches `https://amelie.gr` (outbound HTTPS; if Amelie is on the same
   box this goes out and back through Caddy) — e.g. connect a real test invitation on a test plan and pull once.
 
@@ -508,7 +522,10 @@ In ☁ one block, «Για τους καλεσμένους», offers both; eithe
   refused), and it is replaced by the whole plan as soon as the same browser gets an edit key.
 - **The finder** (`trapezi.html`, `POST /find`) is the link to send and the QR for the door. A guest sees their own line
   only; a cancelled guest is not found. It answers from 7 days before the event to 2 days after. Whoever may write guest
-  names switches it on, in its own panel.
+  names switches it on, in its own panel. A household's «(συνοδός N)» lines count as one, with its table or tables, so
+  a family of six is found by its name; the word «συνοδός» finds nobody; the list at the entrance still shows each person.
+  `?lang=el|en|de` before the `#` chooses the page's language (the Amelie invitation passes it). The panel also holds
+  the Amelie tick (§1g).
 - **Chosen (Andreas, 2026-12-27):** seats only, for every view link. The group colours travel, the group names do not:
   they are the couple's own words. Rejected: keeping «Συνεργάτες» and «Πρόγραμμα» on
   it for the DJ and the photographer; they get those sheets on paper or PDF from whoever prints them.
@@ -964,6 +981,12 @@ cascade-purges its plans; venues can rotate their own key; backups encrypted at 
 ## 10. Decisions on the planner, the kinds and keeping data
 
 Moved word for word from `CLAUDE.md` on 2026-11-05; `CLAUDE.md` keeps one line per decision so a session still sees the rule.
+
+- **The table on a guest's Amelie invitation goes as a link, never as data** (Andreas chose B, 2026-12-28;
+  `docs/decisions/amelie-table.md`). The couple ticks it; TakeaSeat sends Amelie only the finder page's link, over the
+  connection that reads the replies, and takes it down by itself. Rejected: Amelie showing «Τραπέζι 7» itself (tables
+  would live in two products, Amelie does not know who holds the phone, late changes must arrive in time), and pasting
+  the link by hand only (A; still there for couples who have not connected the two).
 
 - **A γιορτή starts with NO honour table** (decided 2026-10-10, built 2026-10-17). A γάμος and a
   βάπτιση each have exactly one table the evening is about; a γιορτή may have none, one or several, so

@@ -88,6 +88,9 @@ var TAS_TOKEN = (function () {
   .tbl .no{ display:block; font-family:var(--serif); font-weight:600; letter-spacing:-.02em;
             font-size:clamp(66px,27vw,110px); line-height:1.04; word-break:break-word; }
   .tbl .no.word{ font-size:clamp(30px,9.5vw,46px); line-height:1.15; letter-spacing:-.01em; }
+  .tbl + .tbl{ border-top:1px solid rgba(255,255,255,.22); }
+  .hit.split .tbl .no{ font-size:clamp(46px,17vw,72px); }
+  .hit.split .tbl .no.word{ font-size:clamp(28px,8.5vw,40px); }
   .noseat{ background:var(--paper-2); border-top:1px solid var(--line); padding:15px 18px; text-align:center; }
   .noseat b{ display:block; font-family:var(--serif); font-size:19px; font-weight:600; line-height:1.3; }
   .noseat span{ color:var(--soft); font-size:15px; }
@@ -104,6 +107,7 @@ var TAS_TOKEN = (function () {
   .row .nm{ flex:1 1 auto; min-width:0; overflow-wrap:anywhere; font-family:var(--serif); font-size:19px; font-weight:600; line-height:1.25; }
   .row .tb{ flex:0 1 auto; min-width:0; max-width:50%; overflow-wrap:anywhere; font-size:15px; font-weight:700; color:var(--accent-ink);
             background:var(--accent-soft); border-radius:9px; padding:5px 9px; }   /* half the row at most, so a long label wraps the BADGE and never breaks the name mid-word */
+  .row .tb.num{ min-width:min-content; overflow-wrap:normal; }   /* a numbered table: «Τραπέζι» is never cut in two beside a long name; the badge takes two lines */
   .row .ch{ flex:none; color:var(--faint); font-size:22px; line-height:1; }
   .back{ display:block; width:100%; margin-top:16px; min-height:52px; font:inherit; font-size:17px; font-weight:600;
          color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:13px; cursor:pointer; }
@@ -165,6 +169,7 @@ var TAS_TOKEN = (function () {
       going: "Ψάχνω…",
       table: "ΤΡΑΠΕΖΙ",
       tableShort: "Τραπέζι",
+      tablesShort: "Τραπέζια",
       notSet: "δεν ορίστηκε",
       pick: "Ποιο είναι το όνομά σας;",
       back: "Άλλο όνομα",
@@ -204,6 +209,7 @@ var TAS_TOKEN = (function () {
       going: "Searching…",
       table: "TABLE",
       tableShort: "Table",
+      tablesShort: "Tables",
       notSet: "not set yet",
       pick: "Which one is you?",
       back: "Another name",
@@ -240,6 +246,7 @@ var TAS_TOKEN = (function () {
       going: "Ich suche…",
       table: "TISCH",
       tableShort: "Tisch",
+      tablesShort: "Tische",
       notSet: "noch offen",
       pick: "Welcher Name ist Ihrer?",
       back: "Anderer Name",
@@ -290,6 +297,10 @@ var TAS_TOKEN = (function () {
   };
   /* Foreign guests at Greek weddings are common, so the phone decides and the switch is one tap away. */
   var LANG = (function () {
+    /* A link may say the language (the Amelie invitation passes the one the guest reads it in): ?lang=el|en|de, before the
+       #code. It wins over the phone's; the buttons still switch. */
+    var asked = /[?&]lang=(el|en|de)(?:&|$)/.exec(location.search || "");
+    if (asked) return asked[1];
     var l = "";
     try { l = String((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase(); } catch (e) {}
     return /^el/.test(l) ? "el" : /^de/.test(l) ? "de" : /^en/.test(l) ? "en" : "el";
@@ -367,10 +378,13 @@ var TAS_TOKEN = (function () {
     return b;
   }
 
+  /* A household Amelie listed as one person and «(συνοδός …)» lines may sit on several tables: then `tables` names each. */
+  var tablesOf = function (h) { return h.tables && h.tables.length > 1 ? h.tables.map(String) : h.table ? [String(h.table)] : []; };
   function hitCard(h) {
-    var t = T(), card = el("div", "hit");
+    var t = T(), card = el("div", "hit"), list = tablesOf(h);
+    if (list.length > 1) card.classList.add("split");
     card.appendChild(el("div", "who", h.name));
-    if (h.table) card.appendChild(tableBlock(String(h.table)));
+    if (list.length) list.forEach(function (lb) { card.appendChild(tableBlock(lb)); });
     else {                                       /* no seat yet: a calm line, never an error */
       var n = el("div", "noseat");
       n.appendChild(el("b", null, t.noSeat));
@@ -386,8 +400,11 @@ var TAS_TOKEN = (function () {
     hits.forEach(function (h, i) {
       var r = el("button", "row"); r.type = "button";
       r.appendChild(el("span", "nm", h.name));
-      var lab = h.table == null ? "" : String(h.table);
-      r.appendChild(el("span", "tb", lab ? (needsWord(lab) ? t.tableShort + " " + lab : lab) : t.notSet));
+      var list = tablesOf(h), words = function (l) { return needsWord(l) ? t.tableShort + " " + l : l; };
+      /* Several numbered tables: «Τραπέζια 7, 8», the numbers held together, so a narrow badge breaks after the word only. */
+      var tb = el("span", "tb", !list.length ? t.notSet : list.length > 1 && list.every(needsWord) ? t.tablesShort + " " + list.join(",\u00a0") : list.map(words).join(", "));
+      if (list.length && list.every(function (l) { return needsWord(l) && l.length <= 6; })) tb.classList.add("num");   /* a numbered table */
+      r.appendChild(tb);
       r.appendChild(el("span", "ch", "›"));
       r.addEventListener("click", function () { V.sel = i; render(); window.scrollTo(0, 0); });
       frag.appendChild(r);

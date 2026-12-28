@@ -1382,14 +1382,14 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
   {
     const after = []; env.AFTER = p => after.push(p);
     const settled = async () => { while (after.length) await Promise.all(after.splice(0)); };
-    const holds = new Map(), fake = { answer: null };   // the fake Amelie: key → the link it shows
+    const holds = new Map(), fake = { answer: null, lose: false };   // the fake Amelie: key → the link it shows
     up.handler = (url, init) => {
       if (!url.endsWith('/table')) return liveAmelie(url, init);
       if (fake.answer) return fake.answer();
       const b = JSON.parse(init.body);
       if (!amelie.has(b.token)) return jres({ ok: false, error: 'not_found' }, 404);
       if (typeof b.link !== 'string' || (b.link && !/^https:\/\/takeaseat\.gr\/trapezi\.html#[A-Za-z0-9]{22,64}$/.test(b.link))) return jres({ ok: false, error: 'bad_link' }, 400);
-      holds.set(b.token, b.link); return jres({ ok: true });
+      holds.set(b.token, b.link); return fake.lose ? jres({ ok: false }, 503) : jres({ ok: true });   // lose: done, but we never hear it
     };
     const from = bodies.length, fromLog = logs.length;
     const tableCalls = () => up.calls.filter(c => c.url.endsWith('/table'));
@@ -1459,6 +1459,32 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
     ok(tableCalls().length === asked, 'amelie table: … and is not asked again with the same link');
     r = await tick(T.id, HT, true);
     ok(tableCalls().length === asked + 1 && holds.get(KT) === link(F4) && r.d.amelie.table.state === 'sent', 'amelie table: … until the tick is pressed again', r.d);
+
+    // ---- a write Amelie took but whose answer was lost: nobody knows what it shows ----
+    const { p: U, h: HU } = await dated('Table lost', 30), KU = newKey();
+    amelie.set(KU, can('table0000009')); await connect(U.id, HU, KU); await again(U.id, HU);
+    const FU = (await findPut(U.id, HU, { on: true })).d.find.key;
+    fake.lose = true; r = await tick(U.id, HU, true); fake.lose = false;
+    ok(holds.get(KU) === link(FU) && r.d.amelie.table.state === 'pending', 'amelie table: Amelie takes the link and the answer is lost → «pending»', r.d);
+    r = await tick(U.id, HU, false);
+    ok(holds.get(KU) === '' && r.d.amelie.table.state === 'off', 'amelie table: … and unticking still takes the button down', [holds.get(KU), r.d]);
+    await tick(U.id, HU, true); fake.lose = true; r = await tick(U.id, HU, false); fake.lose = false;
+    ok(holds.get(KU) === '' && r.d.amelie.table.state === 'removing', 'amelie table: a take-down whose answer is lost → «removing»', r.d);
+    r = await tick(U.id, HU, true);
+    ok(holds.get(KU) === link(FU) && r.d.amelie.table.state === 'sent', 'amelie table: … and ticking again sends the link again', r.d);
+    await tick(U.id, HU, false);
+    fake.answer = () => jres({ ok: false }, 429, { 'Retry-After': '30' }); await tick(U.id, HU, true); fake.answer = null;
+    const quiet = tableCalls().length; r = await tick(U.id, HU, false);
+    ok(tableCalls().length === quiet && r.d.amelie.table.state === 'off', 'amelie table: asked to wait, so nothing reached Amelie → unticking sends nothing', r.d);
+    await tick(U.id, HU, true);
+    fake.answer = () => jres({ ok: false, error: 'not_found' }, 404); r = await tick(U.id, HU, false); fake.answer = null;
+    const held = tableCalls().length; await again(U.id, HU);
+    ok(holds.get(KU) === link(FU) && r.d.amelie.table.state === 'removing' && tableCalls().length === held, 'amelie table: a take-down Amelie refuses stays «removing», and is not asked again at once', r.d);
+    patchRaw('plan:' + U.id, o => { o.amelie.table.hour -= 1; }); await mod.sweep(env); await settled();
+    ok(holds.get(KU) === '' && (await amOf(U.id, HU)).table.state === 'off', 'amelie table: … it is tried again an hour later, until the button is down', holds.get(KU));
+    fake.lose = true; await tick(U.id, HU, true); fake.lose = false;
+    await acall('DELETE', '/plans/' + U.id + '/amelie', undefined, HU); await settled();
+    ok(holds.get(KU) === '', 'amelie table: disconnecting takes down a link whose write was never answered', holds.get(KU));
 
     // ---- the connection ending or changing ----
     r = await acall('DELETE', '/plans/' + T.id + '/amelie', undefined, HT); await settled();
@@ -6483,6 +6509,95 @@ function leadStageOf(l) { return l.lost ? 8 : l.stage || 1; }
     ok(/\{\.\.\.ownPlan\(state\), _profileName/.test(src) && /const copy=ownPlan\(JSON\.parse\(JSON\.stringify\(state\)\)\)/.test(src), 'view copy: the saved file and the duplicate are made that way');
     ok(/box\.hidden=seatsCopy\(\);/.test(src) && /#groupList\[hidden\]\{ display:none; \}/.test(src) && /guestGroup\(gid\)\?\.name/.test(src), 'view copy: no list of nameless groups on its screen, no stray dot on a seat');
   }
+}
+
+// ---------- 34. «Βρείτε το τραπέζι σας» on the Amelie invitation: the planner's tick, the guest page, the host, the legal pages ----------
+{
+  const fs = await import('node:fs');
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const src = read('planner.src.html'), tz = read('trapezi.html'), srv = read('server/server.mjs'), wk = read('wedding-sync-worker.js');
+  const a = src.indexOf('const T_ALL='), b = src.indexOf('const T=T_ALL[LANG]');
+  const T_ALL = new Function('return (' + src.slice(a + 'const T_ALL='.length, b).trim().replace(/;$/, '') + ')')();
+  const LANGS = ['el', 'en', 'de'], KINDS = ['', 'b_', 'p_', 'c_'];
+  const grab = (text, name) => { const i = text.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, j = text.indexOf('{', i); for (; j < text.length; j++) { if (text[j] === '{') d++; else if (text[j] === '}' && --d === 0) break; } return text.slice(i, j + 1); };
+
+  // ---- the words ----
+  ok(LANGS.every(l => ['findAme', 'findAmeSending', 'findAmeSent', 'findAmePending', 'findAmeRefused', 'findAmeRetry', 'findAmeWaiting', 'findAmeRemoving'].every(k => T_ALL[l][k]) && KINDS.every(p => T_ALL[l][p + 'findAmeHint'])),
+    'amelie tick: its words in el, en and de, the hint for every kind');
+  ok(LANGS.every(l => new Set(KINDS.map(p => T_ALL[l][p + 'findAmeHint'])).size === 4)
+    && KINDS.every(p => T_ALL.el[p + 'findAmeHint'].includes('μόνο ο σύνδεσμος') && T_ALL.en[p + 'findAmeHint'].includes('Only the link') && T_ALL.de[p + 'findAmeHint'].includes('nur der Link')),
+    'amelie tick: each kind names its own day, and every hint says only the link goes');
+  const note = new Function('return ' + (src.match(/const AME_TABLE_NOTE=(\{[^}]*\});/) || [0, '{}'])[1])();
+  const said = [...grab(wk, 'amelieTableOut').matchAll(/"([a-z]+)"/g)].map(m => m[1]);
+  ok(said.length === 6 && said.every(s => s === 'off' || note[s]) && ['sending', ...said.filter(s => s !== 'off')].every(s => LANGS.every(l => T_ALL[l][note[s]])),
+    'amelie tick: every state the server can answer has its line', [said, note]);
+
+  // ---- the planner's logic, run with stand-ins for the page ----
+  const ameNorm = new Function(grab(src, 'ameTime') + grab(src, 'ameNorm') + '; return ameNorm;')();
+  const kept = ameNorm({ connected: true, canTable: true, table: { on: true, state: 'sent', sent: 'https://takeaseat.gr/trapezi.html#x' } });
+  ok(kept.canTable === true && JSON.stringify(kept.table) === '{"on":true,"state":"sent"}' && ameNorm({ connected: true }).table === null && /canTable:!!d\.canTable/.test(src),
+    'amelie tick: the planner keeps whether Amelie can take it, and the tick — nothing else', kept);
+  const html = (amelie, on, ro = false) => new Function('currentProfile', 'ACCESS', 'tr', 'escapeHtml', 'AME_TABLE_NOTE', grab(src, 'findAmeHtml') + '; return findAmeHtml;')(() => ({ amelie }), { ro }, k => k, s => s, note)(on);
+  const A = (table, more) => ({ connected: true, dead: false, canTable: true, table, ...more }), off = { on: false, state: 'off' };
+  ok(html(A(off), true).includes('id="findAme"') && !html(A(off), false) && !html(A(off, { canTable: false }), true) && !html(A(off, { dead: true }), true) && !html(A(off, { connected: false }), true) && !html(A(off), true, true),
+    'amelie tick: offered while the finder is on, to an Amelie that can take the link, on a plan that may be written');
+  ok(html(A({ on: true, state: 'waiting' }), false, true).includes(' checked') && html(A({ on: true, state: 'waiting' }), false).includes('findAmeWaiting'),
+    'amelie tick: a ticked box stays on screen with the finder off or the plan read only, so it can be unticked');
+  ok(html(A({ on: true, state: 'refused' }), true).includes('id="findAmeRetry"') && !html(A({ on: true, state: 'sent' }), true).includes('findAmeRetry'), 'amelie tick: «try again» only when Amelie refused the link');
+  const follow = (table, finderOn) => { const cur = { amelie: { table } }, timers = []; new Function('currentProfile', 'refreshAccess', '$', 'renderFindBody', 'setTimeout', grab(src, 'findAmeFollow') + '; return findAmeFollow;')(() => cur, () => Promise.resolve(), () => ({ classList: { contains: () => false } }), () => {}, (f, ms) => timers.push(ms))(cur, finderOn); return [table.state, timers.join('+')]; };
+  const f1 = follow({ on: true, state: 'sent' }, true), f2 = follow({ on: true, state: 'sent' }, false), f3 = follow({ on: false, state: 'off' }, true);
+  ok(f1.join() === 'sending,3000+12000' && f2[0] === 'waiting' && f3.join() === 'off,' && /cur\.find=\{\.\.\.d\.find\}; findAmeFollow\(cur, findIsOn\(\)\);/.test(src),
+    'amelie tick: a switch or a new code says it is on its way, then reads what became of it', [f1, f2, f3]);
+  const put = async answer => {
+    const cur = { cloudId: 'p1', amelie: { connected: true, table: { on: false, state: 'off' } } }, calls = [], toasts = []; let reread = 0;
+    const run = new Function('currentProfile', '$', 'fetch', 'planPath', 'authHeaders', 'ameNorm', 'saveProfilesIdx', 'renderFindBody', 'toast', 'tr', 'ameClock', 'refreshAccess', 'async ' + grab(src, 'findAmePut') + '; return findAmePut;')(
+      () => cur, () => null, async (url, o) => { calls.push([o.method, url, o.body]); if (!answer) throw new Error('offline'); return { ok: answer.status === 200, status: answer.status, json: async () => answer.body }; },
+      id => '/plans/' + id, () => ({}), ameNorm, () => {}, () => {}, m => toasts.push(m), k => k, () => '', async () => { reread++; });
+    await run(true);
+    return { calls, toasts, reread, amelie: cur.amelie };
+  };
+  const good = await put({ status: 200, body: { amelie: { connected: true, canTable: true, table: { on: true, state: 'sent' } } } });
+  ok(good.calls.length === 1 && good.calls[0].join() === 'PUT,/plans/p1/amelie/table,{"on":true}' && good.amelie.table.state === 'sent' && !good.toasts.length,
+    'amelie tick: the tick is a PUT {on}; the answer is what the panel shows', good);
+  const outcomes = [];
+  for (const x of [{ status: 429, body: { error: 'amelie_busy' } }, { status: 412, body: { error: 'not_connected' } }, { status: 404, body: { error: 'amelie_gone' } }, { status: 409, body: { error: 'not_writable' } }, { status: 409, body: { error: 'table_unsupported' } }, null]) {
+    const r = await put(x); outcomes.push(r.toasts.join() + (r.reread ? '+reread' : ''));
+  }
+  ok(outcomes.join() === 'ameBusy,ameNotConn+reread,ameGone+reread,ameNoRight+reread,accFail+reread,ameDown', 'amelie tick: every refusal says what happened, and the panel follows what the server says', outcomes);
+  ok(/const ame=findAmeHtml\(on\);/.test(src) && /\+ame;/.test(src) && /\} else h\+=ame;/.test(src) && /\$\("findAme"\); if\(am\) am\.onchange=\(\)=>findAmePut\(am\.checked\);/.test(src) && /\$\("findAmeRetry"\); if\(ar\) ar\.onclick=\(\)=>findAmePut\(true\);/.test(src),
+    'amelie tick: it sits under the finder link, or alone while the finder is off, and both controls are wired');
+
+  // ---- the guest page: the invitation's language, and a household on more than one table ----
+  const at = tz.indexOf('var LANG = (function () {'), end = tz.indexOf('})();', at);
+  const langFor = (search, phone) => new Function('location', 'navigator', tz.slice(at, end + 5) + ' return LANG;')({ search }, { languages: [phone] });
+  const langs = [langFor('?lang=en', 'el-GR'), langFor('?lang=de', 'el'), langFor('?x=1&lang=el', 'en-US'), langFor('?lang=fr', 'de-DE'), langFor('?lang=enx', 'de'), langFor('', 'en-GB'), langFor('', 'fr-FR')];
+  ok(langs.join() === 'en,de,el,de,de,en,el' && /history\.replaceState\(null, "", location\.pathname \+ location\.search\)/.test(tz),
+    'guest page: ?lang=el|en|de wins over the phone’s language, anything else leaves it to the phone, and taking the code out of the address keeps it', langs);
+  const fake = (tag, cls, text) => { const x = { cls: cls || '', text: text == null ? '' : String(text), kids: [], classList: { add: c => { x.cls += ' ' + c; } }, appendChild: k => x.kids.push(k) }; return x; };
+  const card = new Function('el', 'T', 'fold', [grab(tz, 'needsWord'), grab(tz, 'tableBlock'), (tz.match(/var tablesOf = [^\n]*\n/) || [''])[0], grab(tz, 'hitCard'), 'return hitCard;'].join('\n'))(
+    fake, () => ({ table: 'Τραπέζι', noSeat: 'x', noSeatSub: 'y' }), s => s.toLowerCase());
+  const blocks = c => c.kids.filter(k => k.cls === 'tbl').map(k => k.kids[k.kids.length - 1].text);
+  const one = card({ name: 'Ν', table: '7' }), many = card({ name: 'Ν', table: '7, 10', tables: ['7', '10'] }), none = card({ name: 'Ν', table: null });
+  ok(blocks(one).join() === '7' && !one.cls.includes('split') && blocks(many).join() === '7,10' && many.cls.includes('split') && !blocks(none).length,
+    'guest page: a household on two tables gets a block for each; one table looks as before', [blocks(one), blocks(many), blocks(none)]);
+  ok((tz.match(/tablesShort: "/g) || []).length === 3 && /t\.tablesShort \+ " " \+ list\.join\(",\\u00a0"\)/.test(tz), 'guest page: in the list of names, two tables read «Τραπέζια 7, 10», in el, en and de');
+
+  // ---- the host: the tick shares the pull's per-address limit and runs beside the queue (nobody's save waits on amelie.gr) ----
+  const [, pullRe, tableRe] = srv.match(/const AMELIE_PULL = (\/.*?\$\/), AMELIE_TABLE = (\/.*?\$\/);/) || [];
+  const isAmelie = new Function('req', 'canon', 'AMELIE_PULL', 'AMELIE_TABLE', 'return ' + (srv.match(/const isAmelieCall = (.*);/) || [0, 'false'])[1] + ';');
+  const calls = [['POST', '/plans/x/amelie/pull'], ['PUT', '/plans/x/amelie/table'], ['GET', '/plans/x/amelie/pull'], ['PUT', '/plans/x/amelie'], ['DELETE', '/plans/x/amelie'], ['PUT', '/plans/x/find']]
+    .map(([method, p]) => !!(pullRe && tableRe) && isAmelie({ method }, p, new Function('return ' + pullRe)(), new Function('return ' + tableRe)()));
+  ok(calls.join() === 'true,true,false,false,false,false' && /isAmelieCall && !rateOk\(clientIp\(req\) \+ ':amelie', 12, 60000\)/.test(srv) && /isAmelieCall \? await worker\.fetch\(request, env\) : await serial\(/.test(srv),
+    'host: the tick and the pull share 12 calls a minute per address and run beside the queue; nothing else does', calls);
+
+  // ---- the legal pages say what happens ----
+  const pv = read('privacy.html'), dp = read('dpa.html');
+  ok(/<b>Κουμπί στην πρόσκληση της Amelie\.<\/b>[^\n]*<b>μόνο τον σύνδεσμο<\/b>/.test(pv) && /<b>A button on the Amelie invitation\.<\/b>[^\n]*<b>only the link<\/b>/.test(pv)
+    && !/δεν της στέλνουμε κανένα δεδομένο του σχεδίου|send Amelie no data from the plan/.test(pv) && /«\(συνοδός 1\)»/.test(pv),
+    'privacy.html: with the tick only the link goes to Amelie, and a household is one line, in Greek and English');
+  ok(/«Βρες το τραπέζι σου» και Amelie\.<\/b>[^\n]*<b>μόνο τον σύνδεσμο<\/b>/.test(dp) && /«Find your table» and Amelie\.<\/b>[^\n]*<b>only the link<\/b>/.test(dp)
+    && /το πολύ πέντε/.test(dp) && /at most five/.test(dp) && /\bFIND_MAX = 5,/.test(wk),
+    'dpa.html: what a guest sees on the finder page (at most five names, as the server does), and only the link goes to Amelie, in both languages');
 }
 
 console.log(`\nall ${n} checks passed`);

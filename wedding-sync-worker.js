@@ -1536,7 +1536,9 @@ async function ameliePull(env, id, since) {
 // finder are on, "" (Amelie takes its button down) otherwise: after a new code, a switch off, an untick, a disconnect, a
 // trashed event. The one thing ever written, with the key that reads the answers: POST <the guests address>/table
 // {token, link}. Amelie takes only a takeaseat.gr/trapezi.html#… link, and says in its answers that it can (table_link).
-// rec.amelie.table = {on, sent, sending, refused, hour, n}. The link never goes into a log line or an API answer.
+// rec.amelie.table = {on, sent, unsure, refused, hour, n}. The link never goes into a log line or an API answer.
+// unsure: a write is on its way, or its answer was lost, so Amelie may show something other than `sent`: the next write
+// goes whatever `sent` says, and a connection that ends still takes the button down.
 const AMELIE_TABLE_PER_HOUR = 20;   // writes per plan: a tick toggled in a loop cannot eat Amelie's 120 calls an hour
 const AMELIE_TABLE_Q = new Map();   // planId → the end of its queue: one write at a time, in the order asked
 // Work that outlives the answer (nobody waits on amelie.gr, not even the server's queue). env.AFTER: the tests' way to wait.
@@ -1548,9 +1550,9 @@ const amelieTableWant = (env, rec) => {
 // For the planner: off · removing (unticked, Amelie still has it) · sent · pending (tried again by itself) · refused · waiting (the finder is off).
 function amelieTableOut(env, rec, am) {
   const t = am.table || {};
-  if (!t.on) return { on: false, state: t.sent ? "removing" : "off" };
+  if (!t.on) return { on: false, state: t.sent || t.unsure ? "removing" : "off" };
   const want = amelieTableWant(env, rec);
-  return { on: true, state: !want ? "waiting" : t.sent === want ? "sent" : t.refused === want ? "refused" : "pending" };
+  return { on: true, state: !want ? "waiting" : t.sent === want && !t.unsure ? "sent" : t.refused === want ? "refused" : "pending" };
 }
 // → {kind: "ok"} | {kind: "refused"} | {kind: "busy", retryAfter} | {kind: "fail", why}
 async function amelieTableCall(env, key, link) {
@@ -1574,19 +1576,22 @@ const amelieTableSync = (env, id) => amelieInTurn(id, async () => {
     const d = (await kvUpdate(env, "plan:" + id, cur => {
       const am = cur && cur.amelie, t = am && am.table;
       if (!t || !am.key || am.dead || !am.canTable) return { __res: null };
-      const want = amelieTableWant(env, cur), hour = Math.floor(Date.now() / HOUR);
-      if (want === (t.sent || "") || want === t.refused) return { __res: null };
+      const want = amelieTableWant(env, cur), hour = Math.floor(Date.now() / HOUR), was = !!t.unsure;
+      // Nothing new to say, or a link Amelie refused: not asked again. A refused take-down is not dropped like that (its
+      // button may still be up): it is tried again once the hour has turned.
+      if ((!was && want === (t.sent || "")) || (want === t.refused && (want || t.hour === hour))) return { __res: null };
       if (t.hour === hour && t.n >= AMELIE_TABLE_PER_HOUR) return { __res: null };
-      t.n = t.hour === hour ? t.n + 1 : 1; t.hour = hour; t.sending = want;
-      return { __obj: cur, __res: { key: am.key, want } };
+      t.n = t.hour === hour ? t.n + 1 : 1; t.hour = hour; t.unsure = true;
+      return { __obj: cur, __res: { key: am.key, want, was } };
     })).res;
     if (!d) return;
     const got = await amelieTableCall(env, d.key, d.want);
     await kvUpdate(env, "plan:" + id, cur => {
       const am = cur && cur.amelie, t = am && am.table;
       if (!t || am.key !== d.key) return null;   // another link now: whoever replaced it takes this one down
-      delete t.sending;
-      if (got.kind === "ok") { t.sent = d.want; delete t.refused; } else if (got.kind === "refused") t.refused = d.want;
+      if (got.kind === "ok") { t.sent = d.want; delete t.refused; delete t.unsure; return cur; }
+      if (got.kind === "refused") t.refused = d.want;
+      if (got.kind !== "fail" && !d.was) delete t.unsure;   // refused or asked to wait: Amelie changed nothing
       return cur;
     });
     if (got.kind !== "ok") { console.log("amelie: a table link waits (" + got.kind + (got.why ? ", " + got.why : "") + ")"); return; }
@@ -1595,7 +1600,7 @@ const amelieTableSync = (env, id) => amelieInTurn(id, async () => {
 // The connection is ending (disconnect, a new link, new keys, a purged plan): take the button down with the key it was sent
 // with. One try — the key is forgotten either way.
 function amelieTableDrop(env, id, am) {
-  if (!am || !am.key || am.dead || !am.table || !(am.table.sent || am.table.sending)) return;
+  if (!am || !am.key || am.dead || !am.table || !(am.table.sent || am.table.unsure)) return;
   later(env, amelieInTurn(id, async () => {
     const got = await amelieTableCall(env, am.key, "");
     if (got.kind !== "ok") console.log("amelie: a table link could not be taken down (" + got.kind + ")");

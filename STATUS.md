@@ -2,7 +2,7 @@
 
 Updated: 2026-12-28
 
-**Status:** Live runs `65c9ea6` (2026-12-28), healthy, with batch 1 of the 2026-12-26 review. Next #5 is half built,
+**Status:** Live runs `65c9ea6` (2026-12-28), healthy, with batch 1 of the 2026-12-26 review. The Amelie table link (#5) is built,
 on this PC only. Companies phases 3–4 and operations phases 1–6 are live. Not seen for real yet: «Πρόγραμμα» on a real
 online plan or on paper, and the fold of the place and table cards on a real printer.
 
@@ -15,9 +15,6 @@ picker, a company form, a new due on «Πληρωμές», a morning mail, revie
 
 ## In progress / unfinished
 
-- **Next #5, stopped after the server side** (`b2d3135`, `WIP:`, not pushed, not live; 2231 checks pass). Left: the
-  tick in the planner, the guest page, privacy/dpa, a check on screen, the security review. Full list and the call's
-  format: `docs/decisions/amelie-table.md`, «Built so far».
 - The keep choice's shorter-period warning was seen only on made-up data (a past event cannot be created on screen);
   its deletion is tested. Look the first time a real customer has an old event.
 - Party plans created before 2026-10-17 keep the label «Τραπέζι της γιορτής» until the customer renames it
@@ -36,11 +33,9 @@ Read the note under that list before the first commit.
    and tablet, venue console, server/mails/PDFs, running the service, English and German.
 4. [you: approve] **Personal table messages:** a ready text per invitation, sent from the couple's own
    phone, with a mark for who was told and a warning when that table changes. Done when: seen on a phone.
-5. [auto] **The table on a guest's Amelie invitation** (you chose B and approved this line, 2026-12-28;
-   `docs/decisions/amelie-table.md`): TakeaSeat's part only; an Amelie session comes after. Done when: a family of six
-   is found by its name; the link opens in the invitation's language; one tick sends the link to Amelie, and a new code
-   or switching off follows (tried against the local stand-in for Amelie); privacy and dpa say so; tests and security
-   review pass.
+5. [you: yes to deploy] **Put the Amelie table link live** (built 2026-12-28; `docs/decisions/amelie-table.md`). After
+   the deploy a session fills the two gaps in the note for the Amelie session and puts handing it over under «Waiting on
+   Andreas».
 6. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα
    (place A). ON HOLD (2026-11-23): the venue on live is where Andreas married, not a customer; he meets it himself
    (below). Do not contact it. No real guests go in before `dpa.html` is signed (lawyer question 14).
@@ -49,6 +44,10 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
+- **Put the Amelie table link live: yes or no?** Built and checked on 2026-12-28 against the local stand-in, never the
+  real Amelie; not pushed. The deploy also publishes the new privacy and dpa lines (dated 28/12). Until Amelie takes the
+  link there is no tick; the fixed household search and the guest page changes work at once.
+- **Read the new Greek of the Amelie tick:** `GREEK-AMELIE.local.md` (on this PC). Say what reads wrong.
 - **Read the new Greek of «Για τους καλεσμένους» and the view link** (live since 2026-12-28): the list, by screen,
   is in `GREEK-1.02.local.md` (on this PC). Say what reads wrong.
 - **Batch 1's two small follow-ups** (`REVIEW-2026-12-26-followups.local.md`; not part of batch 1): say yes or
@@ -135,6 +134,10 @@ Read the note under that list before the first commit.
 
 ## History
 
+- 2026-12-28: **The table link on Amelie invitations, built** (not live). The tick in «Βρες το τραπέζι σου», `?lang=` and
+  two tables on the guest page, a household as one search line, privacy and dpa. 2256 checks, screens against the
+  stand-in, security review (nothing high or medium). The checks found three faults, all fixed: an unanswered write
+  could leave the button up for good, a refused take-down was never retried, «Τραπέζι» broke in two on a phone.
 - 2026-12-28: **The table on a guest's Amelie invitation, prep** (no product code; nothing changed in Amelie):
   ways A–D and a recommendation in `docs/decisions/amelie-table.md`; Andreas chose B the same day.
   Found on the way: the table search cannot find a household of six or more by its name (Known problems).
