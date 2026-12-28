@@ -34,12 +34,15 @@ Read the note under that list before the first commit.
    «Πελάτες» seen at laptop width.
 3. [you: approve] **Review batches 4–10** (lines 4–10): promises and texts, Greek wording after Andreas's ticks, phone
    and tablet, venue console, server/mails/PDFs, running the service, English and German.
-4. [you: approve] **Personal table messages:** a ready text per invitation, sent from the couple's own
+4. [auto] **Prep for #5:** how the personal table messages would look and work, with 2–3 options, a phone mockup, draft
+   Greek texts and a recommendation, in `docs/decisions/table-messages.md`. No product code. Done when: "Waiting on
+   Andreas" asks "Table messages: A, B or C?".
+5. [you: pick A, B or C after #4] **Personal table messages:** a ready text per invitation, sent from the couple's own
    phone, with a mark for who was told and a warning when that table changes. Done when: seen on a phone.
-5. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα
+6. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα
    (place A). ON HOLD (2026-11-23): the venue on live is where Andreas married, not a customer; he meets it himself
    (below). Do not contact it. No real guests go in before `dpa.html` is signed (lawyer question 14).
-6. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+7. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month.
 
 ## Waiting on Andreas
