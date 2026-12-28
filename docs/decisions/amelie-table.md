@@ -104,11 +104,8 @@ pasting a nuisance.
 
 ### Left to do
 
-Amelie's half: a session in the Amelie project builds it from the note below (STATUS, «Waiting on Andreas»). That also
+Amelie's half: a session in the Amelie project is building it from the note below (started 2026-12-28). That also
 covers when the button shows: from 07:00 of the day to 12:00 of the next.
-
-Greek for Andreas to read: the tick and its lines in the panel (`findAme*`), the access-log lines in the planner,
-`venue.html` and `admin.html`, and the new privacy and dpa paragraphs (`GREEK-AMELIE.local.md`, on this PC).
 
 ## For an Amelie session (TakeaSeat's half is live since 2026-12-28)
 

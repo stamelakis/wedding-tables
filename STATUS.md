@@ -16,6 +16,8 @@ table search.
 
 ## In progress / unfinished
 
+- **Amelie's half of the table link:** a session in the Amelie project is building it (started 2026-12-28). Its deploy
+  needs Andreas's yes, asked there. Once it is live, look once at the tick on a real connected plan.
 - The keep choice's shorter-period warning was seen only on made-up data (a past event cannot be created on screen);
   its deletion is tested. Look the first time a real customer has an old event.
 - Party plans created before 2026-10-17 keep the label «Τραπέζι της γιορτής» until the customer renames it
@@ -42,9 +44,6 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
-- **Amelie's half of the table link: start it, yes or no?** TakeaSeat's half is live (2026-12-28). What Amelie must
-  build is in `docs/decisions/amelie-table.md`, «For an Amelie session»; until it does, no couple sees the tick. On your
-  yes a session in the Amelie project builds it (or open one in `Documents\GitHub\amelie` and point it at that section).
 - **Read the new Greek of the Amelie tick** (live; the tick itself waits for Amelie): `GREEK-AMELIE.local.md` (on this PC).
   Say what reads wrong.
 - **Read the new Greek of «Για τους καλεσμένους» and the view link** (live since 2026-12-28): the list, by screen,
