@@ -176,7 +176,7 @@ const wellFormed = x => (typeof x.toWellFormed === 'function' ? x.toWellFormed()
 const pdfFileName = (name, mode, lang) => ([...wellFormed(String(name || 'TakeaSeat'))].slice(0, 80).join('').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim() || 'TakeaSeat') + ' — ' + PDF_WORDS[lang][mode === 'keepsake' ? 1 : 0] + '.pdf';
 const ymd = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
 const isApiPath = p => API_PREFIXES.some(pre => p === pre || p.startsWith(pre + '/'));
-const AMELIE_PULL = /^\/plans\/[^/]+\/amelie\/pull$/;
+const AMELIE_PULL = /^\/plans\/[^/]+\/amelie\/pull$/, AMELIE_TABLE = /^\/plans\/[^/]+\/amelie\/table$/;   // the pull; the tick for the finder link
 
 function serveStatic(req, res, urlPath) {
   let rel;
@@ -273,10 +273,10 @@ http.createServer({ headersTimeout: HEADERS_MS, requestTimeout: REQUEST_MS, conn
   if ((canon === '/pdf' || /^\/plans\/[^/]+\/pdf$/.test(canon)) && req.method !== 'OPTIONS' && !rateOk(clientIp(req) + ':pdf', 10, 60000)) {
     res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '60' }); res.end('{"error":"rate_limited"}'); return;
   }
-  // Amelie pulls: 12 a minute per IP (a planner asks once on opening and then every 10–15 minutes; a looping client is
-  // stopped here — Amelie itself is already shielded by the worker's one-call-per-plan-per-minute rule)
-  const isAmeliePull = req.method === 'POST' && AMELIE_PULL.test(canon);
-  if (isAmeliePull && !rateOk(clientIp(req) + ':amelie', 12, 60000)) {
+  // Amelie pulls (and the finder link's tick): 12 a minute per IP (a planner asks once on opening and then every 10–15
+  // minutes; a looping client is stopped here — Amelie itself is already shielded by the worker's per-plan limits)
+  const isAmelieCall = (req.method === 'POST' && AMELIE_PULL.test(canon)) || (req.method === 'PUT' && AMELIE_TABLE.test(canon));
+  if (isAmelieCall && !rateOk(clientIp(req) + ':amelie', 12, 60000)) {
     res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '60' }); res.end('{"error":"amelie_busy","retryAfter":60}'); return;
   }
   // ---- the guest finder (POST /find): the one public, unauthenticated read of guest data, so it is generous to humans and
@@ -389,9 +389,9 @@ http.createServer({ headersTimeout: HEADERS_MS, requestTimeout: REQUEST_MS, conn
       method: req.method, headers: fwd,
       body: ['GET', 'HEAD', 'OPTIONS'].includes(req.method) ? undefined : body,
     });
-    // An Amelie pull may wait up to 8 s on amelie.gr, so it runs BESIDE the queue — nobody's save waits on Amelie. That is
-    // safe because its only writes are single atomic PLANS.update calls (the plan record's Amelie fields, one counter row).
-    const r = isAmeliePull ? await worker.fetch(request, env) : await serial(() => worker.fetch(request, env));
+    // An Amelie pull or tick may wait up to 8 s on amelie.gr, so it runs BESIDE the queue — nobody's save waits on Amelie.
+    // That is safe because their only writes are single atomic PLANS.update calls (the record's Amelie fields, one counter row).
+    const r = isAmelieCall ? await worker.fetch(request, env) : await serial(() => worker.fetch(request, env));
     findStatus = r.status;
     // The finder has its own two limiters; a guest scanning outside the window (403 closed) must never spend the shared
     // key-guessing budget — at a wedding every phone on the venue's wifi is the same IP.

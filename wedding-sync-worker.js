@@ -675,6 +675,7 @@ async function lifecycleSweep(env, now) {
     }
     const rec = safeParse(await env.PLANS.get(k)); if (!rec) continue;
     const own = ownerOf(rec);
+    if (rec.amelie && rec.amelie.table) later(env, amelieTableSync(env, id));   // a table link Amelie has not got (or not dropped) yet
     if (rec.deletedAt) {   // a venue's trash
       if (now >= (rec.purgeAt || rec.deletedAt + TRASH_DAYS * DAY)) {
         await purgePlan(env, id); out.trash++;
@@ -1318,14 +1319,16 @@ const AMELIE_TIMEOUT = 8000, AMELIE_MAX_BYTES = 1024 * 1024, AMELIE_WINDOW = 600
 const AMELIE_NEW_PER_HOUR = 15, AMELIE_NEW_SHARED = 10, AMELIE_NEW_PER_TENANT = 5;
 // This process's memory of each plan's last upstream call (≤ 60 s): lets several devices share one call and its answer.
 const AMELIE_MEM = new Map();   // planId → {gen, callAt, flight: {promise, resolve} | null, res}
-const amelieOut = am => (am && am.key) ? { connected: true, at: am.at || null, dead: !!am.dead, lastPullAt: am.lastPullAt || null }
+// `canTable`: Amelie says it can show the guest finder's link; `table`: the tick and whether Amelie has it (amelieTableOut).
+const amelieOut = (am, rec, env) => (am && am.key) ? { connected: true, at: am.at || null, dead: !!am.dead, lastPullAt: am.lastPullAt || null,
+    canTable: !!am.canTable, table: amelieTableOut(env, rec, am) }
   : { connected: false, at: null, dead: false, lastPullAt: null };
 // New keys because a key leaked (the admin's reset, the couple's own new links, the venue's new couple link): an Amelie link
 // connected with the OLD key (by === role; null = whoever) may be the leaker's own invitation, which would keep feeding names
 // into the list — it goes too, and the access log says so. A link the venue connected survives the couple's new keys.
-function amelieDropFor(rec, role, who) {
-  if (!rec.amelie || (role && rec.amelie.by !== role)) return false;
-  delete rec.amelie; addAudit(rec, who, "amelie_off"); return true;
+function amelieDropFor(rec, role, who) {   // → the connection dropped, so its table link can be taken down (amelieTableDrop), or null
+  if (!rec.amelie || (role && rec.amelie.by !== role)) return null;
+  const gone = rec.amelie; delete rec.amelie; addAudit(rec, who, "amelie_off"); return gone;
 }
 function amelieKeyOf(link) {   // the pasted link (or the bare key) → the key, or null
   if (typeof link !== "string" || link.length > 200) return null;
@@ -1400,10 +1403,10 @@ function retryAfterSecs(h) {   // Retry-After: seconds or an HTTP date → 1 s �
   if (!Number.isFinite(n)) n = 60;
   return Math.max(1, Math.min(86400, n));
 }
-// One call to Amelie → {kind: "doc", doc} | {kind: "unchanged", version} | {kind: "gone"} | {kind: "busy", retryAfter} |
-// {kind: "fail", why}. No redirects, ~8 s for everything (headers AND body), the body counted as it streams and cut at 1 MB.
-async function amelieCall(env, key, since) {
-  const url = amelieUrl(env);
+// One request to Amelie. No redirects, ~8 s for everything (headers AND body), the body counted as it streams and cut at
+// 1 MB. → {kind: "res", status, b} (b: the body of a 200, 400 or 404, parsed, or undefined) | {kind: "busy", retryAfter} |
+// {kind: "fail", why}.
+async function amelieSend(env, url, payload) {
   if (!url) return { kind: "fail", why: "AMELIE_API_URL is not on this machine" };
   const go = typeof env.AMELIE_FETCH === "function" ? env.AMELIE_FETCH : fetch;   // AMELIE_FETCH: the tests' fake Amelie
   const ctrl = new AbortController(); let timer = null, reader = null;
@@ -1420,32 +1423,42 @@ async function amelieCall(env, key, since) {
     try {
       r = await go(url, { method: "POST", redirect: "manual", signal: ctrl.signal,
         headers: { "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "TakeaSeat (+https://takeaseat.gr)" },
-        body: JSON.stringify(since ? { token: key, since, format: "json" } : { token: key, format: "json" }) });
+        body: JSON.stringify(payload) });
     } catch (e) { return { kind: "fail", why: ctrl.signal.aborted ? "timeout" : "network" }; }
     try {
       if (r.type === "opaqueredirect" || (r.status >= 300 && r.status < 400)) return { kind: "fail", why: "redirect" };
       if (r.status === 429) return { kind: "busy", retryAfter: retryAfterSecs(r.headers.get("retry-after")) };
-      if (r.status !== 200 && r.status !== 404) return { kind: "fail", why: "status " + r.status };
+      if (r.status !== 200 && r.status !== 400 && r.status !== 404) return { kind: "fail", why: "status " + r.status };
       const text = await readCapped(r);
       if (text === null) return { kind: "fail", why: "too large" };
       let b; try { b = JSON.parse(text); } catch (e) { b = undefined; }
-      // 404 counts only as Amelie's own answer: a misrouted deploy's HTML 404 must never kill every connected plan
-      if (r.status === 404) return (b && b.error === "not_found") ? { kind: "gone" } : { kind: "fail", why: "status 404" };
-      if (b === undefined) return { kind: "fail", why: "bad json" };
-      if (b && b.unchanged === true && typeof b.version === "string" && AMELIE_VER.test(b.version)) return { kind: "unchanged", version: b.version };
-      const doc = amelieDoc(b);
-      return doc ? { kind: "doc", doc } : { kind: "fail", why: "not amelie-guests/1" };
+      return { kind: "res", status: r.status, b };
     } catch (e) { return { kind: "fail", why: ctrl.signal.aborted ? "timeout" : "read" }; }
   })();
   const timeout = new Promise(res => { timer = setTimeout(() => res({ kind: "fail", why: "timeout" }), +env.AMELIE_TIMEOUT_MS || AMELIE_TIMEOUT); });
   try { return await Promise.race([work, timeout]); }
   finally { clearTimeout(timer); ctrl.abort(); if (reader) reader.cancel().catch(() => {}); }
 }
+// The pull: → {kind: "doc", doc, canTable} | {kind: "unchanged", version, canTable} | {kind: "gone"} | busy | fail.
+async function amelieCall(env, key, since) {
+  const x = await amelieSend(env, amelieUrl(env), since ? { token: key, since, format: "json" } : { token: key, format: "json" });
+  if (x.kind !== "res") return x;
+  const b = x.b;
+  if (x.status === 400) return { kind: "fail", why: "status 400" };
+  // 404 counts only as Amelie's own answer: a misrouted deploy's HTML 404 must never kill every connected plan
+  if (x.status === 404) return (b && b.error === "not_found") ? { kind: "gone" } : { kind: "fail", why: "status 404" };
+  if (b === undefined) return { kind: "fail", why: "bad json" };
+  const canTable = !!(b && b.table_link === true);   // this Amelie can show the finder link (the tick appears only then)
+  if (b && b.unchanged === true && typeof b.version === "string" && AMELIE_VER.test(b.version)) return { kind: "unchanged", version: b.version, canTable };
+  const doc = amelieDoc(b);
+  return doc ? { kind: "doc", doc, canTable } : { kind: "fail", why: "not amelie-guests/1" };
+}
 const amSecs = ms => Math.max(1, Math.ceil(ms / 1000));
 const amelieBusy = s => json({ error: "amelie_busy", retryAfter: s }, 429, { "Retry-After": String(s) });
 function amelieReply(res, since) {
-  if (res.kind === "doc") return (since && since === res.doc.version) ? json({ unchanged: true, version: since }) : json({ doc: res.doc });
-  if (res.kind === "unchanged") return json({ unchanged: true, version: res.version });
+  const canTable = !!res.canTable;
+  if (res.kind === "doc") return (since && since === res.doc.version) ? json({ unchanged: true, version: since, canTable }) : json({ doc: res.doc, canTable });
+  if (res.kind === "unchanged") return json({ unchanged: true, version: res.version, canTable });
   if (res.kind === "gone") return json({ error: "amelie_gone" }, 404);
   if (res.kind === "busy") return amelieBusy(res.retryAfter);
   if (res.kind === "none") return json({ error: "not_connected" }, 412);
@@ -1457,7 +1470,7 @@ async function amelieFromWindow(id, am, since) {
   const res = (mem && mem.gen === am.at && mem.callAt === am.callAt) ? (mem.flight ? await mem.flight.promise : mem.res) : null;   // a call still running: wait for its answer
   if (res && (res.kind === "doc" || res.kind === "gone" || res.kind === "busy" || res.kind === "none")) return amelieReply(res, since);
   const known = (res && res.kind === "unchanged") ? res.version : am.lastVersion;   // the newest version Amelie confirmed
-  if (since && since === known) return json({ unchanged: true, version: since });
+  if (since && since === known) return json({ unchanged: true, version: since, canTable: !!am.canTable });
   if (res && res.kind === "fail") return json({ error: "amelie_unreachable" }, 502);   // Amelie just failed — not asked again this minute
   return amelieBusy(amSecs(am.callAt + AMELIE_WINDOW - Date.now()));   // this device needs the list, which only a new call brings
 }
@@ -1495,7 +1508,7 @@ async function ameliePull(env, id, since) {
         if (!am || !am.key) return { __res: "removed" };
         if (am.key !== d.key) return { __res: "replaced" };   // nothing Amelie said about the old link may land on the new one
         const t = Date.now();
-        if (got.kind === "doc" || got.kind === "unchanged") { am.ok = true; am.lastPullAt = t; am.lastVersion = got.kind === "doc" ? got.doc.version : got.version; am.retryAt = null; }
+        if (got.kind === "doc" || got.kind === "unchanged") { am.ok = true; am.lastPullAt = t; am.lastVersion = got.kind === "doc" ? got.doc.version : got.version; am.retryAt = null; am.canTable = !!got.canTable; }
         else if (got.kind === "gone") { am.dead = true; am.deadAt = t; }
         else if (got.kind === "busy") am.retryAt = t + got.retryAfter * 1000;
         else return { __res: "ok" };
@@ -1503,6 +1516,7 @@ async function ameliePull(env, id, since) {
       });
       // Disconnected while Amelie answered → not connected; a new link pasted meanwhile → "ask again now" (it has its own minute).
       if (w && w.res === "removed") res = { kind: "none" }; else if (w && w.res === "replaced") res = { kind: "busy", retryAfter: 1 };
+      else if ((got.kind === "doc" || got.kind === "unchanged") && w && w.obj && w.obj.amelie && w.obj.amelie.table) later(env, amelieTableSync(env, id));   // a table link still to send or take down goes now
     }
   } catch (e) { console.error("amelie: pull error " + ((e && e.name) || "")); }
   finally {
@@ -1515,6 +1529,77 @@ async function ameliePull(env, id, since) {
   else if (got.kind === "gone") console.log("amelie: a link was revoked on Amelie" + (res === got ? " — marked, never called again" : ""));
   else if (got.kind === "busy") console.log("amelie: Amelie asked to wait " + got.retryAfter + " s");
   return amelieReply(res, since);
+}
+
+// ---- the guest finder's link on the Amelie invitation («Βρείτε το τραπέζι σας»; docs/decisions/amelie-table.md, B) ----
+// Ticked once in the finder panel; the server keeps Amelie right: the finder link of this plan while the tick and the
+// finder are on, "" (Amelie takes its button down) otherwise: after a new code, a switch off, an untick, a disconnect, a
+// trashed event. The one thing ever written, with the key that reads the answers: POST <the guests address>/table
+// {token, link}. Amelie takes only a takeaseat.gr/trapezi.html#… link, and says in its answers that it can (table_link).
+// rec.amelie.table = {on, sent, sending, refused, hour, n}. The link never goes into a log line or an API answer.
+const AMELIE_TABLE_PER_HOUR = 20;   // writes per plan: a tick toggled in a loop cannot eat Amelie's 120 calls an hour
+const AMELIE_TABLE_Q = new Map();   // planId → the end of its queue: one write at a time, in the order asked
+// Work that outlives the answer (nobody waits on amelie.gr, not even the server's queue). env.AFTER: the tests' way to wait.
+const later = (env, p) => { if (typeof env.AFTER === "function") env.AFTER(p); };
+const amelieTableWant = (env, rec) => {
+  const am = rec && rec.amelie, f = rec && rec.find;
+  return (am && am.table && am.table.on && !rec.deletedAt && f && f.on && f.key) ? baseUrl(env) + "/trapezi.html#" + f.key : "";
+};
+// For the planner: off · removing (unticked, Amelie still has it) · sent · pending (tried again by itself) · refused · waiting (the finder is off).
+function amelieTableOut(env, rec, am) {
+  const t = am.table || {};
+  if (!t.on) return { on: false, state: t.sent ? "removing" : "off" };
+  const want = amelieTableWant(env, rec);
+  return { on: true, state: !want ? "waiting" : t.sent === want ? "sent" : t.refused === want ? "refused" : "pending" };
+}
+// → {kind: "ok"} | {kind: "refused"} | {kind: "busy", retryAfter} | {kind: "fail", why}
+async function amelieTableCall(env, key, link) {
+  let url = amelieUrl(env);
+  if (url) { const u = new URL(url); u.pathname = u.pathname.replace(/\/*$/, "/table"); url = u.href; }
+  const x = await amelieSend(env, url, { token: key, link });
+  if (x.kind !== "res") return x;
+  if (x.status === 200) return (x.b && x.b.ok === true) ? { kind: "ok" } : { kind: "fail", why: "bad answer" };
+  return { kind: "refused" };   // 400, or 404 (a revoked key, or an Amelie without this address): not asked again with this link
+}
+function amelieInTurn(id, job) {
+  const p = (AMELIE_TABLE_Q.get(id) || Promise.resolve()).then(job).catch(e => console.error("amelie: table link error " + ((e && e.name) || "")));
+  AMELIE_TABLE_Q.set(id, p);
+  p.then(() => { if (AMELIE_TABLE_Q.get(id) === p) AMELIE_TABLE_Q.delete(id); });
+  return p;
+}
+// Make Amelie match the plan (see above). Resolves when Amelie has been told, or could not be: then the next pull, change
+// or hourly sweep tries again.
+const amelieTableSync = (env, id) => amelieInTurn(id, async () => {
+  for (let pass = 0; pass < 3; pass++) {   // the wish may move while a write is on its way: look again
+    const d = (await kvUpdate(env, "plan:" + id, cur => {
+      const am = cur && cur.amelie, t = am && am.table;
+      if (!t || !am.key || am.dead || !am.canTable) return { __res: null };
+      const want = amelieTableWant(env, cur), hour = Math.floor(Date.now() / HOUR);
+      if (want === (t.sent || "") || want === t.refused) return { __res: null };
+      if (t.hour === hour && t.n >= AMELIE_TABLE_PER_HOUR) return { __res: null };
+      t.n = t.hour === hour ? t.n + 1 : 1; t.hour = hour; t.sending = want;
+      return { __obj: cur, __res: { key: am.key, want } };
+    })).res;
+    if (!d) return;
+    const got = await amelieTableCall(env, d.key, d.want);
+    await kvUpdate(env, "plan:" + id, cur => {
+      const am = cur && cur.amelie, t = am && am.table;
+      if (!t || am.key !== d.key) return null;   // another link now: whoever replaced it takes this one down
+      delete t.sending;
+      if (got.kind === "ok") { t.sent = d.want; delete t.refused; } else if (got.kind === "refused") t.refused = d.want;
+      return cur;
+    });
+    if (got.kind !== "ok") { console.log("amelie: a table link waits (" + got.kind + (got.why ? ", " + got.why : "") + ")"); return; }
+  }
+});
+// The connection is ending (disconnect, a new link, new keys, a purged plan): take the button down with the key it was sent
+// with. One try — the key is forgotten either way.
+function amelieTableDrop(env, id, am) {
+  if (!am || !am.key || am.dead || !am.table || !(am.table.sent || am.table.sending)) return;
+  later(env, amelieInTurn(id, async () => {
+    const got = await amelieTableCall(env, am.key, "");
+    if (got.kind !== "ok") console.log("amelie: a table link could not be taken down (" + got.kind + ")");
+  }));
 }
 
 // ---- the guest finder: the QR on the door list («βρες το τραπέζι σου») ----
@@ -1552,7 +1637,11 @@ function findOpen(L) {
 // The guest's own line and nothing else: the name as the plan displays it and the label of their table (null = no seat yet).
 // Never a note, a status, an invitation, a group, a seat index, an id, another guest, or any count but "too many".
 // `coming` leaves out whoever is marked «ακυρώθηκε» (the finder); the door list keeps them, marked, for the staff.
-function findMatches(plan, q, coming) {
+// `households` (the finder): an Amelie answer for six names one person and «(συνοδός 1…5)». A companion is found by that one
+// name and counted with it (findHouseholds), or a family of six would always be «too many»; the word «συνοδός» itself finds
+// nobody, or it would name every family. The door list keeps them one by one: each person arrives.
+const FIND_COMPANION = /^(.*\S) ?\(συνοδοσ(?: \d+)?\)$/;   // on the folded name
+function findMatches(plan, q, coming, households) {
   const guests = (plan && plan.guests && typeof plan.guests === "object" && !Array.isArray(plan.guests)) ? plan.guests : {};
   const seat = new Map();   // guest id → the label of the table they sit at
   for (const t of (plan && Array.isArray(plan.tables) ? plan.tables : [])) {
@@ -1567,18 +1656,38 @@ function findMatches(plan, q, coming) {
     const name = String(((g && typeof g === "object") ? g.name : g) ?? "").trim();
     const f = findFold(name);
     if (!name || !f) continue;
+    const companion = households ? FIND_COMPANION.exec(f) : null, s = companion ? companion[1] : f;   // what the query is looked for in
     let rank = -1, at = 0;                                   // prefix on the whole name first, then on a word, then anywhere
-    if (f.startsWith(q)) rank = 0;
+    if (s.startsWith(q)) rank = 0;
     else {
-      const i = f.split(" ").findIndex(w => w.startsWith(q));
+      const i = s.split(" ").findIndex(w => w.startsWith(q));
       if (i >= 0) { rank = 1; at = i; }
-      else { const p = f.indexOf(q); if (p >= 0) { rank = 2; at = p; } }
+      else { const p = s.indexOf(q); if (p >= 0) { rank = 2; at = p; } }
     }
     if (rank < 0) continue;
-    out.push({ rank, at, id, name: name.slice(0, 120), table: seat.has(id) ? seat.get(id) : null });   // the id is for the door list only; the finder's answer never carries it
+    const hit = { rank, at, id, name: name.slice(0, 120), table: seat.has(id) ? seat.get(id) : null };   // the id is for the door list only; the finder's answer never carries it
+    if (households) {
+      // The household: Amelie's (srcId «amelie:<household>:<k>»; its first position is the person who answered), else the name.
+      const a = /^amelie:([^:]+):(\d+)$/.exec(g && typeof g.srcId === "string" ? g.srcId : "");
+      hit.companion = !!companion; hit.home = (a && (companion || a[2] === "1")) ? "a:" + a[1] : "n:" + s;
+    }
+    out.push(hit);
   }
   out.sort((a, b) => a.rank - b.rank || a.at - b.at || a.name.length - b.name.length || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   return out;
+}
+// One line for each household that has companion lines among the hits, with its table or tables; everyone else as before.
+function findHouseholds(hits) {
+  const homes = new Set(hits.filter(h => h.companion).map(h => h.home)), at = new Map(), out = [];
+  for (const h of hits) {   // ranked already: a household takes the place of its best hit
+    if (!homes.has(h.home)) { out.push({ name: h.name, tables: h.table ? [h.table] : [] }); continue; }
+    let e = at.get(h.home);
+    if (!e) { at.set(h.home, e = { name: h.name.replace(/\s*\([^()]*\)$/, ""), tables: [], head: false }); out.push(e); }
+    if (!h.companion && !e.head) { e.name = h.name; e.head = true; }
+    if (h.table && !e.tables.includes(h.table)) e.tables.push(h.table);
+  }
+  return out.map(e => ({ name: e.name, table: e.tables.length ? e.tables.sort((a, b) => a.localeCompare(b, "el", { numeric: true })).join(", ") : null,
+    ...(e.tables.length > 1 ? { tables: e.tables } : {}) }));
 }
 
 // One lookup, for the guest at the door and for the owner's finder tester. `probe` (the tester) resolves the token and
@@ -1619,14 +1728,14 @@ async function findLookup(env, token, raw, probe) {
   // «πριν τη βάπτιση», and it tells the holder of this QR nothing the open answer would not already tell them.
   const ev = kindOf(rec);
   if (!findOpen(L)) return { status: 403, body: { error: "closed", kind: ev }, why: Date.now() < (win.opensAt || 0) ? "too_early" : "too_late", window: win, planId: d.id };
-  const hits = findMatches(rec.plan, q, true);
+  const hits = findHouseholds(findMatches(rec.plan, q, true, true));
   // Too many: a count and no names at all — the guest types more of their name rather than being handed a list.
   // The wedding's name and date ride along, as they do on every other answer: at 300 guests «too many» is the
   // commonest FIRST answer a guest gets, and that answer has to be able to show them they scanned the right
   // wedding's QR before it asks them to type more. It gives nothing away that this token could not already read
   // — a query matching nobody returns the same two fields.
   if (hits.length > FIND_MAX) return { status: 200, body: { ok: true, tooMany: true, count: hits.length, event: String(rec.name || ""), kind: ev, date: L.weddingDate }, why: "too_many", window: win, planId: d.id };
-  return { status: 200, body: { ok: true, event: String(rec.name || ""), kind: ev, date: L.weddingDate, matches: hits.map(h => ({ name: h.name, table: h.table })) },
+  return { status: 200, body: { ok: true, event: String(rec.name || ""), kind: ev, date: L.weddingDate, matches: hits },
     why: hits.length ? "match" : "no_match", window: win, planId: d.id };
 }
 // When the door list answers, and how much of today's budget this token has spent. Never the key itself.
@@ -1860,7 +1969,7 @@ async function planCard(env, rec, id, ctx) {
     retention: rec.retention || null,
     find: findWindow(L, rec, null),
     support: supportActive(rec) ? { expires: rec.support.expires, createdAt: rec.support.createdAt || null, message: String(rec.support.message || "") } : null,
-    amelie: amelieOut(rec.amelie),
+    amelie: amelieOut(rec.amelie, rec, env),
     deletedAt: rec.deletedAt || null, purgeAt: rec.purgeAt || null,
     dateChanges: rec.dateChanges || 0, resetAt: rec.resetAt || null,
     // the access log the plan's own people see: role codes and times, never what was changed
@@ -2739,7 +2848,7 @@ async function clientEventGone(env, vid, row, rec, now, deleted) {
   await kvUpdate(env, vcliKey(vid, row.clientId), c => { if (!c) return null; pushPast(c, e); return c; });
 }
 // What the venue sees happen on one event, newest first: codes and times (venue.html words them), never a device.
-const VTL_AUDIT = ["date", "rotate", "invite", "revoke", "open", "save", "restore", "locked", "amelie", "amelie_off", "find_on", "find_off"];
+const VTL_AUDIT = ["date", "rotate", "invite", "revoke", "open", "save", "restore", "locked", "amelie", "amelie_off", "amelie_table", "amelie_table_off", "find_on", "find_off"];
 function eventTimeline(w, p) {
   const out = [], add = (at, code, more) => { if (at) out.push({ at, code, ...(more || {}) }); };
   add(w.createdAt, "created");
@@ -2851,7 +2960,7 @@ export default {
             out.support = supportActive(rec) ? { expires: rec.support.expires, by: rec.support.by || "", ...(a.full ? { message: rec.support.message || "" } : {}) } : null;
             out.audit = (rec.audit || []).slice(-20);
             if (rec.resetAt) out.resetAt = rec.resetAt;
-            if (!rec.template) out.amelie = amelieOut(rec.amelie);   // whether a link is connected and its state — never the key
+            if (!rec.template) out.amelie = amelieOut(rec.amelie, rec, env);   // whether a link is connected and its state — never the key
             if (!rec.template) out.find = findOut(rec.find);   // the door-list QR: its token IS given to a writer, who prints it — never to a view link
             if (!rec.template && kindOf(rec) === "company") out.door = doorOut(rec.door);   // «Είσοδος»: the staff link, company events only
           }
@@ -2989,10 +3098,12 @@ export default {
         if (parts.length === 3 && parts[2] === "rotate" && request.method === "POST") {
           if (!a) return denied(request, rec);
           if (!(a.role === "couple" && a.owner.type === "couple")) return json({ error: "unauthorized" }, 403);
+          let gone = null;
           const r = await kvUpdate(env, key, cur => { if (!cur) return null;
             cur.editKey = rnd(28); cur.readKey = rnd(24); cur.keyGen = (cur.keyGen || 0) + 1; cur.legacyOpenUntil = null; addAudit(cur, "couple", "rotate");
-            amelieDropFor(cur, "couple", "couple"); return cur; });
+            gone = amelieDropFor(cur, "couple", "couple"); return cur; });
           AMELIE_MEM.delete(id);
+          amelieTableDrop(env, id, gone);
           return json({ ok: true, editKey: r.obj.editKey, readKey: r.obj.readKey });
         }
         if (parts.length === 3 && parts[2] === "email" && request.method === "POST") {   // the couple changes its recovery email (confirmed by mail)
@@ -3052,13 +3163,34 @@ export default {
         }
         // ---- Amelie: connect / disconnect the couple's RSVP link, and fetch its answers for the planner to merge ----
         // Whoever may write guest names (couple, venue, support with an open grant); a view link never. `updated` never moves.
-        if (parts[2] === "amelie" && ((parts.length === 3 && (request.method === "PUT" || request.method === "DELETE")) || (parts.length === 4 && parts[3] === "pull" && request.method === "POST"))) {
+        if (parts[2] === "amelie" && ((parts.length === 3 && (request.method === "PUT" || request.method === "DELETE")) || (parts.length === 4 && parts[3] === "pull" && request.method === "POST") || (parts.length === 4 && parts[3] === "table" && request.method === "PUT"))) {
           if (!a) return denied(request, rec);
           if (!a.write) return json({ error: "read_only" }, 403);
           if (request.method === "DELETE") {   // forgetting the key is always allowed, even after the lock
-            await kvUpdate(env, key, cur => { if (!cur || !cur.amelie) return null; delete cur.amelie; addAudit(cur, a.role, "amelie_off"); return cur; });
+            let gone = null;
+            await kvUpdate(env, key, cur => { if (!cur || !cur.amelie) return null; gone = cur.amelie; delete cur.amelie; addAudit(cur, a.role, "amelie_off"); return cur; });
             AMELIE_MEM.delete(id);
+            amelieTableDrop(env, id, gone);
             return json({ amelie: amelieOut(null) });
+          }
+          if (parts[3] === "table") {   // the tick «send the finder link to the invitation»: beside the server's queue, like a pull
+            if (!rec.amelie || !rec.amelie.key) return json({ error: "not_connected" }, 412);
+            const b = await readBody(request);
+            if (typeof b.on !== "boolean") return json({ error: "bad_request" }, 400);
+            if (b.on) {   // unticking is always allowed, like switching the finder off
+              if (rec.amelie.dead) return json({ error: "amelie_gone" }, 404);
+              if (!(await amelieWritable(env, rec, id, a))) return json({ error: "not_writable" }, 409);
+              if (!rec.amelie.canTable) return json({ error: "table_unsupported" }, 409);
+            }
+            await kvUpdate(env, key, cur => { const am = cur && cur.amelie; if (!am) return null;
+              const t = am.table || {};
+              if (!!t.on === b.on && !(b.on && t.refused)) return null;
+              if (!!t.on !== b.on) addAudit(cur, a.role, b.on ? "amelie_table" : "amelie_table_off", 30 * 60000);
+              am.table = { ...t, on: b.on }; delete am.table.refused;   // ticking again asks once more
+              return cur; });
+            await amelieTableSync(env, id);   // the answer says whether Amelie has it
+            const now = safeParse(await env.PLANS.get(key));
+            return json({ amelie: amelieOut(now && now.amelie, now, env) });
           }
           if (parts.length === 4) {
             if (!rec.amelie || !rec.amelie.key) return json({ error: "not_connected" }, 412);
@@ -3071,14 +3203,17 @@ export default {
           const b = await readBody(request);
           const k = amelieKeyOf(b.link);
           if (!k) return json({ error: "bad_link" }, 400);   // checked here, before anything is stored or anyone is called
+          let gone = null;
           const r = await kvUpdate(env, key, cur => { if (!cur) return null; const old = cur.amelie, now = Date.now();
+            gone = (old && old.key !== k) ? old : null;   // another invitation: our table link comes off the old one
             // The same key again keeps what Amelie said about it (a dead key stays dead: pasting it again costs no failed call).
             cur.amelie = (old && old.key === k) ? { ...old, at: now, by: a.role }
               : { key: k, at: now, by: a.role, lastVersion: null, lastPullAt: null, dead: false, retryAt: null, callAt: null, ok: false };
             addAudit(cur, a.role, "amelie"); return cur; });
           AMELIE_MEM.delete(id);
           if (!r.obj) return json({ error: "not found" }, 404);
-          return json({ amelie: amelieOut(r.obj.amelie) });
+          amelieTableDrop(env, id, gone);
+          return json({ amelie: amelieOut(r.obj.amelie, r.obj, env) });
         }
         // ---- the guest finder: switch the door-list QR on or off, or rotate its key ----
         // Whoever may write guest names (couple, venue, support with an open grant); a view link never. The key IS returned
@@ -3117,6 +3252,7 @@ export default {
           if (dropped) await env.PLANS.delete("find:" + dropped);   // every QR already printed with the old key stops working
           if (minted) await env.PLANS.put("find:" + minted, JSON.stringify({ id, day: todayAthens(), n: 0 }));
           else await kvUpdate(env, "find:" + r.obj.find.key, cur => (cur && cur.id === id) ? null : { __obj: { id, day: todayAthens(), n: 0 } });   // repair a lost index row without clearing today's count
+          if (r.obj.amelie && r.obj.amelie.table) later(env, amelieTableSync(env, id));   // a new code or a switch reaches the invitation too
           return json({ find: findOut(r.obj.find) });
         }
         // ---- «Είσοδος»: switch the door staff's link on or off, or give it a new key. The same rules as the finder's
@@ -3740,6 +3876,7 @@ export default {
               const r = await kvUpdate(env, "plan:" + t.planId, rec => { if (!rec || !rec.deletedAt) return null; const o = ownerOf(rec); if (o.type !== "venue" || o.venueId !== v.id) return null;
                 delete rec.deletedAt; delete rec.purgeAt; rec.venueKey = rnd(28); rec.venueGen = (rec.venueGen || 0) + 1; return rec; });   // fresh venue link: the console key may have changed meanwhile
               if (!r.obj || r.obj.deletedAt || ownerOf(r.obj).venueId !== v.id) return json({ error: "gone" }, 410);
+              if (r.obj.amelie && r.obj.amelie.table) later(env, amelieTableSync(env, t.planId));   // back with its invitation's button
               await kvUpdate(env, "venue:" + v.id, cur => { if (!cur) return null; cur.trash = (cur.trash || []).filter(x => x.planId !== t.planId);
                 cur.weddings = [...(cur.weddings || []), { planId: t.planId, label: r.obj.name || t.label, createdAt: r.obj.createdAt || t.deletedAt, editKey: r.obj.editKey,
                   venueKey: r.obj.venueKey, perms: normPerms(r.obj.perms, ALL_OPEN), layoutSet: !!r.obj.layoutAt, date: r.obj.weddingDate || null, kind: kindOf(r.obj),
@@ -3958,11 +4095,13 @@ export default {
             const c = safeParse(await env.PLANS.get("couple:" + parts[2])); if (!c) return json({ error: "not found" }, 404);
             const token = rnd(32), now = Date.now();
             const renew = async pid => {
+              let gone = null;
               const r = await kvUpdate(env, "plan:" + pid, cur => { if (!cur || cur.coupleId !== c.id) return null;
                 cur.editKey = rnd(28); cur.readKey = rnd(24); cur.keyGen = (cur.keyGen || 0) + 1; cur.support = null; cur.legacyOpenUntil = null; cur.resetAt = now;
-                addAudit(cur, "admin", "reset"); amelieDropFor(cur, null, "admin"); return cur; });   // whoever held the old key may have connected an invitation of their own
+                addAudit(cur, "admin", "reset"); gone = amelieDropFor(cur, null, "admin"); return cur; });   // whoever held the old key may have connected an invitation of their own
               if (!r.obj || r.obj.resetAt !== now) return null;
               AMELIE_MEM.delete(pid);
+              amelieTableDrop(env, pid, gone);
               await removeIndex(env, "support:index", pid);
               return r.obj; };
             const main = await renew(c.planId);
@@ -4669,10 +4808,12 @@ export default {
           if (!w || !wp) return json({ error: "not found" }, 404);
           if ((await planLife(env, wp, parts[3], { venue: v })).locked) return json({ error: "locked" }, 403);
           // A new link is a link nobody has been sent or opened yet: the sheet starts those two dates again.
+          let gone = null;
           const r = await kvUpdate(env, "plan:" + parts[3], rec => { if (!rec) return null;
             rec.editKey = rnd(28); rec.readKey = rnd(24); rec.keyGen = (rec.keyGen || 0) + 1; rec.legacyOpenUntil = null; rec.seenAt = null; addAudit(rec, "venue", "rotate");
-            amelieDropFor(rec, "couple", "venue"); return rec; });
+            gone = amelieDropFor(rec, "couple", "venue"); return rec; });
           AMELIE_MEM.delete(parts[3]);
+          amelieTableDrop(env, parts[3], gone);
           await kvUpdate(env, vkey, cur => { if (!cur) return null; const cw = (cur.weddings || []).find(x => x.planId === parts[3]); if (!cw) return null; cw.editKey = r.obj.editKey; cw.linkAt = null; return cur; });
           console.log("venue " + v.id + ": new couple link for " + parts[3]);
           return json({ ok: true, editKey: r.obj.editKey, readKey: r.obj.readKey });
@@ -4683,6 +4824,7 @@ export default {
           const p = await ownPlan(parts[3]), now = Date.now(), purgeAt = now + TRASH_DAYS * DAY;
           if (p) {
             await kvUpdate(env, "plan:" + parts[3], rec => { if (!rec) return null; rec.deletedAt = now; rec.purgeAt = purgeAt; rec.support = null; return rec; });
+            if (p.amelie && p.amelie.table) later(env, amelieTableSync(env, parts[3]));   // the finder answers nothing now: the invitation's button goes
             await unarchive(env, parts[3]);   // the trash empties on its own date, not the wedding's
             await removeIndex(env, "support:index", parts[3]);
           }
@@ -4874,6 +5016,7 @@ async function purgePlan(env, id, rec) {
   const r = rec !== undefined ? rec : safeParse(await env.PLANS.get("plan:" + id));
   if (r && r.find && r.find.key) await env.PLANS.delete("find:" + r.find.key);   // a purged plan's QR stops working with it
   if (r && r.door && r.door.key) await env.PLANS.delete("door:" + r.door.key);   // … and so does its door staff's link
+  if (r && r.amelie) amelieTableDrop(env, id, r.amelie);   // … and its button on the invitation comes off
   await env.PLANS.delete("arr:" + id);
   await env.PLANS.delete("plan:" + id);
   await env.PLANS.delete("hist:" + id);

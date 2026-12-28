@@ -6,7 +6,11 @@
 //
 // The contract (amelie-guests/1):
 // POST /api/guests {token, since?, format:"json"}  → the document · {unchanged} when since = version · 404 not_found · 429 Retry-After
+//   Both answers carry table_link:true when this Amelie can show TakeaSeat's «find your table» button.
+// POST /api/guests/table {token, link}             → {ok:true} (link "" takes the button down) · 400 bad_link · 404 · 429
+//   The link must be takeaseat.gr/trapezi.html#<22–64 letters and digits> (here also this machine's own address).
 // Controls (this machine only — they change what the live link answers next):
+// POST /mock/old {on?=true}                         → answer like an Amelie that cannot take the link yet (on:false = undo)
 // POST /mock/answer {name, count?, attending?}     → a household answers or changes its answer (yes|unknown|ceremony|no);
 //                                                    the same name with a smaller count = the household shrank
 // POST /mock/remove {name}                          → a household is deleted in Amelie
@@ -14,7 +18,7 @@
 // POST /mock/rotate                                 → a new random live link (the old one is revoked); answers {link}
 // POST /mock/busy {times?=1, retryAfter?=120}       → the next `times` calls with a valid link get 429 + Retry-After
 // POST /mock/reset                                  → the starting households, the fixed live link live again
-// GET  /mock                                        → the current document of the live link
+// GET  /mock                                        → the current document of the live link, and the table link it holds
 // GET  /mock/calls                                  → every /api/guests call so far: which link, since, the answer's status
 import http from 'node:http';
 import crypto from 'node:crypto';
@@ -32,6 +36,8 @@ const OPTIONS = [{ key: 'all', label: 'Θα είμαι εκεί', attending: 'ye
   { key: 'church', label: 'Μόνο στην εκκλησία', attending: 'ceremony' }, { key: 'no', label: 'Δυστυχώς όχι', attending: 'no' }];
 const parties = new Map();   // normalised name → party
 let liveKeys = new Set([LINKS.live]), busy = { times: 0, retryAfter: 120 };
+let tableLink = '', oldAmelie = false;   // the «find your table» link this Amelie holds; `old` = it cannot take one
+const TABLE_RE = /^(?:https:\/\/takeaseat\.gr|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?)\/trapezi\.html#[A-Za-z0-9]{22,64}$/;
 const calls = [];
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 function answer(name, count = 1, attending = 'yes') {
@@ -43,7 +49,7 @@ function answer(name, count = 1, attending = 'yes') {
     first_at: old ? old.first_at : now, updated_at: now });
 }
 function reset() {
-  parties.clear(); liveKeys = new Set([LINKS.live]); busy = { times: 0, retryAfter: 120 };
+  parties.clear(); liveKeys = new Set([LINKS.live]); busy = { times: 0, retryAfter: 120 }; tableLink = ''; oldAmelie = false;
   answer('Γιώργος Παπαδόπουλος', 3, 'yes'); answer('Ελένη Κ.', 2, 'unknown'); answer('Νίκος Σ.', 1, 'no');
 }
 reset();
@@ -58,7 +64,8 @@ function doc() {
     people_ceremony: list.filter(p => p.attending === 'ceremony').length, people_unknown: list.filter(p => p.attending === 'unknown').reduce((s, p) => s + p.people, 0), parties_no: list.filter(p => p.attending === 'no').length };
   const version = crypto.createHash('sha256').update(JSON.stringify([list.map(p => [p.id, p.name, p.count, p.attending]), importGuests])).digest('hex').slice(0, 12);
   return { ok: true, format: 'amelie-guests/1', version, generated_at: new Date().toISOString(),
-    invitation: { names: { a: 'Μαρία', b: 'Νίκος' }, date: '2027-06-12', status: 'live', rsvp_open: true }, options: OPTIONS, totals, parties: list, importGuests };
+    invitation: { names: { a: 'Μαρία', b: 'Νίκος' }, date: '2027-06-12', status: 'live', rsvp_open: true }, options: OPTIONS, totals, parties: list, importGuests,
+    ...(oldAmelie ? {} : { table_link: true }) };
 }
 const send = (res, status, obj, headers = {}) => { res.writeHead(status, { 'Content-Type': 'application/json', ...headers }); res.end(typeof obj === 'string' ? obj : JSON.stringify(obj)); };
 const linkName = t => (Object.entries(LINKS).find(([, v]) => v === t) || [liveKeys.has(t) ? 'live*' : 'unknown'])[0];
@@ -66,7 +73,8 @@ http.createServer(async (req, res) => {
   let body = ''; for await (const c of req) { body += c; if (body.length > 65536) return send(res, 413, { ok: false }); }
   let b = {}; try { b = body ? JSON.parse(body) : {}; } catch (e) { return send(res, 400, { ok: false, error: 'bad_json' }); }
   const url = req.url.split('?')[0];
-  if (req.method === 'GET' && url === '/mock') return send(res, 200, doc());
+  if (req.method === 'GET' && url === '/mock') return send(res, 200, { ...doc(), tableLink });
+  if (req.method === 'POST' && url === '/mock/old') { oldAmelie = b.on !== false; return send(res, 200, { ok: true, old: oldAmelie }); }
   if (req.method === 'GET' && url === '/mock/calls') return send(res, 200, calls);
   if (req.method === 'POST' && url === '/mock/answer') { if (!b.name) return send(res, 400, { ok: false }); answer(b.name, b.count || 1, b.attending || 'yes'); return send(res, 200, doc()); }
   if (req.method === 'POST' && url === '/mock/remove') { parties.delete(norm(b.name)); return send(res, 200, doc()); }
@@ -74,6 +82,17 @@ http.createServer(async (req, res) => {
   if (req.method === 'POST' && url === '/mock/rotate') { const k = crypto.randomBytes(24).toString('base64url'); liveKeys = new Set([k]); return send(res, 200, { ok: true, link: 'https://amelie.gr/g/#' + k }); }
   if (req.method === 'POST' && url === '/mock/busy') { busy = { times: Math.max(0, (b.times ?? 1) | 0), retryAfter: Math.max(1, (b.retryAfter ?? 120) | 0) }; return send(res, 200, { ok: true, busy }); }
   if (req.method === 'POST' && url === '/mock/reset') { reset(); calls.length = 0; return send(res, 200, { ok: true }); }
+  if (req.method === 'POST' && url === '/api/guests/table' && !oldAmelie) {
+    const t = String(b.token || ''), call = { at: new Date().toISOString(), link: linkName(t), table: String(b.link || ''), status: 0 };
+    calls.push(call);
+    const reply = (status, obj, headers) => { call.status = status; console.log(call.at.slice(11, 19) + ' /api/guests/table ' + call.link + (call.table ? ' set' : ' clear') + ' → ' + status); send(res, status, obj, headers); };
+    if (t === LINKS.busy) return reply(429, { ok: false, error: 'rate_limited' }, { 'Retry-After': '120' });
+    if (!liveKeys.has(t)) return reply(404, { ok: false, error: 'not_found' });
+    if (busy.times > 0) { busy.times--; return reply(429, { ok: false, error: 'rate_limited' }, { 'Retry-After': String(busy.retryAfter) }); }
+    if (typeof b.link !== 'string' || (b.link !== '' && !TABLE_RE.test(b.link))) return reply(400, { ok: false, error: 'bad_link' });
+    tableLink = b.link;
+    return reply(200, { ok: true });
+  }
   if (req.method !== 'POST' || url !== '/api/guests') return send(res, 404, { ok: false, error: 'not_found' });
   const t = String(b.token || ''), call = { at: new Date().toISOString(), link: linkName(t), since: b.since || null, status: 0 };
   calls.push(call);
@@ -85,7 +104,7 @@ http.createServer(async (req, res) => {
   if (!liveKeys.has(t) && t !== LINKS.slow) return reply(404, { ok: false, error: 'not_found' });
   if (busy.times > 0) { busy.times--; return reply(429, { ok: false, error: 'rate_limited' }, { 'Retry-After': String(busy.retryAfter) }); }
   const d = doc();
-  if (b.since && b.since === d.version) return reply(200, { ok: true, unchanged: true, version: d.version });
+  if (b.since && b.since === d.version) return reply(200, { ok: true, unchanged: true, version: d.version, ...(oldAmelie ? {} : { table_link: true }) });
   reply(200, d);
 }).listen(PORT, '127.0.0.1', () => {
   console.log('fake Amelie on http://127.0.0.1:' + PORT + '/api/guests  (start the server with AMELIE_API_URL=http://127.0.0.1:' + PORT + '/api/guests)');

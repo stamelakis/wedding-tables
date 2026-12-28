@@ -1033,7 +1033,7 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
   const amelie = new Map();   // the fake Amelie's links: key → document
   const liveAmelie = (url, init) => { const b = JSON.parse(init.body), d = amelie.get(b.token);
     if (!d) return jres({ ok: false, error: 'not_found' }, 404);
-    return (b.since && b.since === d.version) ? jres({ ok: true, unchanged: true, version: d.version }) : jres(d); };
+    return (b.since && b.since === d.version) ? jres({ ok: true, unchanged: true, version: d.version, ...(d.table_link ? { table_link: true } : {}) }) : jres(d); };
   const up = { calls: [], handler: null };
   env.AMELIE_FETCH = async (url, init) => { up.calls.push({ url, init, body: JSON.parse(init.body) }); return (up.handler || liveAmelie)(url, init); };
   const upN = () => up.calls.length;
@@ -1073,7 +1073,7 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
   // ---- connect ----
   const upd0 = raw('plan:' + P.id).updated, plan0 = JSON.stringify(raw('plan:' + P.id).plan);
   r = await connect(P.id, HP, '  ' + good + '\n');
-  ok(r.status === 200 && r.d.amelie.connected === true && r.d.amelie.dead === false && r.d.amelie.lastPullAt === null && r.d.amelie.at > 0 && Object.keys(r.d.amelie).sort().join() === 'at,connected,dead,lastPullAt', 'amelie: the couple connects (a pasted link with spaces around it)', r.d);
+  ok(r.status === 200 && r.d.amelie.connected === true && r.d.amelie.dead === false && r.d.amelie.lastPullAt === null && r.d.amelie.at > 0 && Object.keys(r.d.amelie).sort().join() === 'at,canTable,connected,dead,lastPullAt,table', 'amelie: the couple connects (a pasted link with spaces around it)', r.d);
   ok(raw('plan:' + P.id).amelie.key === K1 && raw('plan:' + P.id).amelie.by === 'couple' && upN() === 0, 'amelie: the key is kept on the plan record — connecting calls nobody');
   ok(raw('plan:' + P.id).updated === upd0 && JSON.stringify(raw('plan:' + P.id).plan) === plan0, 'amelie: connecting is not a change to the plan (updated and plan JSON untouched)');
   r = await acall('GET', '/plans/' + P.id, undefined, HP);
@@ -1377,6 +1377,156 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
   ok((await pull(P4.id, H4)).status === 412 && upN() === n0, 'amelie: after it, a pull → 412 not_connected, nobody called');
   ok((await acall('DELETE', '/plans/' + P4.id + '/amelie', undefined, H4)).status === 200, 'amelie: disconnecting twice is fine');
 
+  // ---- the finder link on the Amelie invitation («Βρείτε το τραπέζι σας», docs/decisions/amelie-table.md) ----
+  // Ticked once; from then on the server keeps Amelie showing the finder link of the plan, or nothing.
+  {
+    const after = []; env.AFTER = p => after.push(p);
+    const settled = async () => { while (after.length) await Promise.all(after.splice(0)); };
+    const holds = new Map(), fake = { answer: null };   // the fake Amelie: key → the link it shows
+    up.handler = (url, init) => {
+      if (!url.endsWith('/table')) return liveAmelie(url, init);
+      if (fake.answer) return fake.answer();
+      const b = JSON.parse(init.body);
+      if (!amelie.has(b.token)) return jres({ ok: false, error: 'not_found' }, 404);
+      if (typeof b.link !== 'string' || (b.link && !/^https:\/\/takeaseat\.gr\/trapezi\.html#[A-Za-z0-9]{22,64}$/.test(b.link))) return jres({ ok: false, error: 'bad_link' }, 400);
+      holds.set(b.token, b.link); return jres({ ok: true });
+    };
+    const from = bodies.length, fromLog = logs.length;
+    const tableCalls = () => up.calls.filter(c => c.url.endsWith('/table'));
+    const tick = async (id, h, on) => { const x = await acall('PUT', '/plans/' + id + '/amelie/table', { on }, h); await settled(); return x; };
+    const findPut = async (id, h, body) => { const x = await acall('PUT', '/plans/' + id + '/find', body, h); await settled(); return x; };
+    const amOf = async (id, h) => (await acall('GET', '/plans/' + id, undefined, h)).d.amelie;
+    const again = async (id, h, since) => { pastWindow(id); const x = await pull(id, h, since); await settled(); return x; };
+    const link = key => 'https://takeaseat.gr/trapezi.html#' + key;
+    const can = (version, n = 2) => ({ ...mkDoc(version, n), table_link: true });   // an Amelie that takes the link
+    const dated = async (name, days) => { const p = (await acall('POST', '/plans', { name, plan: layout() }, OWN)).d; patchRaw('plan:' + p.id, o => { o.weddingDate = athensDay(days); }); return { p, h: { 'X-Edit-Key': p.editKey } }; };
+
+    const { p: T, h: HT } = await dated('Table', 30), KT = newKey();
+    r = await tick(T.id, HT, true);
+    ok(r.status === 412 && r.d.error === 'not_connected' && !tableCalls().length, 'amelie table: with no connection → 412', r.d);
+    amelie.set(KT, mkDoc('table0000001', 2)); await connect(T.id, HT, KT);
+    r = await tick(T.id, HT, true);
+    ok(r.status === 409 && r.d.error === 'table_unsupported', 'amelie table: before Amelie has said it takes a link → 409', r.d);
+    r = await again(T.id, HT);
+    ok(r.status === 200 && r.d.canTable === false && (await tick(T.id, HT, true)).status === 409 && !tableCalls().length, 'amelie table: an Amelie that takes none is never sent one', r.d);
+    amelie.set(KT, can('table0000002'));
+    r = await again(T.id, HT);
+    ok(r.status === 200 && r.d.canTable === true, 'amelie table: Amelie says it takes one → canTable in the pull answer', r.d);
+    r = await pull(T.id, HT, 'table0000002');
+    const unchanged = await again(T.id, HT, 'table0000002');
+    ok(r.d.unchanged === true && r.d.canTable === true && unchanged.d.unchanged === true && unchanged.d.canTable === true, 'amelie table: … and in every «unchanged» answer, from the server or from Amelie', [r.d, unchanged.d]);
+    let am = await amOf(T.id, HT);
+    ok(am.canTable === true && JSON.stringify(am.table) === '{"on":false,"state":"off"}', 'amelie table: the planner can offer the tick, unticked', am);
+    ok((await tick(T.id, { 'X-View-Key': T.readKey }, true)).status === 403 && (await tick(T.id, {}, true)).status === 401, 'amelie table: a view link cannot tick it, nor anyone without a key');
+    ok((await tick(T.id, HT, 'yes')).status === 400 && (await acall('PUT', '/plans/' + T.id + '/amelie/table', {}, HT)).status === 400, 'amelie table: {on} must be a boolean');
+    const before = raw('plan:' + T.id).updated;
+    r = await tick(T.id, HT, true);
+    ok(r.status === 200 && r.d.amelie.table.on === true && r.d.amelie.table.state === 'waiting' && !tableCalls().length, 'amelie table: ticked while the finder is off → it waits, Amelie is told nothing', r.d);
+    ok(raw('plan:' + T.id).updated === before && raw('plan:' + T.id).audit.at(-1).what === 'amelie_table', 'amelie table: the tick is in the access log and is not a change to the plan', raw('plan:' + T.id).audit.at(-1));
+
+    r = await findPut(T.id, HT, { on: true });
+    const F1 = r.d.find.key, c1 = tableCalls()[0];
+    ok(tableCalls().length === 1 && c1.url === 'https://amelie.gr/api/guests/table' && c1.init.method === 'POST' && c1.init.redirect === 'manual' && c1.init.signal
+      && Object.keys(c1.body).join() === 'token,link' && c1.body.token === KT && c1.body.link === link(F1), 'amelie table: switching the finder on sends its link, and only that, with the answers key');
+    ok(holds.get(KT) === link(F1) && (await amOf(T.id, HT)).table.state === 'sent', 'amelie table: … Amelie has it and the planner sees «sent»');
+    await again(T.id, HT); await findPut(T.id, HT, { on: true }); await tick(T.id, HT, true);
+    ok(tableCalls().length === 1, 'amelie table: nothing changed → nothing is sent again', tableCalls().length);
+    r = await findPut(T.id, HT, { on: true, rotate: true });
+    const F2 = r.d.find.key;
+    ok(F2 !== F1 && tableCalls().length === 2 && holds.get(KT) === link(F2), 'amelie table: a new code follows by itself');
+    await findPut(T.id, HT, { on: false });
+    ok(holds.get(KT) === '' && (await amOf(T.id, HT)).table.state === 'waiting', 'amelie table: switching the finder off takes the button down', holds.get(KT));
+    await findPut(T.id, HT, { on: true });
+    ok(holds.get(KT) === link(F2), 'amelie table: … and switching it on puts it back');
+    r = await tick(T.id, HT, false);
+    ok(r.status === 200 && r.d.amelie.table.on === false && r.d.amelie.table.state === 'off' && holds.get(KT) === '' && raw('plan:' + T.id).audit.at(-1).what === 'amelie_table_off', 'amelie table: unticking takes it down, and the log says so', r.d);
+
+    // ---- Amelie down, busy or refusing ----
+    fake.answer = () => jres({ ok: false }, 503);
+    r = await tick(T.id, HT, true);
+    ok(r.status === 200 && r.d.amelie.table.on === true && r.d.amelie.table.state === 'pending', 'amelie table: Amelie down → the tick stays, «pending»', r.d);
+    fake.answer = null; await again(T.id, HT);
+    ok(holds.get(KT) === link(F2) && (await amOf(T.id, HT)).table.state === 'sent', 'amelie table: … and the link goes with the next check');
+    fake.answer = () => jres({ ok: false }, 429, { 'Retry-After': '30' });
+    const F3 = (await findPut(T.id, HT, { on: true, rotate: true })).d.find.key;
+    ok((await amOf(T.id, HT)).table.state === 'pending' && holds.get(KT) === link(F2), 'amelie table: Amelie asking to wait → «pending»');
+    fake.answer = null; await mod.sweep(env); await settled();
+    ok(holds.get(KT) === link(F3), 'amelie table: the hourly sweep sends what is still waiting');
+    fake.answer = () => jres({ ok: false, error: 'bad_link' }, 400);
+    const F4 = (await findPut(T.id, HT, { on: true, rotate: true })).d.find.key, asked = tableCalls().length;
+    ok((await amOf(T.id, HT)).table.state === 'refused', 'amelie table: Amelie refuses the link → «refused»');
+    fake.answer = null; await again(T.id, HT); await mod.sweep(env); await settled();
+    ok(tableCalls().length === asked, 'amelie table: … and is not asked again with the same link');
+    r = await tick(T.id, HT, true);
+    ok(tableCalls().length === asked + 1 && holds.get(KT) === link(F4) && r.d.amelie.table.state === 'sent', 'amelie table: … until the tick is pressed again', r.d);
+
+    // ---- the connection ending or changing ----
+    r = await acall('DELETE', '/plans/' + T.id + '/amelie', undefined, HT); await settled();
+    ok(holds.get(KT) === '' && tableCalls().at(-1).body.token === KT, 'amelie table: disconnecting takes the button down with the old key');
+    const KT2 = newKey(), KT3 = newKey(); amelie.set(KT2, can('table0000003')); amelie.set(KT3, can('table0000004'));
+    await connect(T.id, HT, KT2); await again(T.id, HT); await tick(T.id, HT, true);
+    ok(holds.get(KT2) === link(F4), 'amelie table: (connected again and ticked)');
+    await connect(T.id, HT, KT3); await settled();
+    am = await amOf(T.id, HT);
+    ok(holds.get(KT2) === '' && !holds.has(KT3) && am.table.on === false && am.canTable === false, 'amelie table: another invitation → the old one loses the button, the new one starts unticked', am);
+    await again(T.id, HT); await tick(T.id, HT, true); await connect(T.id, HT, KT3); await settled();
+    ok((await amOf(T.id, HT)).table.state === 'sent' && holds.get(KT3) === link(F4), 'amelie table: the same link pasted again keeps the tick');
+    r = await acall('DELETE', '/plans/' + T.id, undefined, HT); await settled();
+    ok(r.status === 200 && !m.has('plan:' + T.id) && holds.get(KT3) === '', 'amelie table: deleting the plan takes the button down', r.d);
+
+    // ---- new keys after a leak: the couple's own, and the admin's reset ----
+    const lic2 = (await acall('POST', '/admin/couples', { name: 'Table keys', weddingDate: athensDay(5), startNow: true }, OWN)).d;
+    const C1 = (await acall('POST', '/claim', { token: lic2.claimToken, nonce: 'tab-1' })).d, H1 = { 'X-Edit-Key': C1.editKey }, KA = newKey();
+    amelie.set(KA, can('table0000005')); await connect(C1.id, H1, KA); await again(C1.id, H1); await tick(C1.id, H1, true);
+    const FA = (await findPut(C1.id, H1, { on: true })).d.find.key;
+    ok(holds.get(KA) === link(FA), 'amelie table: (a couple with the link on their invitation)');
+    r = await acall('POST', '/plans/' + C1.id + '/rotate', {}, H1); await settled();
+    ok(r.status === 200 && holds.get(KA) === '', 'amelie table: the couple\'s new links drop the connection and its button', r.d);
+    const H2 = { 'X-Edit-Key': r.d.editKey };
+    await connect(C1.id, H2, KA); await again(C1.id, H2); await tick(C1.id, H2, true);
+    ok(holds.get(KA) === link(FA), 'amelie table: (connected again)');
+    await acall('POST', '/admin/couples/' + lic2.couple.id + '/reset', {}, OWN); await settled();
+    ok(holds.get(KA) === '', 'amelie table: the admin\'s reset takes it down too');
+
+    // ---- a venue's event: its new couple link, its trash ----
+    const WT = (await acall('POST', '/venues/' + VA.id + '/weddings', { label: 'Amelie τραπέζι', date: athensDay(30) }, HVC)).d, HE = { 'X-Edit-Key': WT.editKey }, KV = newKey();
+    amelie.set(KV, can('table0000006')); await connect(WT.planId, HVC, KV); await again(WT.planId, HVC); await tick(WT.planId, HVC, true);
+    const FV = (await findPut(WT.planId, HVC, { on: true })).d.find.key;
+    ok(holds.get(KV) === link(FV), 'amelie table: the venue can tick it too');
+    await acall('DELETE', '/venues/' + VA.id + '/weddings/' + WT.planId, undefined, HVC); await settled();
+    ok(holds.get(KV) === '', 'amelie table: an event in the venue\'s trash loses its button', holds.get(KV));
+    await acall('POST', '/admin/venues/' + VA.id + '/trash/' + WT.planId + '/restore', {}, OWN); await settled();
+    ok(holds.get(KV) === link(FV), 'amelie table: … and restoring it puts it back', holds.get(KV));
+    const KW = newKey(); amelie.set(KW, can('table0000007'));
+    await connect(WT.planId, HE, KW); await again(WT.planId, HE); await tick(WT.planId, HE, true);
+    ok(holds.get(KV) === '' && holds.get(KW) === link(FV), 'amelie table: (the couple connects their own invitation instead)', [holds.get(KV), holds.get(KW)]);
+    await acall('POST', '/venues/' + VA.id + '/weddings/' + WT.planId + '/couple-link', {}, HVC); await settled();
+    ok(holds.get(KW) === '', 'amelie table: the venue\'s new couple link takes down what the couple connected');
+
+    // ---- the limit, the lock, a revoked key ----
+    const { p: L, h: HL3 } = await dated('Table limits', 30), KL2 = newKey();
+    amelie.set(KL2, can('table0000008')); await connect(L.id, HL3, KL2); await again(L.id, HL3); await tick(L.id, HL3, true);
+    const FL = (await findPut(L.id, HL3, { on: true })).d.find.key, hourNow = () => Math.floor(Date.now() / 3600000);
+    patchRaw('plan:' + L.id, o => { o.amelie.table.hour = hourNow(); o.amelie.table.n = 20; });
+    const sentSoFar = tableCalls().length;
+    r = await tick(L.id, HL3, false);
+    ok(tableCalls().length === sentSoFar && r.d.amelie.table.state === 'removing' && holds.get(KL2) === link(FL), 'amelie table: past 20 writes in an hour the next one waits', r.d);
+    patchRaw('plan:' + L.id, o => { o.amelie.table.hour = hourNow() - 1; });
+    await again(L.id, HL3);
+    ok(tableCalls().length === sentSoFar + 1 && holds.get(KL2) === '', 'amelie table: … and goes once the hour has turned');
+    patchRaw('plan:' + L.id, o => { o.weddingDate = athensDay(-2); });
+    r = await tick(L.id, HL3, true);
+    ok(r.status === 409 && r.d.error === 'not_writable', 'amelie table: a locked plan takes no new tick', r.d);
+    ok((await tick(L.id, HL3, false)).status === 200, 'amelie table: … but unticking is never refused');
+    patchRaw('plan:' + L.id, o => { o.weddingDate = athensDay(30); });
+    amelie.delete(KL2); r = await again(L.id, HL3);
+    ok(r.status === 404 && (await tick(L.id, HL3, true)).status === 404, 'amelie table: a revoked Amelie link → no tick, nothing sent', r.d);
+
+    const answered = bodies.slice(from), said = logs.slice(fromLog);
+    ok(tableCalls().length > 20 && !answered.some(b => b.includes('trapezi.html')) && !said.some(l => l.includes('trapezi.html')), 'amelie table: the finder link goes into no answer and no log line', tableCalls().length);
+    delete env.AFTER; up.handler = null;
+  }
+
   // ---- the lock forgets the key (nothing pulls a view-only plan) ----
   patchRaw('plan:' + P.id, o => { o.weddingDate = athensDay(-2); });
   await mod.sweep(env);
@@ -1594,6 +1744,39 @@ ok(!m.has('plan:' + W.planId) && !m.has('plan:' + T.planId) && !m.has('venue:' +
   ok((await look(K3, 'μαρια')).status === 404, 'finder: … and that QR is unknown too');
   m.set('find:orphanfindrow000000', JSON.stringify({ id: 'planThatIsLongGone0000', day: day(0), n: 3 }));
   ok((await mod.sweep(env)).find >= 1 && !m.has('find:orphanfindrow000000'), 'finder: the sweep clears a finder row whose plan is gone');
+
+  // ---- one Amelie household is ONE line: an answer for six is one name and «(συνοδός 1…5)» ----
+  {
+    const house = (tag, name, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['gfind_' + tag + i, { name: i ? name + ' (συνοδός ' + i + ')' : name, srcId: 'amelie:zz_' + tag + ':' + (i + 1) }]));
+    const people = { ...house('a', 'Γιώργος Παπαδάκης', 6), ...house('b', 'Νίκος Λάμπρου', 4), ...house('c', 'Νίκος Λάμπρου', 2),
+      gfind_hand: { name: 'Μαρία Ιωάννου' }, gfind_hand1: { name: 'Μαρία Ιωάννου (συνοδός 1)' }, gfind_alone: { name: 'Νίκος Λάμπρου' }, gfind_word: { name: 'Συνοδός Πέτρου' },
+      gfind_l1: { name: 'Άννα Λάμπρου' }, gfind_l2: { name: 'Βασίλης Λάμπρου' }, gfind_l3: { name: 'Γιάννης Λάμπρου' } };
+    people.gfind_a1.name = 'Ελένη Σταύρου';   // the couple wrote one companion's own name
+    ALL_NAMES.push(...Object.values(people).map(g => g.name));
+    const table = (id, label, ...seats) => ({ id, shape: 'round', x: 100 + id * 30, y: 100, label, capacity: 8, seats: [...seats, ...Array(8 - seats.length).fill(null)] });
+    const H = (await fcall('POST', '/plans', { name: 'Οικογένειες', plan: layout() }, OWN)).d, HH = { 'X-Edit-Key': H.editKey };
+    patchRaw('plan:' + H.id, o => { o.weddingDate = day(1); o.plan = { ...layout(), guests: people, tables: [
+      table(1, '7', 'gfind_a0', 'gfind_a2', 'gfind_a3', 'gfind_hand', 'gfind_hand1'), table(2, '10', 'gfind_a4', 'gfind_a5'), table(3, '9', 'gfind_a1'), table(4, '8', 'gfind_b0', 'gfind_b1', 'gfind_b2', 'gfind_b3')] }; });
+    const KH = (await setFind(H.id, { on: true }, HH)).d.find.key;
+    r = await look(KH, 'παπαδακ');
+    ok(r.d.matches.length === 1 && r.d.matches[0].name === 'Γιώργος Παπαδάκης' && r.d.matches[0].table === '7, 10' && JSON.stringify(r.d.matches[0].tables) === '["7","10"]', 'finder: a family of six is found by its name — one line, with both its tables in number order', r.d);
+    ok(JSON.stringify((await look(KH, 'γιωργ')).d) === JSON.stringify(r.d), 'finder: … by the first name too');
+    r = await look(KH, 'ελενη');
+    ok(r.d.matches.length === 1 && r.d.matches[0].name === 'Ελένη Σταύρου' && r.d.matches[0].table === '9' && !('tables' in r.d.matches[0]), 'finder: a companion whose own name was written is found by it, with their own table', r.d);
+    r = await look(KH, 'συνοδ');
+    ok(r.d.matches.length === 1 && r.d.matches[0].name === 'Συνοδός Πέτρου', 'finder: the word «συνοδός» names no household (it would list them all)', r.d);
+    ok((await look(KH, 'συνοδοσ 1')).d.matches.length === 0, 'finder: nor with its number');
+    r = await look(KH, 'νικοσ λαμπρου');
+    ok(r.d.matches.length === 3 && r.d.matches.every(x => x.name === 'Νίκος Λάμπρου') && r.d.matches.map(x => x.table || '').sort().join() === ',,8', 'finder: two households and a guest with the same name stay three lines', r.d);
+    r = await look(KH, 'λαμπρ');
+    ok(r.d.tooMany === true && r.d.count === 6, 'finder: «too many» counts households, not their companions', r.d);
+    r = await look(KH, 'μαρια ιω');
+    ok(r.d.matches.length === 1 && r.d.matches[0].name === 'Μαρία Ιωάννου' && r.d.matches[0].table === '7', 'finder: companions typed by hand count with the name they follow', r.d);
+    patchRaw('plan:' + H.id, o => { o.kind = 'company'; o.weddingDate = day(0); });
+    const DK = (await fcall('PUT', '/plans/' + H.id + '/door', { on: true }, HH)).d.door.key;
+    r = await fcall('POST', '/door', { token: DK, q: 'παπαδακ' });
+    ok(r.d.matches.length === 5 && r.d.matches.filter(x => x.name.includes('(συνοδός ')).length === 4, 'door: the list at the entrance still shows each person', r.d.matches);
+  }
 
   // ---- nothing but a name and a table ever left the building ----
   const secrets = ['gfind_', 'Αλλεργία', 'confirmed', 'Οικογένεια Παππά', 'grp1', 'amelie:zz', '"note"', '"status"', '"party"', '"group"', '"srcId"', '"seats"', '"guests"', '"plan"'];
