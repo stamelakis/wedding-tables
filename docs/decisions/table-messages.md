@@ -3,7 +3,7 @@
 The question: how does the couple tell each household its own table, from their own phone?
 Mockup: open `docs/decisions/table-messages.html` (made-up names; it shows way B). No product code changed.
 
-**Chosen:** not yet. Recommended: **B**.
+**Chosen: B** (Andreas, 2026-12-28): the text, a mark and a warning.
 
 ## What exists today
 

@@ -34,7 +34,7 @@ Read the note under that list before the first commit.
    «Πελάτες» seen at laptop width.
 3. [you: approve] **Review batches 4–10** (lines 4–10): promises and texts, Greek wording after Andreas's ticks, phone
    and tablet, venue console, server/mails/PDFs, running the service, English and German.
-4. [you: pick A, B or C, below] **Personal table messages:** a ready text per invitation, sent from the couple's own
+4. [auto] **Personal table messages, way B** (Andreas chose it, 2026-12-28; `docs/decisions/table-messages.md`): a ready text per invitation, sent from the couple's own
    phone, with a mark for who was told and a warning when that table changes. Done when: seen on a phone.
 5. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα
    (place A). ON HOLD (2026-11-23): the venue on live is where Andreas married, not a customer; he meets it himself
@@ -44,8 +44,6 @@ Read the note under that list before the first commit.
 
 ## Waiting on Andreas
 
-- **Table messages: A, B or C?** A: only a ready text per invitation. B (recommended): also a mark for who was told and a warning
-  when their table changes. C: a personal link per household. `docs/decisions/table-messages.md`; mockup: `table-messages.html` beside it.
 - **Read the new Greek of the Amelie tick** (live; the tick itself waits for Amelie): `GREEK-AMELIE.local.md` (on this PC).
   Say what reads wrong.
 - **Read the new Greek of «Για τους καλεσμένους» and the view link** (live since 2026-12-28): the list, by screen,
