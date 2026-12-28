@@ -3,6 +3,9 @@
 The question: how does a guest find their table from the Amelie invitation they already have on their phone?
 Amelie's folder was only read. No product code changed, nothing was sent or spent.
 
+**Chosen: B** (Andreas, 2026-12-28): the button, and the link reaches Amelie by itself. The field to paste it stays,
+for couples who have not connected the two.
+
 ## What is already true
 
 - **You already chose A for Amelie, on 29/11** (Amelie's own decision on this): the invitation gets a button
@@ -43,7 +46,7 @@ Amelie knows one name per household and how many are coming. The others reach th
 - Risk and undo: nothing to run or pay; removing the button undoes it. If the couple presses «Νέος κωδικός», they
   paste the new link again.
 
-**B. The same button, and the link reaches Amelie by itself.**
+**B. The same button, and the link reaches Amelie by itself** (chosen).
 - Guests: the same as A. Couple: one tick in TakeaSeat instead of copy and paste; a new code follows by itself.
 - Work: A, plus TakeaSeat sends the link over the connection it already uses to fetch Amelie's answers, Amelie
   learns to take it, both privacy texts get a line.
@@ -66,7 +69,15 @@ It is what you already chose, TakeaSeat's page already exists, only a link passe
 table always comes from the plan itself, so a last-minute change is right at once. B can follow if couples find the
 pasting a nuisance.
 
-## For an Amelie session, once TakeaSeat's changes are live (A or B)
+## Notes for the build
+
+- The link goes from TakeaSeat's server, over the connection that fetches the answers (`rec.amelie`, HANDOFF §1g),
+  inside the same call limits. A new code, switching off and disconnecting must reach Amelie too.
+- It uses the key that reads the guest list to write one thing. Amelie must accept only a
+  `takeaseat.gr/trapezi.html#…` link, and the security review looks at this.
+- Show the tick only once Amelie answers that it can take the link, so TakeaSeat can go live first.
+
+## For an Amelie session, once TakeaSeat's changes are live
 
 > Από τον agent του TakeaSeat, 28/12/2026. Στο repo της Amelie δεν άλλαξα τίποτα.
 >
@@ -74,10 +85,13 @@ pasting a nuisance.
 >
 > - **Μορφή συνδέσμου:** `https://takeaseat.gr/trapezi.html#<κωδικός>`, με 22 ως 64 λατινικά γράμματα και ψηφία
 >   στον κωδικό (σήμερα 26). Να δέχεσαι μόνο αυτή τη μορφή.
-> - **Πού τον βρίσκει το ζευγάρι:** στο πλάνο του TakeaSeat, ☁ → «Για τους καλεσμένους» → «Μόνο το τραπέζι του» →
->   «Βρες το τραπέζι σου…» (ή ⋯ → «Βρες το τραπέζι σου») → «Ενεργό» → «Ο σύνδεσμος του καλεσμένου» → «Αντιγραφή».
->   Χρειάζεται σχέδιο αποθηκευμένο online, με ημερομηνία, και ο σύνδεσμος ενεργοποιείται το αργότερο την ημέρα
->   της εκδήλωσης.
+> - **Αυτόματα, όταν το ζευγάρι έχει συνδέσει τα δύο** (επιλογή του Ανδρέα, 28/12): ο σύνδεσμος θα σου έρχεται από
+>   το TakeaSeat, χωρίς αντιγραφή, με το κλειδί της λίστας απαντήσεων που ήδη έχουμε. Χρειάζεται από σένα μια κλήση
+>   που τον δέχεται (ή κενό, για να σβήσει). Η διεύθυνση και η μορφή της: [συμπληρώνονται όταν γραφτούν].
+> - **Πού τον βρίσκει το ζευγάρι** (όσοι δεν τα έχουν συνδέσει): στο πλάνο του TakeaSeat, ☁ → «Για τους
+>   καλεσμένους» → «Μόνο το τραπέζι του» → «Βρες το τραπέζι σου…» (ή ⋯ → «Βρες το τραπέζι σου») → «Ενεργό» →
+>   «Ο σύνδεσμος του καλεσμένου» → «Αντιγραφή». Χρειάζεται σχέδιο αποθηκευμένο online, με ημερομηνία, και ο
+>   σύνδεσμος ενεργοποιείται το αργότερο την ημέρα της εκδήλωσης.
 > - **Πότε απαντά:** από 7 ημέρες πριν ως 2 ημέρες μετά (ώρα Ελλάδας). Αν το ζευγάρι τον κλείσει ή πατήσει «Νέος
 >   κωδικός», η σελίδα του παλιού συνδέσμου γράφει ότι δεν ισχύει πια.
 > - **Γλώσσα:** η σελίδα ακολουθεί το κινητό (ελληνικά, αγγλικά, γερμανικά). Πώς τη διαλέγει ο σύνδεσμος:
