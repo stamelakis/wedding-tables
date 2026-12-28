@@ -9,15 +9,17 @@ online plan or on paper, and the fold of the place and table cards on a real pri
 **The free online plan is live** (2026-11-08; HANDOFF §1l): 25 € with ΦΠΑ for everyone, companies included.
 Not seen live: the 9th table stopped, and an unlock.
 
-**Not checked live:** the signed-in screens (a company's console and planner were seen on the local copy only; we do not type live keys into pages); the one real venue's console (needs its own key; if the venue says anything about its new screen, pass it on). Also not seen live: a company plan used for real, its PDF, an iPhone tapping the demo's kind picker, a form sent as a company, a new due on «Πληρωμές», a morning mail. Review batch 1's fixes were not tried by hand on live: only public pages were read there.
+**Not checked live:** signed-in screens (seen on the local copy only; we do not type live keys into pages), the one
+real venue's console (pass on anything the venue says), a company plan and its PDF, an iPhone on the demo's kind
+picker, a company form, a new due on «Πληρωμές», a morning mail, review batch 1's fixes.
 
 ## In progress / unfinished
 
-- **Next #5, stopped after the server side** (`b2d3135`, `WIP:`, not pushed, not live). Done and tested (2231 checks):
-  the tick's route, what Amelie is sent and when, the stand-in, the household search. Left: the tick in the planner,
-  the guest page's language and tables, privacy/dpa, HANDOFF, a check on screen, the security review. The call's format
-  and the full list: `docs/decisions/amelie-table.md`, «Built so far».
-- The keep choice's warning before a shorter period was seen only on made-up data in the page, because a past event cannot be created through the screen. Its deletion is covered by the tests. Worth a look the first time a real customer has an old event.
+- **Next #5, stopped after the server side** (`b2d3135`, `WIP:`, not pushed, not live; 2231 checks pass). Left: the
+  tick in the planner, the guest page, privacy/dpa, a check on screen, the security review. Full list and the call's
+  format: `docs/decisions/amelie-table.md`, «Built so far».
+- The keep choice's shorter-period warning was seen only on made-up data (a past event cannot be created on screen);
+  its deletion is tested. Look the first time a real customer has an old event.
 - Party plans created before 2026-10-17 keep the label «Τραπέζι της γιορτής» until the customer renames it
   (deliberately not rewritten on load). Converting such a plan to another kind still works (LEGACY_HEADS).
 
