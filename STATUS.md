@@ -2,11 +2,9 @@
 
 Updated: 2026-12-28
 
-**Status:** Live runs `65c9ea6` (deployed 2026-12-28, pre-deploy backup
-`/opt/backups/takeaseat-20261228-092748.db.gz.age`), healthy. **Batch 1 of the 2026-12-26 review is live**
-(references 1.01, 2.08, 1.02, 1.03, 1.06, 1.08, 1.09, 1.11). What went live since November is in
-History. Not seen for real yet: «Πρόγραμμα» on a real online plan or on paper, and the fold of the place and table
-cards on a real printer. Phases 3 and 4 of `COMPANIES-PLAN.md` and operations phases 1–6 are live.
+**Status:** Live runs `65c9ea6` (2026-12-28), healthy, with batch 1 of the 2026-12-26 review. Next #5 is half built,
+on this PC only. Companies phases 3–4 and operations phases 1–6 are live. Not seen for real yet: «Πρόγραμμα» on a real
+online plan or on paper, and the fold of the place and table cards on a real printer.
 
 **The free online plan is live** (2026-11-08; HANDOFF §1l): 25 € with ΦΠΑ for everyone, companies included.
 Not seen live: the 9th table stopped, and an unlock.
@@ -15,6 +13,10 @@ Not seen live: the 9th table stopped, and an unlock.
 
 ## In progress / unfinished
 
+- **Next #5, stopped after the server side** (`b2d3135`, `WIP:`, not pushed, not live). Done and tested (2231 checks):
+  the tick's route, what Amelie is sent and when, the stand-in, the household search. Left: the tick in the planner,
+  the guest page's language and tables, privacy/dpa, HANDOFF, a check on screen, the security review. The call's format
+  and the full list: `docs/decisions/amelie-table.md`, «Built so far».
 - The keep choice's warning before a shorter period was seen only on made-up data in the page, because a past event cannot be created through the screen. Its deletion is covered by the tests. Worth a look the first time a real customer has an old event.
 - Party plans created before 2026-10-17 keep the label «Τραπέζι της γιορτής» until the customer renames it
   (deliberately not rewritten on load). Converting such a plan to another kind still works (LEGACY_HEADS).
@@ -37,10 +39,9 @@ Read the note under that list before the first commit.
    is found by its name; the link opens in the invitation's language; one tick sends the link to Amelie, and a new code
    or switching off follows (tried against the local stand-in for Amelie); privacy and dpa say so; tests and security
    review pass.
-6. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
-   HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
-   to it in person to reach an agreement. Do not contact it. Place A is chosen. He will offer the normal free year
-   (agreement A, chosen 2026-12-02). Meeting sheet and both messages: `docs/decisions/ktima-meeting.md`. No real guests go in before `dpa.html` is signed (lawyer question 14).
+6. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα
+   (place A). ON HOLD (2026-11-23): the venue on live is where Andreas married, not a customer; he meets it himself
+   (below). Do not contact it. No real guests go in before `dpa.html` is signed (lawyer question 14).
 7. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month.
 
@@ -119,13 +120,13 @@ Read the note under that list before the first commit.
 ## Known problems
 
 - **The table search cannot find a household of six or more by its name** while its lines still read
-  «(συνοδός …)» (live today): more than five match, so no names show. The fix is part of Next #5.
+  «(συνοδός …)» (live today). Fixed in `b2d3135`, not live yet.
 - **Shared-box disk:** edu-admin's Docker build cache filled it to 85 % on 2026-10-06 (cleared). It recurs unless
   edu-admin's Dockerfile stops rebuilding node_modules every time; TakeaSeat's own share was 0.1 GB.
-- **Hermes's registration file can go stale** (twice now: 2026-09-22 and 2026-10-19 to 2026-10-23): it names a dead
-  port while the shim serves on another, so Hermes says TakeaSeat is "not answering". Fix: restart through
-  `TakeaSeatHermes.lnk` and check the file (HANDOFF). The cause is in Hermes's `hermes_control.py`, another project.
-- **This PC's C: drive is nearly full** (23 GB free on 2026-12-27). Not the server's; the server is at 55 % (2026-12-27, 33 GB free), 20 GB of it Docker images and 11 GB build cache.
+- **Hermes's registration file can go stale** (2026-09-22, 2026-10-19 to 10-23): it names a dead port, so Hermes says
+  TakeaSeat is "not answering". Fix: restart through `TakeaSeatHermes.lnk`, check the file (HANDOFF). The cause is in
+  Hermes's `hermes_control.py`, another project.
+- **This PC's C: drive is nearly full** (23 GB free on 2026-12-27). The server's is not (55 %, 33 GB free).
 - On a phone, the free plan's 8-table note shows behind the open tools drawer; it is seen once the drawer closes
   (it stays 12 seconds). The lab behaves the same.
 - The 🛟 on the «Υποστήριξη έως …» badge shows as an empty box on Windows 10 browsers (no such emoji there).
