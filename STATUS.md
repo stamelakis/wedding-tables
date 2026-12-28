@@ -32,18 +32,21 @@ Read the note under that list before the first commit.
    and tablet, venue console, server/mails/PDFs, running the service, English and German.
 4. [you: approve] **Personal table messages:** a ready text per invitation, sent from the couple's own
    phone, with a mark for who was told and a warning when that table changes. Done when: seen on a phone.
-5. [auto] **Prep: the table on a guest's Amelie invitation:** read Amelie's side, change nothing there;
-   the ways and a recommendation in `docs/decisions/`. Done when: «Waiting on Andreas» asks one letter.
-6. [you: a letter] **The table on a guest's Amelie invitation** (after #5).
-7. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
+5. [you: a letter] **The table on a guest's Amelie invitation:** the question is the first point under «Waiting on
+   Andreas»; the work starts after your letter.
+6. [you: only after an agreement with the κτήμα] **Ideas for presenting the site:** a few words from the κτήμα. ON
    HOLD (2026-11-23): the venue on live is where Andreas had his wedding, not a customer; he will present TakeaSeat
    to it in person to reach an agreement. Do not contact it. Place A is chosen. He will offer the normal free year
    (agreement A, chosen 2026-12-02). Meeting sheet and both messages: `docs/decisions/ktima-meeting.md`. No real guests go in before `dpa.html` is signed (lawyer question 14).
-8. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
+7. [you: company, accountant, lawyer] **Phase 7 (online payment).** Provider: Everypay, cards and IRIS
    (Andreas chose B, 2026-11-29; `docs/decisions/payment-provider.md`), by hand until ~30 sales a month.
 
 ## Waiting on Andreas
 
+- **The table on a guest's Amelie invitation: reply with one letter.** On 29/11 you chose, in Amelie, a button on the
+  invitation that opens TakeaSeat's table search; that page already exists here. **A** do it that way, the couple
+  pastes the link once (recommended) · **B** the same, but the link reaches Amelie by itself · **C** the invitation
+  itself shows the table number · **D** nothing on the invitation. Details: `docs/decisions/amelie-table.md`.
 - **Read the new Greek of «Για τους καλεσμένους» and the view link** (live since 2026-12-28): the list, by screen,
   is in `GREEK-1.02.local.md` (on this PC). Say what reads wrong.
 - **Batch 1's two small follow-ups** (`REVIEW-2026-12-26-followups.local.md`; not part of batch 1): say yes or
@@ -116,6 +119,9 @@ Read the note under that list before the first commit.
 
 ## Known problems
 
+- **The table search cannot find a household of six or more by its name** while its lines still read
+  «(συνοδός …)» (live today): more than five match, so no names show. The small fix is in
+  `docs/decisions/amelie-table.md`.
 - **Shared-box disk:** edu-admin's Docker build cache filled it to 85 % on 2026-10-06 (cleared). It recurs unless
   edu-admin's Dockerfile stops rebuilding node_modules every time; TakeaSeat's own share was 0.1 GB.
 - **Hermes's registration file can go stale** (twice now: 2026-09-22 and 2026-10-19 to 2026-10-23): it names a dead
@@ -128,6 +134,9 @@ Read the note under that list before the first commit.
 
 ## History
 
+- 2026-12-28: **The table on a guest's Amelie invitation, prep** (no product code; nothing changed in Amelie):
+  ways A–D and a recommendation in `docs/decisions/amelie-table.md`, one letter asked under «Waiting on Andreas».
+  Found on the way: the table search cannot find a household of six or more by its name (Known problems).
 - 2026-12-28: **Review batch 1, the rest, live** (code in `29958d7` and `9a5acb5`, deployed as `65c9ea6`, pre-deploy
   backup `/opt/backups/takeaseat-20261228-092748.db.gz.age`). Reference 1.02, and in ☁ «Για τους καλεσμένους»: the
   whole plan, or each guest's own table with a ready message. 2178 checks, security review, screens on the local copy;
