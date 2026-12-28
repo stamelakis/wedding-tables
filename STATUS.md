@@ -16,8 +16,8 @@ table search.
 
 ## In progress / unfinished
 
-- **Amelie's half of the table link:** a session in the Amelie project is building it (started 2026-12-28). Its deploy
-  needs Andreas's yes, asked there. Once it is live, look once at the tick on a real connected plan.
+- **Amelie's half of the table link:** built in the Amelie project (branch `table-button`, `56d8e77`, 2026-12-28), not
+  deployed; the yes for that deploy is asked there. Once it is live, look once at the tick on a real connected plan.
 - The keep choice's shorter-period warning was seen only on made-up data (a past event cannot be created on screen);
   its deletion is tested. Look the first time a real customer has an old event.
 - Party plans created before 2026-10-17 keep the label «Τραπέζι της γιορτής» until the customer renames it

@@ -104,8 +104,8 @@ pasting a nuisance.
 
 ### Left to do
 
-Amelie's half: a session in the Amelie project is building it from the note below (started 2026-12-28). That also
-covers when the button shows: from 07:00 of the day to 12:00 of the next.
+Amelie's half is built in the Amelie project (branch `table-button`, `56d8e77`, 2026-12-28) and not deployed yet. It
+shows the button from 07:00 of the day to 12:00 of the next, and takes both our call and a pasted link.
 
 ## For an Amelie session (TakeaSeat's half is live since 2026-12-28)
 
